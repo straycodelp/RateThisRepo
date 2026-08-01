@@ -1,3 +1,4 @@
+import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
@@ -5,8 +6,8 @@ import { fakeBrowser } from 'wxt/testing';
 // Mock the browser storage API items
 vi.mock('#imports', () => {
   // Create mock storage items with watch functionality
-  const createItem = key => {
-    const watchers = new Set();
+  const createItem = (key: string) => {
+    const watchers = new Set<(value: unknown) => void>();
     let value = key.includes('panelVisible')
       ? false
       : key.includes('hasAnalysisData')
@@ -33,12 +34,14 @@ vi.mock('#imports', () => {
 
   return {
     storage: {
-      defineItem: key => createItem(key),
+      defineItem: (key: string) => createItem(key),
       setItems: vi.fn().mockImplementation(items => {
         // Handle setting multiple items
-        items.forEach(({ item, value }) => {
-          item.setValue(value);
-        });
+        items.forEach(
+          ({ item, value }: { item: ReturnType<typeof createItem>; value: unknown }) => {
+            item.setValue(value);
+          }
+        );
         return Promise.resolve();
       }),
     },
@@ -64,6 +67,9 @@ vi.mock('@/utils/config', () => ({
   errorLog: vi.fn(),
 }));
 
+// Unwatch functions registered by tests, cleaned up after each test
+const registeredUnwatchers: Array<() => void> = [];
+
 describe('StorageService Lifecycle Management', () => {
   beforeEach(() => {
     // Reset mocks and browser API
@@ -80,10 +86,8 @@ describe('StorageService Lifecycle Management', () => {
 
   afterEach(() => {
     // Clean up any listeners or watchers
-    if (StorageService._stateWatchers) {
-      StorageService._stateWatchers.forEach(unwatch => unwatch());
-      StorageService._stateWatchers = [];
-    }
+    registeredUnwatchers.forEach(unwatch => unwatch());
+    registeredUnwatchers.length = 0;
   });
 
   describe('Service Worker Termination Handling', () => {
@@ -110,7 +114,7 @@ describe('StorageService Lifecycle Management', () => {
         score: '85',
         strengths: [],
       };
-      await StorageService.saveAnalysisResult(mockResult);
+      await StorageService.saveAnalysisResult(mockResult as unknown as AnalysisResult);
 
       // Get the state after updates - should have isPanelVisible=true
       const state = await StorageService.getState();
@@ -156,14 +160,9 @@ describe('StorageService Lifecycle Management', () => {
       // Create a callback for watching state
       const watchCallback = vi.fn();
 
-      // Add a static property to StorageService to track watchers
-      if (!StorageService._stateWatchers) {
-        StorageService._stateWatchers = [];
-      }
-
       // Set up watcher and capture the unwatch function
       const unwatch = StorageService.watchState(watchCallback);
-      StorageService._stateWatchers.push(unwatch);
+      registeredUnwatchers.push(unwatch);
 
       // Update state to trigger callback
       await StorageService.updateUiState(true);
@@ -192,15 +191,10 @@ describe('StorageService Lifecycle Management', () => {
       const callback1 = vi.fn();
       const callback2 = vi.fn();
 
-      // Add a static property to StorageService to track watchers
-      if (!StorageService._stateWatchers) {
-        StorageService._stateWatchers = [];
-      }
-
       // Set up watchers
       const unwatch1 = StorageService.watchState(callback1);
       const unwatch2 = StorageService.watchState(callback2);
-      StorageService._stateWatchers.push(unwatch1, unwatch2);
+      registeredUnwatchers.push(unwatch1, unwatch2);
 
       // Update state
       await StorageService.updateUiState(true);
@@ -271,7 +265,7 @@ describe('StorageService Lifecycle Management', () => {
         expect(true).toBe(false);
       } catch (error) {
         // Should throw the storage error
-        expect(error.message).toBe('Update error');
+        expect((error as Error).message).toBe('Update error');
       }
 
       // Restore original function
@@ -315,15 +309,15 @@ describe('StorageService Lifecycle Management', () => {
       };
 
       // Save the large result
-      await StorageService.saveAnalysisResult(largeResult);
+      await StorageService.saveAnalysisResult(largeResult as unknown as AnalysisResult);
 
       // Retrieve the result
       const state = await StorageService.getState();
 
       // Verify the large result was saved and retrieved correctly
       expect(state.hasAnalysisData).toBe(true);
-      expect(state.repoAnalysis.repoName).toBe('large-repo');
-      expect(state.repoAnalysis.score).toBe('78.5');
+      expect(state.repoAnalysis?.repoName).toBe('large-repo');
+      expect(state.repoAnalysis?.score).toBe('78.5');
     });
   });
 });

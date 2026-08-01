@@ -1,6 +1,6 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
-import { StorageService } from '@/services/StorageService';
+import { AppState, ExtensionOptions, StorageService } from '@/services/StorageService';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 
@@ -38,8 +38,8 @@ describe('StateManager', () => {
   };
 
   // Mock storage watch callbacks with proper typing
-  let stateWatchCallback: (state: Record<string, unknown>) => void;
-  let optionsWatchCallback: (options: Record<string, unknown>) => void;
+  let stateWatchCallback: (state: AppState) => void;
+  let optionsWatchCallback: (options: ExtensionOptions) => void;
 
   beforeEach(() => {
     // Reset mocks and browser API

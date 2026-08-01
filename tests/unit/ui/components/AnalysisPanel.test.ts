@@ -449,11 +449,11 @@ describe('AnalysisPanel Instance Methods', () => {
 
     it('should call the close callback when panel is closed', () => {
       // Trigger the close button click (simulated)
-      const closeButton = getPrivateMember(panel, 'closeButton');
+      const closeButton = getPrivateMember(panel, 'closeButton') as HTMLButtonElement | undefined;
 
       if (closeButton && closeButton.onclick) {
         // Call the onclick handler directly
-        closeButton.onclick();
+        closeButton.onclick.call(closeButton, {} as MouseEvent);
 
         // Verify StateManager was called to update visibility
         expect(mockStateManager.setPanelVisibility).toHaveBeenCalledWith(false);
