@@ -53,6 +53,13 @@ export interface PullRequestData {
   updated_at: string;
 }
 
+export interface ReadmeData {
+  name: string;
+  path: string;
+  /** Size of the README file in bytes */
+  size: number;
+}
+
 export interface ReleaseData {
   created_at: string;
   id: number;

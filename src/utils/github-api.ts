@@ -4,9 +4,12 @@ import {
   IssueData,
   LanguageData,
   PullRequestData,
+  ReadmeData,
   ReleaseData,
   RepositoryData,
 } from '@/interfaces/repository.interface';
+
+const GITHUB_API_BASE = 'https://api.github.com';
 
 /**
  * GitHubAPI class for handling GitHub API requests
@@ -26,46 +29,32 @@ export class GitHubAPI {
    * Fetch data from GitHub API
    * @param endpoint API endpoint path
    * @returns Promise with the response data
+   * @throws GitHubApiError with the HTTP status on non-2xx responses
    */
   public async fetchEndpoint<T>(endpoint: string): Promise<T> {
     try {
-      const headers = new Headers();
+      const headers = new Headers({ Accept: 'application/vnd.github+json' });
 
       // Add authorization if token is provided
       if (this.personalAccessToken) {
-        headers.append('Authorization', `token ${this.personalAccessToken}`);
+        headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
       }
 
       const response = await fetch(
-        `https://api.github.com/repos/${this.username}/${this.repoName}${endpoint}`,
-        {
-          headers: headers,
-        }
+        `${GITHUB_API_BASE}/repos/${encodeURIComponent(this.username)}/${encodeURIComponent(this.repoName)}${endpoint}`,
+        { headers }
       );
 
-      // Handle rate limiting specifically
-      if (response.status === 403) {
-        const rateLimitRemaining = response.headers.get('X-RateLimit-Remaining');
-        const rateLimitReset = response.headers.get('X-RateLimit-Reset');
-
-        if (rateLimitRemaining === '0') {
-          const resetDate = new Date(parseInt(rateLimitReset || '0') * 1000);
-          const minutesUntilReset = Math.round(
-            (resetDate.getTime() - new Date().getTime()) / 60000
-          );
-
-          throw new Error(
-            `GitHub API rate limit exceeded. The limit will reset in approximately ${minutesUntilReset} minutes.`
-          );
-        }
+      if (!response.ok) {
+        throw new GitHubApiError(response.status, errorMessageFor(response));
       }
-
-      if (!response.ok) throw new Error(`API Error: ${response.status}`);
       return (await response.json()) as T;
     } catch (error) {
-      console.error(
-        `Error in API request: ${error instanceof Error ? error.message : 'Unknown error'}`
-      );
+      if (!(error instanceof GitHubApiError) || error.status !== 404) {
+        console.error(
+          `Error in API request: ${error instanceof Error ? error.message : 'Unknown error'}`
+        );
+      }
       throw error;
     }
   }
@@ -111,6 +100,21 @@ export class GitHubAPI {
   }
 
   /**
+   * Fetch README metadata
+   * @returns Promise with README data, or null when the repository has no README
+   */
+  public async getReadme(): Promise<null | ReadmeData> {
+    try {
+      return await this.fetchEndpoint<ReadmeData>('/readme');
+    } catch (error) {
+      if (error instanceof GitHubApiError && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Fetch repository releases
    * @returns Promise with releases data
    */
@@ -125,4 +129,37 @@ export class GitHubAPI {
   public async getRepositoryData(): Promise<RepositoryData> {
     return this.fetchEndpoint<RepositoryData>('');
   }
+}
+
+/**
+ * Error raised for non-successful GitHub API responses
+ */
+export class GitHubApiError extends Error {
+  public readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'GitHubApiError';
+    this.status = status;
+  }
+}
+
+/**
+ * Build a user-friendly message for a failed response
+ */
+function errorMessageFor(response: Response): string {
+  const remaining = response.headers.get('X-RateLimit-Remaining');
+  const isRateLimited = (response.status === 403 || response.status === 429) && remaining === '0';
+
+  if (isRateLimited) {
+    const reset = parseInt(response.headers.get('X-RateLimit-Reset') || '0', 10) * 1000;
+    const minutes = Math.max(1, Math.round((reset - Date.now()) / 60000));
+    return `GitHub API rate limit exceeded. The limit will reset in approximately ${minutes} minutes.`;
+  }
+
+  if (response.status === 404) {
+    return 'Repository not found or not accessible.';
+  }
+
+  return `API Error: ${response.status}`;
 }

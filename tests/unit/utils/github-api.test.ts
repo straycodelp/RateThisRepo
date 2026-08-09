@@ -1,0 +1,74 @@
+import { GitHubAPI, GitHubApiError } from '@/utils/github-api';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const jsonResponse = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { headers, status });
+
+describe('GitHubAPI', () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('requests the repository endpoint', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ name: 'repo' }));
+    await new GitHubAPI('owner', 'repo').getRepositoryData();
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.github.com/repos/owner/repo');
+  });
+
+  it('sends the token as a Bearer authorization header', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}));
+    await new GitHubAPI('owner', 'repo', 'secret').getRepositoryData();
+    const headers = fetchMock.mock.calls[0][1].headers as Headers;
+    expect(headers.get('Authorization')).toBe('Bearer secret');
+  });
+
+  it('throws a GitHubApiError with a rate-limit message', async () => {
+    const reset = Math.floor(Date.now() / 1000) + 600;
+    fetchMock.mockResolvedValue(
+      jsonResponse({}, 403, {
+        'X-RateLimit-Remaining': '0',
+        'X-RateLimit-Reset': String(reset),
+      })
+    );
+
+    const error = await new GitHubAPI('o', 'r').getRepositoryData().catch(e => e);
+    expect(error).toBeInstanceOf(GitHubApiError);
+    expect(error.status).toBe(403);
+    expect(error.message).toMatch(/rate limit exceeded.*10 minutes/i);
+  });
+
+  it('exposes the status code for generic errors', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 500));
+    const error = await new GitHubAPI('o', 'r').getCommits().catch(e => e);
+    expect(error).toBeInstanceOf(GitHubApiError);
+    expect(error.status).toBe(500);
+  });
+
+  describe('getReadme', () => {
+    it('returns README metadata', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ name: 'README.md', path: 'README.md', size: 42 }));
+      const readme = await new GitHubAPI('o', 'r').getReadme();
+      expect(readme?.size).toBe(42);
+      expect(fetchMock.mock.calls[0][0]).toBe('https://api.github.com/repos/o/r/readme');
+    });
+
+    it('returns null when the repository has no README', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ message: 'Not Found' }, 404));
+      await expect(new GitHubAPI('o', 'r').getReadme()).resolves.toBeNull();
+    });
+
+    it('rethrows other errors', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({}, 500));
+      await expect(new GitHubAPI('o', 'r').getReadme()).rejects.toBeInstanceOf(GitHubApiError);
+    });
+  });
+});
