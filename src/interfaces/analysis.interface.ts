@@ -7,6 +7,10 @@ export interface AnalysisResult {
   hasWebsite: boolean;
   hasWiki: boolean;
   isActive: boolean;
+  /** Optional: analyses stored by older versions do not include it */
+  isArchived?: boolean;
+  /** Optional: analyses stored by older versions do not include it */
+  isFork?: boolean;
   isPopular: boolean;
   isWellDocumented: boolean;
   isWellMaintained: boolean;

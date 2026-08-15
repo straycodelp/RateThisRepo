@@ -21,6 +21,8 @@ export interface IssueData {
   created_at: string;
   id: number;
   number: number;
+  /** Present when the item returned by /issues is actually a pull request */
+  pull_request?: unknown;
   state: 'closed' | 'open';
   title: string;
   updated_at: string;
@@ -64,7 +66,8 @@ export interface ReleaseData {
   created_at: string;
   id: number;
   name: string;
-  published_at: string;
+  /** null for draft releases */
+  published_at: null | string;
   tag_name: string;
 }
 

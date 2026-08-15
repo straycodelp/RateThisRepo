@@ -51,9 +51,6 @@ export class RepoAnalyzer {
       // Create repository analyzer instance
       const analyzer = new RepositoryAnalyzer(repoInfo.username, repoInfo.repoName);
 
-      // Detect README from DOM since we're in the content script
-      analyzer.detectReadmeFromDOM(document);
-
       // Analyze the repository
       const result = await analyzer.analyze();
 
