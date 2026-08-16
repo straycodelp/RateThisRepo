@@ -1,5 +1,6 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
+import { isGitHubRepoUrl } from '@/utils/github-url';
 
 document.addEventListener('DOMContentLoaded', function () {
   // Get DOM elements
@@ -17,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // Check if we're on a GitHub repository page
   browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     const url = tabs[0].url || '';
-    const isGitHubRepo = isGitHubRepoPage(url);
+    const isGitHubRepo = isGitHubRepoUrl(url);
 
     if (isGitHubRepo) {
       notGithubMessage.classList.add('hidden');
@@ -44,20 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // Open options page
     browser.runtime.openOptionsPage();
   });
-
-  // Functions to handle GitHub repository analysis
-  function isGitHubRepoPage(url: string): boolean {
-    try {
-      const urlObj = new URL(url);
-      if (urlObj.hostname !== 'github.com') return false;
-
-      const pathParts = urlObj.pathname.split('/').filter(p => p);
-      return pathParts.length >= 2;
-    } catch (e) {
-      errorLog('popup', 'Error parsing URL:', e);
-      return false;
-    }
-  }
 
   /**
    * Load state from storage and update the UI
