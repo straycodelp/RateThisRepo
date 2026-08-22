@@ -51,7 +51,7 @@ export default defineBackground(() => {
   browser.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'sync' && STORAGE_KEYS.SHOW_FLOATING_BUTTON in changes) {
       browser.tabs
-        .query({ url: '*://github.com/*/*' })
+        .query({ url: '*://github.com/*' })
         .then(tabs => {
           tabs.forEach(tab => {
             if (tab.id) {

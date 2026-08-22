@@ -3,6 +3,7 @@ import { StateEventHandler } from '@/interfaces/events.interface';
 import { StateManager } from '@/services/StateManager';
 import { StorageService } from '@/services/StorageService';
 import { debugLog, errorLog } from '@/utils/debug';
+import { parseRepoFromUrl } from '@/utils/github-url';
 import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 import { buttonManager } from './button-manager';
@@ -101,6 +102,14 @@ export class Initializer {
   public setContext(ctx: ContentScriptContext): void {
     this.ctx = ctx;
 
+    // GitHub navigates between pages without full reloads (Turbo):
+    // re-evaluate the page whenever the URL changes
+    ctx.addEventListener(window, 'wxt:locationchange', ({ newUrl }) => {
+      this.handleLocationChange(newUrl.href).catch(error => {
+        errorLog('lifecycle', 'Error handling location change:', error);
+      });
+    });
+
     // Pass context to other managers
     errorHandler.setContext(ctx);
     panelManager.setContext(ctx);
@@ -134,6 +143,24 @@ export class Initializer {
   }
 
   /**
+   * React to in-page navigation: hide stale UI when leaving a repository
+   * or switching to a different one
+   */
+  private async handleLocationChange(url: string): Promise<void> {
+    if (!this.isInitialized) return;
+
+    const state = this.stateManager.getState();
+    const analysisMatches = this.isAnalysisForCurrentPage(state.repoAnalysis);
+    debugLog('lifecycle', 'Location changed', { analysisMatches, url });
+
+    if (state.isPanelVisible && !analysisMatches) {
+      await this.stateManager.setPanelVisibility(false);
+    }
+
+    await this.initializeOnGitHub();
+  }
+
+  /**
    * Check if we're on a GitHub repository page and initialize if needed
    */
   private async initializeOnGitHub(): Promise<void> {
@@ -155,7 +182,7 @@ export class Initializer {
       // Only handle panel if button is shown
       if (showButton) {
         const state = this.stateManager.getState();
-        if (state.isPanelVisible && state.repoAnalysis) {
+        if (state.isPanelVisible && this.isAnalysisForCurrentPage(state.repoAnalysis)) {
           await panelManager.displayAnalysisPanel(state.repoAnalysis);
           buttonManager.setButtonActive(true);
         } else {
@@ -170,6 +197,18 @@ export class Initializer {
   }
 
   /**
+   * Whether an analysis result belongs to the repository currently displayed
+   */
+  private isAnalysisForCurrentPage(
+    analysis: AnalysisResult | null | undefined
+  ): analysis is AnalysisResult {
+    if (!analysis) return false;
+    const repo = parseRepoFromUrl(window.location.href);
+    if (!repo) return false;
+    return analysis.repoName.toLowerCase() === `${repo.username}/${repo.repoName}`.toLowerCase();
+  }
+
+  /**
    * Setup state event listeners
    */
   private setupEventListeners(): void {
@@ -181,7 +220,7 @@ export class Initializer {
 
       if (isVisible) {
         const state = this.stateManager.getState();
-        if (state.repoAnalysis) {
+        if (this.isAnalysisForCurrentPage(state.repoAnalysis)) {
           panelManager.displayAnalysisPanel(state.repoAnalysis);
         }
       } else {
@@ -201,7 +240,7 @@ export class Initializer {
 
       // If panel should be visible, display it
       const state = this.stateManager.getState();
-      if (state.isPanelVisible) {
+      if (state.isPanelVisible && this.isAnalysisForCurrentPage(data)) {
         panelManager.displayAnalysisPanel(data);
       }
     };
@@ -212,8 +251,8 @@ export class Initializer {
       if (!options) return;
 
       debugLog('state', 'Options changed:', options);
-      const showFloatingButton = options.showFloatingButton as boolean;
-      buttonManager.initializeButton(showFloatingButton ?? true);
+      const showFloatingButton = (options.showFloatingButton as boolean | undefined) ?? true;
+      buttonManager.initializeButton(showFloatingButton && repoAnalyzer.isGitHubRepoPage());
     };
     this.stateManager.on('options:changed', optionsChangedHandler);
   }
@@ -231,8 +270,8 @@ export class Initializer {
         errorLog('ui', 'Error hiding panel:', error);
         errorHandler.handleError(error as Error, 'ui');
       });
-    } else if (state.repoAnalysis) {
-      // Show panel with existing data
+    } else if (this.isAnalysisForCurrentPage(state.repoAnalysis)) {
+      // Show panel with existing data for this repository
       this.stateManager.setPanelVisibility(true).catch(error => {
         errorLog('ui', 'Error showing panel:', error);
         errorHandler.handleError(error as Error, 'ui');

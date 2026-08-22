@@ -26,7 +26,7 @@ function loadOptions(): void {
  * Notify all GitHub tabs about options changes
  */
 function notifyTabsAboutOptions(): void {
-  browser.tabs.query({ url: '*://github.com/*/*' }, function (tabs) {
+  browser.tabs.query({ url: '*://github.com/*' }, function (tabs) {
     tabs.forEach(tab => {
       if (tab.id) {
         browser.tabs.sendMessage(tab.id, { action: ACTIONS.OPTIONS_UPDATED });
