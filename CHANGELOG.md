@@ -2,6 +2,32 @@
 
 All notable changes to the RateThisRepo extension will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Archived repositories and forks are flagged in the analysis
+- Panel follows GitHub's in-page navigation (no stale analysis when switching repository)
+- Unit tests for score calculation, metrics, bus factor, GitHub API client and URL parsing
+- GitHub Actions CI: lint, typecheck, tests with coverage, Chrome and Firefox builds
+
+### Changed
+- Popularity now scales up to ~100k stars (previously saturated at ~1.2k)
+- Contributor score is logarithmic and scales up to ~100 contributors (previously saturated at 7)
+- Maintenance score no longer counts recent commits (already part of Activity); issue resolution
+  and PR merge rate now weigh 8 points each, license 4
+- README presence and size come from the GitHub API instead of page scraping
+- Repository page detection shared by content script and popup; GitHub system pages
+  (settings, orgs, marketplace, ...) are no longer treated as repositories
+
+### Fixed
+- Activity used `updated_at`, which changes on stars and metadata edits; now uses `pushed_at`
+- Issue resolution rate included pull requests and mixed sampled counts with repository totals
+- Open issue count included open pull requests
+- Release frequency was computed as repository age divided by release count
+- Average issues per month could be `Infinity` for repositories created today
+- An analysis of one repository could be shown while viewing a different one
+- Type errors in the test suite and a previously skipped ToggleButton test
+
 ## [0.3.1] - 2025-05-12
 
 ### Added
