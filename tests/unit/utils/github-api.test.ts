@@ -46,6 +46,26 @@ describe('GitHubAPI', () => {
     expect(error.message).toMatch(/rate limit exceeded.*10 minutes/i);
   });
 
+  it('suggests adding a token when rate limited without one', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
+    const error = await new GitHubAPI('o', 'r').getRepositoryData().catch(e => e);
+    expect(error.message).toMatch(/add a GitHub token/i);
+  });
+
+  it('does not suggest a token when one is already in use', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
+    const error = await new GitHubAPI('o', 'r', 'tok').getRepositoryData().catch(e => e);
+    expect(error.message).not.toMatch(/add a GitHub token/i);
+  });
+
+  it('explains an invalid token on 401', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 401));
+    const error = await new GitHubAPI('o', 'r', 'bad').getRepositoryData().catch(e => e);
+    expect(error).toBeInstanceOf(GitHubApiError);
+    expect(error.status).toBe(401);
+    expect(error.message).toMatch(/token is invalid or expired/i);
+  });
+
   it('exposes the status code for generic errors', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 500));
     const error = await new GitHubAPI('o', 'r').getCommits().catch(e => e);

@@ -46,7 +46,10 @@ export class GitHubAPI {
       );
 
       if (!response.ok) {
-        throw new GitHubApiError(response.status, errorMessageFor(response));
+        throw new GitHubApiError(
+          response.status,
+          errorMessageFor(response, Boolean(this.personalAccessToken))
+        );
       }
       return (await response.json()) as T;
     } catch (error) {
@@ -147,14 +150,19 @@ export class GitHubApiError extends Error {
 /**
  * Build a user-friendly message for a failed response
  */
-function errorMessageFor(response: Response): string {
+function errorMessageFor(response: Response, hasToken: boolean): string {
   const remaining = response.headers.get('X-RateLimit-Remaining');
   const isRateLimited = (response.status === 403 || response.status === 429) && remaining === '0';
 
   if (isRateLimited) {
     const reset = parseInt(response.headers.get('X-RateLimit-Reset') || '0', 10) * 1000;
     const minutes = Math.max(1, Math.round((reset - Date.now()) / 60000));
-    return `GitHub API rate limit exceeded. The limit will reset in approximately ${minutes} minutes.`;
+    const hint = hasToken ? '' : ' Add a GitHub token in the extension options to raise the limit.';
+    return `GitHub API rate limit exceeded. The limit will reset in approximately ${minutes} minutes.${hint}`;
+  }
+
+  if (response.status === 401) {
+    return 'Your GitHub token is invalid or expired. Update it in the extension options.';
   }
 
   if (response.status === 404) {
