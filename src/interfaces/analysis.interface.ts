@@ -1,5 +1,7 @@
 export interface AnalysisResult {
   activityMessage: string;
+  /** ISO date of the analysis; set when the result is served from the cache */
+  analyzedAt?: string;
   categories: ScoreCategory[];
   description: null | string;
   hasCommunity: boolean;
@@ -19,6 +21,12 @@ export interface AnalysisResult {
   recommendations: string[];
   repoName: string;
   score: string;
+  /**
+   * Raw inputs used to compute the score, so it can be recomputed
+   * (e.g. with custom weights) without new API calls.
+   * Optional: analyses stored by older versions do not include it.
+   */
+  scoreInputs?: ScoreInputs;
   strengths: string[];
 }
 
@@ -58,4 +66,23 @@ export interface ScoreDetails {
   documentation: number;
   maintenance: number;
   popularity: number;
+}
+
+/** Raw metrics the score is computed from */
+export interface ScoreInputs {
+  busFactor: number;
+  contributorsCount: number;
+  /** Days since the last push to the repository (not metadata updates) */
+  daysSinceLastUpdate: number;
+  description: null | string;
+  forks: number;
+  hasReadme: boolean;
+  hasWebsite: boolean;
+  hasWiki: boolean;
+  issueResolutionRate: string;
+  license: boolean;
+  prMergeRate: string;
+  readmeLength: number;
+  recentCommits: number;
+  stars: number;
 }
