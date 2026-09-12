@@ -1,22 +1,4 @@
-import { ScoreDetails } from '@/interfaces/analysis.interface';
-
-export interface ScoreCalculatorData {
-  busFactor: number;
-  contributorsCount: number;
-  /** Days since the last push to the repository (not metadata updates) */
-  daysSinceLastUpdate: number;
-  description: null | string;
-  forks: number;
-  hasReadme: boolean;
-  hasWebsite: boolean;
-  hasWiki: boolean;
-  issueResolutionRate: string;
-  license: boolean;
-  prMergeRate: string;
-  readmeLength: number;
-  recentCommits: number;
-  stars: number;
-}
+import { ScoreDetails, ScoreInputs } from '@/interfaces/analysis.interface';
 
 /** Maximum points for each category; the total score is out of 100 */
 export const CATEGORY_MAX = 20;
@@ -81,9 +63,9 @@ const parseRate = (rate: string): number => {
  * Calculates repository quality score based on various metrics
  */
 export class ScoreCalculator {
-  private data: ScoreCalculatorData;
+  private data: ScoreInputs;
 
-  constructor(data: ScoreCalculatorData) {
+  constructor(data: ScoreInputs) {
     this.data = data;
   }
 

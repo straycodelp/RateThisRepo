@@ -166,6 +166,16 @@ describe('RepositoryAnalyzer', () => {
     expect(result.recommendations[1]).toMatch(/fork/i);
   });
 
+  it('stores the raw score inputs so the score can be recomputed', async () => {
+    const result = await analyzer.analyze(NOW);
+    expect(result.scoreInputs).toMatchObject({
+      daysSinceLastUpdate: 9,
+      hasReadme: true,
+      issueResolutionRate: '66.67',
+      stars: 100,
+    });
+  });
+
   it('does not produce Infinity for brand-new repositories', async () => {
     fixture.repoData = { ...defaultRepoData(), created_at: '2023-01-10T00:00:00Z' };
     const result = await analyzer.analyze(NOW);

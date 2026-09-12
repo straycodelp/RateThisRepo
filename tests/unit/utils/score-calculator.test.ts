@@ -1,7 +1,8 @@
-import { ScoreCalculator, ScoreCalculatorData } from '@/utils/score-calculator';
+import { ScoreInputs } from '@/interfaces/analysis.interface';
+import { ScoreCalculator } from '@/utils/score-calculator';
 import { describe, expect, it } from 'vitest';
 
-const baseData: ScoreCalculatorData = {
+const baseData: ScoreInputs = {
   busFactor: 1,
   contributorsCount: 0,
   daysSinceLastUpdate: 1000,
@@ -18,7 +19,7 @@ const baseData: ScoreCalculatorData = {
   stars: 0,
 };
 
-const calc = (overrides: Partial<ScoreCalculatorData>) =>
+const calc = (overrides: Partial<ScoreInputs>) =>
   new ScoreCalculator({ ...baseData, ...overrides }).calculate();
 
 describe('ScoreCalculator', () => {

@@ -1,5 +1,10 @@
 import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
-import { AnalysisResult, ScoreCategory, ScoreDetails } from '@/interfaces/analysis.interface';
+import {
+  AnalysisResult,
+  ScoreCategory,
+  ScoreDetails,
+  ScoreInputs,
+} from '@/interfaces/analysis.interface';
 import {
   CommitData,
   ContributorData,
@@ -92,7 +97,7 @@ export class RepositoryAnalyzer {
       debugLog('analysis', 'Raw API Data Fetched:', raw);
 
       const metrics = deriveMetrics(raw, now);
-      const score = new ScoreCalculator({
+      const scoreInputs: ScoreInputs = {
         busFactor: metrics.busFactor,
         contributorsCount: metrics.contributorsCount,
         daysSinceLastUpdate: metrics.daysSinceLastPush,
@@ -107,9 +112,10 @@ export class RepositoryAnalyzer {
         readmeLength: metrics.readmeLength,
         recentCommits: metrics.recentCommits,
         stars: raw.repoData.stargazers_count,
-      }).calculate();
+      };
+      const score = new ScoreCalculator(scoreInputs).calculate();
 
-      return this.buildResult(raw, metrics, score);
+      return { ...this.buildResult(raw, metrics, score), scoreInputs };
     } catch (error) {
       errorLog('analysis', 'Error analyzing repository:', error);
       throw error;
