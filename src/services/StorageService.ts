@@ -7,6 +7,12 @@
 
 import { storage } from '#imports';
 import { AnalysisResult } from '@/interfaces/analysis.interface';
+import {
+  AnalysisCache,
+  getFreshResult,
+  repoCacheKey,
+  withCachedResult,
+} from '@/utils/analysis-cache';
 import { debugLog, errorLog } from '@/utils/debug';
 
 /**
@@ -34,6 +40,21 @@ export const repoAnalysisItem = storage.defineItem<AnalysisResult | null>('local
 });
 
 /**
+ * Per-repository analysis cache (see utils/analysis-cache)
+ */
+export const analysisCacheItem = storage.defineItem<AnalysisCache>('local:analysisCache', {
+  fallback: {},
+});
+
+/**
+ * GitHub personal access token.
+ * Kept in local storage on purpose: it is never synced to other devices.
+ */
+export const githubTokenItem = storage.defineItem<null | string>('local:githubToken', {
+  fallback: null,
+});
+
+/**
  * Options storage items
  */
 export const showFloatingButtonItem = storage.defineItem<boolean>('sync:showFloatingButton', {
@@ -52,6 +73,21 @@ export interface ExtensionOptions {
  */
 export class StorageService {
   /**
+   * Store an analysis result in the per-repository cache
+   */
+  public static async cacheAnalysis(result: AnalysisResult): Promise<void> {
+    try {
+      const cache = await analysisCacheItem.getValue();
+      const key = repoCacheKey(result.repoName);
+      await analysisCacheItem.setValue(withCachedResult(cache, key, result, Date.now()));
+      debugLog('storage', `Cached analysis for ${key}`);
+    } catch (error) {
+      errorLog('storage', 'Error caching analysis result:', error);
+      throw new Error(`Failed to cache analysis: ${(error as Error).message}`);
+    }
+  }
+
+  /**
    * Clear all storage (useful for debugging/testing)
    */
   public static async clearAllStorage(): Promise<void> {
@@ -61,6 +97,18 @@ export class StorageService {
     } catch (error) {
       errorLog('storage', 'Error clearing all storage:', error);
       throw new Error(`Failed to clear all storage: ${(error as Error).message}`);
+    }
+  }
+
+  /**
+   * Remove every cached analysis
+   */
+  public static async clearAnalysisCache(): Promise<void> {
+    try {
+      await analysisCacheItem.setValue({});
+    } catch (error) {
+      errorLog('storage', 'Error clearing analysis cache:', error);
+      throw new Error(`Failed to clear analysis cache: ${(error as Error).message}`);
     }
   }
 
@@ -77,6 +125,32 @@ export class StorageService {
     } catch (error) {
       errorLog('storage', 'Error clearing analysis data from storage:', error);
       throw new Error(`Failed to clear analysis data: ${(error as Error).message}`);
+    }
+  }
+
+  /**
+   * Get a fresh cached analysis for a repository ("owner/repo")
+   * @returns The cached result, or null if missing or expired
+   */
+  public static async getCachedAnalysis(fullName: string): Promise<AnalysisResult | null> {
+    try {
+      const cache = await analysisCacheItem.getValue();
+      return getFreshResult(cache, repoCacheKey(fullName), Date.now());
+    } catch (error) {
+      errorLog('storage', 'Error reading analysis cache:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get the saved GitHub token, if any
+   */
+  public static async getGithubToken(): Promise<null | string> {
+    try {
+      return await githubTokenItem.getValue();
+    } catch (error) {
+      errorLog('storage', 'Error reading GitHub token:', error);
+      return null;
     }
   }
 
@@ -190,6 +264,23 @@ export class StorageService {
     } catch (error) {
       errorLog('storage', 'Error saving app state to storage:', error);
       throw new Error(`Failed to save app state: ${(error as Error).message}`);
+    }
+  }
+
+  /**
+   * Save the GitHub token, or remove it with null
+   */
+  public static async setGithubToken(token: null | string): Promise<void> {
+    try {
+      if (token === null) {
+        await githubTokenItem.removeValue();
+      } else {
+        await githubTokenItem.setValue(token);
+      }
+      debugLog('storage', token === null ? 'GitHub token removed' : 'GitHub token saved');
+    } catch (error) {
+      errorLog('storage', 'Error saving GitHub token:', error);
+      throw new Error(`Failed to save GitHub token: ${(error as Error).message}`);
     }
   }
 

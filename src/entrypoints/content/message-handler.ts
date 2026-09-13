@@ -79,8 +79,11 @@ export class MessageHandler {
     sender: Browser.runtime.MessageSender,
     sendResponse: (response?: GenericResponse) => void
   ): boolean {
+    // Explicit requests (e.g. from the popup) can bypass the cache
+    const forceRefresh = 'forceRefresh' in message && message.forceRefresh === true;
+
     repoAnalyzer
-      .analyzeRepository()
+      .analyzeRepository({ forceRefresh })
       .then(result => {
         if (result) {
           this.stateManager

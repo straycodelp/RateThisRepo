@@ -1,6 +1,7 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { MessageService } from '@/services/MessageService';
-import { debugLog } from '@/utils/debug';
+import { StorageService } from '@/services/StorageService';
+import { debugLog, errorLog } from '@/utils/debug';
 import { parseRepoFromUrl, RepoInfo } from '@/utils/github-url';
 import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
 
@@ -30,9 +31,12 @@ export class RepoAnalyzer {
   }
 
   /**
-   * Analyze the current repository
+   * Analyze the current repository.
+   * A fresh cached analysis is reused unless `forceRefresh` is set.
    */
-  public async analyzeRepository(): Promise<AnalysisResult | null> {
+  public async analyzeRepository(
+    options: { forceRefresh?: boolean } = {}
+  ): Promise<AnalysisResult | null> {
     if (this.isAnalyzing) {
       debugLog('analysis', 'Analysis already in progress');
       return null;
@@ -41,19 +45,32 @@ export class RepoAnalyzer {
     this.isAnalyzing = true;
 
     try {
-      debugLog('analysis', 'Starting repository analysis');
-
-      // Get repository information
       const repoInfo = this.getRepoInfoFromUrl();
       if (!repoInfo) {
         throw new Error('Not on a GitHub repository page');
       }
+      const fullName = `${repoInfo.username}/${repoInfo.repoName}`;
 
-      // Create repository analyzer instance
-      const analyzer = new RepositoryAnalyzer(repoInfo.username, repoInfo.repoName);
+      if (!options.forceRefresh) {
+        const cached = await StorageService.getCachedAnalysis(fullName);
+        if (cached) {
+          debugLog('analysis', `Using cached analysis for ${fullName}`);
+          return cached;
+        }
+      }
 
-      // Analyze the repository
-      const result = await analyzer.analyze();
+      debugLog('analysis', `Starting repository analysis for ${fullName}`);
+      const token = await StorageService.getGithubToken();
+      const analyzer = new RepositoryAnalyzer(repoInfo.username, repoInfo.repoName, token);
+      const result: AnalysisResult = {
+        ...(await analyzer.analyze()),
+        analyzedAt: new Date().toISOString(),
+      };
+
+      // A cache failure must not hide a successful analysis
+      await StorageService.cacheAnalysis(result).catch(error => {
+        errorLog('storage', 'Could not cache analysis result:', error);
+      });
 
       debugLog('analysis', 'Analysis complete');
       return result;

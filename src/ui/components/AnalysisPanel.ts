@@ -5,6 +5,7 @@ import { AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 import { debugLog, errorLog } from '@/utils/debug';
+import { formatRelativeTime } from '@/utils/relative-time';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
 import {
   createShadowRootUi,
@@ -217,14 +218,16 @@ export class AnalysisPanel {
     this.contentContainer.innerHTML = '';
 
     // Create a header with repository title
+    // Static markup only: repository data is always inserted as text
     const header = document.createElement('div');
-    const headerHtml = `
+    header.innerHTML = `
       <h2 class="flex items-center text-xl font-semibold mt-6 mb-4 pb-2 border-b border-gray-200 text-gray-800">
         ${IconHelper.getSvgIconString('repo')}
-        <span class="ml-2">Repository Analysis: ${resultData.repoName}</span>
+        <span class="ml-2"></span>
       </h2>
     `;
-    header.innerHTML = headerHtml;
+    const title = header.querySelector('span');
+    if (title) title.textContent = `Repository Analysis: ${resultData.repoName}`;
     this.contentContainer.appendChild(header);
 
     // Description
@@ -232,6 +235,15 @@ export class AnalysisPanel {
     description.className = 'italic text-gray-600 mb-4';
     description.textContent = resultData.description || 'No description provided';
     this.contentContainer.appendChild(description);
+
+    // When the analysis was run (results may come from the cache)
+    const analyzedAt = formatRelativeTime(resultData.analyzedAt);
+    if (analyzedAt) {
+      const analyzedAtElement = document.createElement('div');
+      analyzedAtElement.className = 'text-xs text-gray-500 -mt-2 mb-4';
+      analyzedAtElement.textContent = `Analyzed ${analyzedAt}`;
+      this.contentContainer.appendChild(analyzedAtElement);
+    }
 
     // Add score display
     this.scoreDisplay.setScore(parseFloat(resultData.score));
