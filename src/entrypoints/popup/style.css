@@ -101,6 +101,12 @@ h2 {
 /* Recent analysis summary */
 .repo-name {
   font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.analyzed-at {
+  color: #586069;
+  font-size: 12px;
   margin-bottom: 10px;
 }
 

@@ -1,6 +1,11 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { StorageService } from '@/services/StorageService';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
-import { isGitHubRepoUrl } from '@/utils/github-url';
+import { errorLog } from '@/utils/debug';
+import { parseRepoFromUrl } from '@/utils/github-url';
+import { formatRelativeTime } from '@/utils/relative-time';
+
+const ANALYSIS_CACHE_KEY = 'analysisCache';
 
 document.addEventListener('DOMContentLoaded', function () {
   // Get DOM elements
@@ -14,13 +19,15 @@ document.addEventListener('DOMContentLoaded', function () {
   // UI State
   let isPanelVisible = false;
   let hasAnalysisData = false;
+  /** "owner/repo" of the active tab, or null when it is not a repository page */
+  let currentRepo: null | string = null;
 
   // Check if we're on a GitHub repository page
   browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    const url = tabs[0].url || '';
-    const isGitHubRepo = isGitHubRepoUrl(url);
+    const repo = parseRepoFromUrl(tabs[0]?.url || '');
+    currentRepo = repo ? `${repo.username}/${repo.repoName}` : null;
 
-    if (isGitHubRepo) {
+    if (currentRepo) {
       notGithubMessage.classList.add('hidden');
       githubContent.classList.remove('hidden');
 
@@ -47,31 +54,29 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /**
-   * Load state from storage and update the UI
+   * Load state from storage and update the UI.
+   * Only the analysis of the repository open in the active tab is shown.
    */
-  function loadStateFromStorage(): void {
-    browser.storage.local.get(
-      [STORAGE_KEYS.PANEL_VISIBLE, STORAGE_KEYS.HAS_ANALYSIS_DATA, STORAGE_KEYS.REPO_ANALYSIS],
-      function (result) {
-        // Update panel visibility state
-        if (result[STORAGE_KEYS.PANEL_VISIBLE] !== undefined) {
-          isPanelVisible = result[STORAGE_KEYS.PANEL_VISIBLE];
-        }
+  async function loadStateFromStorage(): Promise<void> {
+    try {
+      const [stored, analysis] = await Promise.all([
+        browser.storage.local.get(STORAGE_KEYS.PANEL_VISIBLE),
+        currentRepo ? StorageService.getCachedAnalysis(currentRepo) : Promise.resolve(null),
+      ]);
 
-        // Update analysis data state
-        if (result[STORAGE_KEYS.HAS_ANALYSIS_DATA] !== undefined) {
-          hasAnalysisData = result[STORAGE_KEYS.HAS_ANALYSIS_DATA];
-        }
+      isPanelVisible = stored[STORAGE_KEYS.PANEL_VISIBLE] === true;
+      hasAnalysisData = analysis !== null;
 
-        // Display analysis data if available
-        if (result[STORAGE_KEYS.REPO_ANALYSIS]) {
-          displayRecentAnalysis(result[STORAGE_KEYS.REPO_ANALYSIS]);
-        }
-
-        // Update UI based on state
-        updateUIBasedOnState();
+      if (analysis) {
+        displayRecentAnalysis(analysis);
+      } else {
+        recentSummary.classList.add('hidden');
       }
-    );
+
+      updateUIBasedOnState();
+    } catch (error) {
+      errorLog('popup', 'Error loading state:', error);
+    }
   }
 
   /**
@@ -90,31 +95,31 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /**
-   * Run the repository analysis
+   * Run a fresh repository analysis (bypasses the cache)
    */
   function runAnalysis(): void {
     browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      if (tabs[0].id) {
-        // Show loading indicator
-        analyzeBtn.textContent = 'Analyzing...';
-        analyzeBtn.disabled = true;
+      const tabId = tabs[0]?.id;
+      if (!tabId) return;
 
-        // Send message to content script
-        browser.tabs.sendMessage(
-          tabs[0].id,
-          { action: ACTIONS.ANALYZE_REPO },
-          function (_response) {
-            // After a delay, reload state to show results
-            setTimeout(function () {
-              loadStateFromStorage();
+      analyzeBtn.textContent = 'Analyzing...';
+      analyzeBtn.disabled = true;
 
-              // Reset button
-              analyzeBtn.textContent = 'Analyze Repository';
-              analyzeBtn.disabled = false;
-            }, 2000);
-          }
-        );
-      }
+      const resetButton = () => {
+        analyzeBtn.textContent = 'Analyze Repository';
+        analyzeBtn.disabled = false;
+      };
+
+      // The content script responds once the analysis is saved
+      browser.tabs
+        .sendMessage(tabId, { action: ACTIONS.ANALYZE_REPO, forceRefresh: true })
+        .catch(error => {
+          errorLog('popup', 'Error requesting analysis:', error);
+        })
+        .finally(() => {
+          resetButton();
+          loadStateFromStorage();
+        });
     });
   }
 
@@ -163,6 +168,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const scoreValueElement = document.querySelector('.score-value');
 
     if (repoNameElement) repoNameElement.textContent = analysis.repoName;
+
+    const analyzedAtElement = document.querySelector('.analyzed-at');
+    if (analyzedAtElement) {
+      const relative = formatRelativeTime(analysis.analyzedAt);
+      analyzedAtElement.textContent = relative ? `Analyzed ${relative}` : '';
+    }
     if (scoreValueElement) scoreValueElement.textContent = analysis.score + '/100';
 
     // Update progress bar
@@ -209,12 +220,17 @@ document.addEventListener('DOMContentLoaded', function () {
       const iconClass = ind.status ? 'indicator-success' : 'indicator-error';
       const iconSymbol = ind.status ? '✓' : '✗';
 
-      indicator.innerHTML = `
-        <div class="indicator-icon ${iconClass}">${iconSymbol}</div>
-        <div class="indicator-label">
-          <strong>${ind.name}:</strong> ${ind.value}
-        </div>
-      `;
+      const icon = document.createElement('div');
+      icon.className = `indicator-icon ${iconClass}`;
+      icon.textContent = iconSymbol;
+
+      const label = document.createElement('div');
+      label.className = 'indicator-label';
+      const name = document.createElement('strong');
+      name.textContent = `${ind.name}:`;
+      label.append(name, ` ${ind.value}`);
+
+      indicator.append(icon, label);
 
       indicators.appendChild(indicator);
     });
@@ -222,30 +238,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Listen for storage changes to update UI in real-time
   browser.storage.onChanged.addListener(function (changes, namespace) {
-    if (namespace === 'local') {
-      let stateChanged = false;
+    if (namespace !== 'local') return;
 
-      // Check if panel visibility changed
-      if (changes[STORAGE_KEYS.PANEL_VISIBLE]) {
-        isPanelVisible = changes[STORAGE_KEYS.PANEL_VISIBLE].newValue;
-        stateChanged = true;
-      }
+    const analysisChanged =
+      ANALYSIS_CACHE_KEY in changes ||
+      STORAGE_KEYS.REPO_ANALYSIS in changes ||
+      STORAGE_KEYS.HAS_ANALYSIS_DATA in changes;
 
-      // Check if analysis data availability changed
-      if (changes[STORAGE_KEYS.HAS_ANALYSIS_DATA]) {
-        hasAnalysisData = changes[STORAGE_KEYS.HAS_ANALYSIS_DATA].newValue;
-        stateChanged = true;
-      }
-
-      // Check if the analysis data itself changed
-      if (changes[STORAGE_KEYS.REPO_ANALYSIS] && changes[STORAGE_KEYS.REPO_ANALYSIS].newValue) {
-        displayRecentAnalysis(changes[STORAGE_KEYS.REPO_ANALYSIS].newValue);
-      }
-
-      // Update UI if needed
-      if (stateChanged) {
-        updateUIBasedOnState();
-      }
+    if (analysisChanged) {
+      loadStateFromStorage();
+    } else if (STORAGE_KEYS.PANEL_VISIBLE in changes) {
+      isPanelVisible = changes[STORAGE_KEYS.PANEL_VISIBLE].newValue === true;
+      updateUIBasedOnState();
     }
   });
 });

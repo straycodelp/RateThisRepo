@@ -126,6 +126,58 @@
       border: 1px solid #b4d9c0;
       color: #22863a;
     }
+
+    .status.error {
+      background-color: #ffeef0;
+      border: 1px solid #f9c0c7;
+      color: #b31d28;
+    }
+
+    .option-row.stacked {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .token-input {
+      font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      padding: 6px 8px;
+      border: 1px solid #d1d5da;
+      border-radius: 6px;
+      margin-top: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .token-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .token-status {
+      color: #586069;
+      font-size: 13px;
+    }
+
+    .secondary-button {
+      background-color: #fafbfc;
+      color: #24292e;
+      border: 1px solid #d1d5da;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .secondary-button:hover {
+      background-color: #f3f4f6;
+    }
+
+    .option-description a {
+      color: #0366d6;
+    }
   </style>
 </head>
 <body>
@@ -151,9 +203,43 @@
     </div>
   </div>
   
+  <div class="option-group">
+    <h2>GitHub Access</h2>
+
+    <div class="option-row stacked">
+      <div>
+        <div class="option-label">Personal Access Token (optional)</div>
+        <div class="option-description">
+          Without a token GitHub allows 60 API requests per hour (about 7 analyses).
+          A token raises the limit to 5,000. No scopes are needed for public repositories:
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">create a fine-grained token</a>
+          with public read-only access. The token is stored only on this device and sent only to api.github.com.
+        </div>
+      </div>
+      <input type="password" id="github-token" class="token-input" autocomplete="off" spellcheck="false"
+             placeholder="github_pat_… or ghp_…" aria-label="GitHub personal access token">
+      <div class="token-actions">
+        <button id="remove-token-button" class="secondary-button" type="button">Remove token</button>
+        <span id="token-status" class="token-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option-group">
+    <h2>Cache</h2>
+
+    <div class="option-row">
+      <div>
+        <div class="option-label">Cached analyses</div>
+        <div class="option-description">Analyses are reused for 6 hours to save API requests. "Analyze Repository" in the popup always fetches fresh data.</div>
+      </div>
+      <button id="clear-cache-button" class="secondary-button" type="button">Clear cache</button>
+    </div>
+  </div>
+
   <button id="save-button" class="save-button">Save Options</button>
   
-  <div id="status" class="status success">Options saved successfully!</div>
+  <div id="status" class="status success" role="status">Options saved successfully!</div>
   
   <script src="./main.ts" type="module"></script>
 </body>
