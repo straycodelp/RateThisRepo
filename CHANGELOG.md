@@ -5,12 +5,21 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 ## [Unreleased]
 
 ### Added
+- Optional GitHub personal access token in the options (raises the API limit from 60 to
+  5,000 requests per hour); stored only in local storage, validated and shown masked
+- Per-repository analysis cache (6 hours, up to 30 repositories) with a "Clear cache" option;
+  the popup's "Analyze Repository" always fetches fresh data
+- "Analyzed X ago" in the panel and in the popup
+- Raw score inputs are saved with each analysis, so scores can be recomputed without new requests
+- Clearer errors for invalid tokens (401) and a hint to add a token when rate limited
 - Archived repositories and forks are flagged in the analysis
 - Panel follows GitHub's in-page navigation (no stale analysis when switching repository)
 - Unit tests for score calculation, metrics, bus factor, GitHub API client and URL parsing
 - GitHub Actions CI: lint, typecheck, tests with coverage, Chrome and Firefox builds
 
 ### Changed
+- The popup shows the analysis of the repository open in the current tab instead of the last
+  analysis performed anywhere
 - Popularity now scales up to ~100k stars (previously saturated at ~1.2k)
 - Contributor score is logarithmic and scales up to ~100 contributors (previously saturated at 7)
 - Maintenance score no longer counts recent commits (already part of Activity); issue resolution
