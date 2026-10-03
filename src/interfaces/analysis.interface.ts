@@ -28,6 +28,8 @@ export interface AnalysisResult {
    */
   scoreInputs?: ScoreInputs;
   strengths: string[];
+  /** Set when the displayed score was computed with the user's category weights */
+  weighting?: ScoreWeighting;
 }
 
 export interface RepositoryMetrics {
@@ -58,6 +60,8 @@ export interface ScoreCategory {
   description: string;
   name: string;
   score: string;
+  /** Share of the total score (percent) under the current weights */
+  weight?: number;
 }
 
 export interface ScoreDetails {
@@ -85,4 +89,12 @@ export interface ScoreInputs {
   readmeLength: number;
   recentCommits: number;
   stars: number;
+}
+
+/** Describes the category weights a score was computed with */
+export interface ScoreWeighting {
+  /** True for the default (equal) weights */
+  isDefault: boolean;
+  /** Preset name, or "Custom weights" */
+  label: string;
 }
