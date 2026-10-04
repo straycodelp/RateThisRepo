@@ -14,6 +14,8 @@ import {
   withCachedResult,
 } from '@/utils/analysis-cache';
 import { debugLog, errorLog } from '@/utils/debug';
+import { DEFAULT_WEIGHTS, normalizeWeights, ScoreWeights } from '@/utils/score-weights';
+import { normalizeThemePreference, ThemePreference } from '@/utils/theme';
 
 /**
  * Define the app state structure
@@ -61,12 +63,28 @@ export const showFloatingButtonItem = storage.defineItem<boolean>('sync:showFloa
   fallback: true,
 });
 
+export const scoreWeightsItem = storage.defineItem<ScoreWeights>('sync:scoreWeights', {
+  fallback: DEFAULT_WEIGHTS,
+});
+
+export const themeItem = storage.defineItem<ThemePreference>('sync:theme', {
+  fallback: 'auto',
+});
+
 /**
  * Options type definition
  */
 export interface ExtensionOptions {
+  scoreWeights: ScoreWeights;
   showFloatingButton: boolean;
+  theme: ThemePreference;
 }
+
+export const DEFAULT_OPTIONS: ExtensionOptions = {
+  scoreWeights: DEFAULT_WEIGHTS,
+  showFloatingButton: true,
+  theme: 'auto',
+};
 
 /**
  * StorageService class that provides a clean API for storage operations
@@ -159,11 +177,20 @@ export class StorageService {
    */
   public static async getOptions(): Promise<ExtensionOptions> {
     try {
-      const showFloatingButton = await showFloatingButtonItem.getValue();
-      return { showFloatingButton };
+      const [showFloatingButton, scoreWeights, theme] = await Promise.all([
+        showFloatingButtonItem.getValue(),
+        scoreWeightsItem.getValue(),
+        themeItem.getValue(),
+      ]);
+      // Synced values may come from another version of the extension: validate them
+      return {
+        scoreWeights: normalizeWeights(scoreWeights),
+        showFloatingButton: showFloatingButton !== false,
+        theme: normalizeThemePreference(theme),
+      };
     } catch (error) {
       errorLog('storage', 'Error retrieving options from storage:', error);
-      return { showFloatingButton: true }; // Default value
+      return { ...DEFAULT_OPTIONS };
     }
   }
 
@@ -296,6 +323,14 @@ export class StorageService {
         items.push({ item: showFloatingButtonItem, value: options.showFloatingButton });
       }
 
+      if (options.scoreWeights !== undefined) {
+        items.push({ item: scoreWeightsItem, value: normalizeWeights(options.scoreWeights) });
+      }
+
+      if (options.theme !== undefined) {
+        items.push({ item: themeItem, value: normalizeThemePreference(options.theme) });
+      }
+
       if (items.length > 0) {
         await storage.setItems(items);
       }
@@ -323,17 +358,24 @@ export class StorageService {
   public static watchOptions(callback: (options: ExtensionOptions) => void): () => void {
     debugLog('storage', 'Setting up options watcher');
 
-    const unwatchButton = showFloatingButtonItem.watch(value => {
+    // Any option change delivers the full, validated set of options
+    const handleChange = async () => {
       try {
-        callback({ showFloatingButton: value });
+        callback(await this.getOptions());
       } catch (error) {
         errorLog('storage', 'Error in options watcher callback:', error);
       }
-    });
+    };
+
+    const unwatchers = [
+      showFloatingButtonItem.watch(() => handleChange()),
+      scoreWeightsItem.watch(() => handleChange()),
+      themeItem.watch(() => handleChange()),
+    ];
 
     return () => {
       debugLog('storage', 'Removing options watcher');
-      unwatchButton();
+      unwatchers.forEach(unwatch => unwatch());
     };
   }
 

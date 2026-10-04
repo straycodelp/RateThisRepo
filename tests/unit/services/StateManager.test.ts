@@ -1,6 +1,7 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
 import { AppState, ExtensionOptions, StorageService } from '@/services/StorageService';
+import { DEFAULT_WEIGHTS } from '@/utils/score-weights';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 
@@ -212,7 +213,11 @@ describe('StateManager', () => {
       const handler = vi.fn();
       stateManager.on('options:changed', handler);
 
-      const mockOptions = { showFloatingButton: true };
+      const mockOptions: ExtensionOptions = {
+        scoreWeights: DEFAULT_WEIGHTS,
+        showFloatingButton: true,
+        theme: 'auto',
+      };
 
       // Simulate options change
       if (optionsWatchCallback) {
