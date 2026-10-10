@@ -1,9 +1,61 @@
+/* Theme palette: light by default, dark via data-theme set by page-theme.ts */
+:root {
+  color-scheme: light;
+  --fg: #24292e;
+  --fg-muted: #586069;
+  --bg: #ffffff;
+  --bg-subtle: #f6f8fa;
+  --bg-raised: #ffffff;
+  --bg-button: #fafbfc;
+  --bg-button-hover: #f3f4f6;
+  --border: #e1e4e8;
+  --border-muted: #eaecef;
+  --border-input: #d1d5da;
+  --link: #0366d6;
+  --progress-bg: #eeeeee;
+  --toggle-off: #cccccc;
+  --success-bg: #e6ffed;
+  --success-border: #b4d9c0;
+  --success-fg: #22863a;
+  --error-bg: #ffeef0;
+  --error-border: #f9c0c7;
+  --error-fg: #b31d28;
+  --indicator-success-bg: #dcffe4;
+  --indicator-error-bg: #fee8e7;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fg: #e6edf3;
+  --fg-muted: #9198a1;
+  --bg: #0d1117;
+  --bg-subtle: #161b22;
+  --bg-raised: #0d1117;
+  --bg-button: #21262d;
+  --bg-button-hover: #30363d;
+  --border: #30363d;
+  --border-muted: #21262d;
+  --border-input: #3d444d;
+  --link: #4493f8;
+  --progress-bg: #30363d;
+  --toggle-off: #484f58;
+  --success-bg: rgba(46, 160, 67, 0.15);
+  --success-border: rgba(46, 160, 67, 0.4);
+  --success-fg: #3fb950;
+  --error-bg: rgba(248, 81, 73, 0.1);
+  --error-border: rgba(248, 81, 73, 0.4);
+  --error-fg: #f85149;
+  --indicator-success-bg: rgba(46, 160, 67, 0.15);
+  --indicator-error-bg: rgba(248, 81, 73, 0.15);
+}
+
 /* Main styles */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   margin: 0;
   padding: 0;
-  color: #24292e;
+  color: var(--fg);
+  background-color: var(--bg);
   font-size: 14px;
 }
 
@@ -33,11 +85,11 @@ h2 {
   font-weight: 600;
   margin: 15px 0 10px;
   padding-bottom: 5px;
-  border-bottom: 1px solid #eaecef;
+  border-bottom: 1px solid var(--border-muted);
 }
 
 .message {
-  background-color: #ffeef0;
+  background-color: var(--error-bg);
   border: 1px solid #d73a49;
   border-radius: 6px;
   padding: 10px 15px;
@@ -71,25 +123,25 @@ h2 {
 }
 
 .btn.secondary {
-  background-color: #fafbfc;
-  color: #24292e;
-  border: 1px solid #d1d5da;
+  background-color: var(--bg-button);
+  color: var(--fg);
+  border: 1px solid var(--border-input);
   width: 100%;
   margin-top: 10px;
 }
 
 .btn.secondary:hover {
-  background-color: #f3f4f6;
+  background-color: var(--bg-button-hover);
 }
 
 .btn.text {
   background: none;
-  color: #586069;
+  color: var(--fg-muted);
   padding: 2px 5px;
 }
 
 .btn.text:hover {
-  color: #24292e;
+  color: var(--fg);
   text-decoration: underline;
 }
 
@@ -105,7 +157,7 @@ h2 {
 }
 
 .analyzed-at {
-  color: #586069;
+  color: var(--fg-muted);
   font-size: 12px;
   margin-bottom: 10px;
 }
@@ -126,7 +178,7 @@ h2 {
 }
 
 .progress-container {
-  background-color: #eee;
+  background-color: var(--progress-bg);
   border-radius: 4px;
   height: 8px;
   margin-bottom: 15px;
@@ -172,12 +224,12 @@ h2 {
 }
 
 .indicator-success {
-  background-color: #dcffe4;
+  background-color: var(--indicator-success-bg);
   color: #2cba00;
 }
 
 .indicator-error {
-  background-color: #fee8e7;
+  background-color: var(--indicator-error-bg);
   color: #e74c3c;
 }
 
@@ -188,11 +240,11 @@ h2 {
   align-items: center;
   margin-top: 15px;
   padding-top: 15px;
-  border-top: 1px solid #eaecef;
+  border-top: 1px solid var(--border-muted);
 }
 
 .link {
-  color: #0366d6;
+  color: var(--link);
   text-decoration: none;
   font-size: 14px;
 }

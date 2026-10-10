@@ -10,10 +10,50 @@
   overflow: visible !important;
 }
 
+/* Semantic colors for custom (non-Tailwind) styles */
+.rtr-component {
+  --rtr-fg: #24292e;
+  --rtr-tooltip-bg: #24292e;
+  --rtr-tooltip-fg: #ffffff;
+}
+
+/*
+ * Dark theme: Tailwind v4 utilities read colors from CSS variables, so
+ * redefining the palette here switches every component without per-class
+ * overrides. The gray scale is inverted (gray-50 = darkest surface) and
+ * "white"/"black" become the dark surface / light text.
+ */
+.rtr-component.rtr-dark {
+  color-scheme: dark;
+  --rtr-fg: #e6edf3;
+  --rtr-tooltip-bg: #e6edf3;
+  --rtr-tooltip-fg: #0d1117;
+
+  --color-white: #161b22;
+  --color-black: #e6edf3;
+  --color-gray-50: #1c2128;
+  --color-gray-100: #21262d;
+  --color-gray-200: #30363d;
+  --color-gray-300: #484f58;
+  --color-gray-400: #6e7681;
+  --color-gray-500: #8b949e;
+  --color-gray-600: #9ea7b3;
+  --color-gray-700: #b7bfc8;
+  --color-gray-800: #d1d7e0;
+  --color-gray-900: #e6edf3;
+
+  --color-green-50: rgba(46, 160, 67, 0.15);
+  --color-yellow-50: rgba(187, 128, 9, 0.15);
+  --color-blue-50: rgba(56, 139, 253, 0.15);
+  --color-green-600: #3fb950;
+  --color-yellow-600: #d29922;
+  --color-blue-600: #58a6ff;
+}
+
 /* Base component containment for shadow DOM elements */
 .rtr-component {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  color: #24292e;
+  color: var(--rtr-fg);
   box-sizing: border-box;
   overflow: visible;
 }
@@ -80,8 +120,8 @@
  */
 .rtr-tooltip {
   position: absolute;
-  background-color: #24292e;
-  color: white;
+  background-color: var(--rtr-tooltip-bg);
+  color: var(--rtr-tooltip-fg);
   padding: 4px 10px;
   border-radius: 4px;
   font-size: 12px;
