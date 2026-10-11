@@ -1,4 +1,5 @@
 import { ErrorPanelMountData } from '@/ui/interfaces/ui-interfaces';
+import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 import { DEBUG_CONFIG } from '@/utils/config';
 import { errorLog, logUIState } from '@/utils/debug';
@@ -87,6 +88,7 @@ export class ErrorHandler {
         onMount: (container, shadow, shadowHost) => {
           // Add component base class
           container.classList.add(BUTTON_CLASSES.COMPONENT);
+          ThemeService.getInstance().applyOnce(container);
 
           // Style the host element directly
           shadowHost.style.position = 'fixed';

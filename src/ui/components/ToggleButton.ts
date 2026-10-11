@@ -1,4 +1,5 @@
 import { ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
+import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES, combineClasses } from '@/ui/styles/button-animations';
 import { debugLog, errorLog, logUIState } from '@/utils/debug';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
@@ -14,6 +15,7 @@ import {
 export class ToggleButton {
   private button!: HTMLButtonElement;
   private ctx: ContentScriptContext;
+  private themeRoot: HTMLElement | null = null;
   private toggleCallback: () => void;
   private tooltip!: HTMLDivElement;
   private ui: null | ShadowRootContentScriptUi<ToggleButtonMountData> = null;
@@ -45,6 +47,8 @@ export class ToggleButton {
 
           // Add component base class to the container for proper styling in shadow DOM
           container.classList.add(BUTTON_CLASSES.COMPONENT);
+          this.themeRoot = container;
+          ThemeService.getInstance().register(container);
 
           // Note: We use direct styles for position-critical elements to ensure
           // consistent positioning across browsers and to avoid CSS cascade issues
@@ -155,6 +159,10 @@ export class ToggleButton {
    * Remove the button from the DOM
    */
   public remove(): void {
+    if (this.themeRoot) {
+      ThemeService.getInstance().unregister(this.themeRoot);
+      this.themeRoot = null;
+    }
     if (this.ui) {
       debugLog('ui', 'Removing ToggleButton');
       this.ui.remove();

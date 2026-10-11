@@ -109,6 +109,7 @@ const { mockShadowHost, mockShadowUi } = createShadowUiMock();
 const mockScoreDisplay = {
   getElement: vi.fn(() => createElement()),
   setScore: vi.fn(),
+  setWeighting: vi.fn(),
 };
 
 const mockHealthIndicators = {

@@ -1,6 +1,8 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { StorageService } from '@/services/StorageService';
 import { AnalysisPanel } from '@/ui/components/AnalysisPanel';
 import { debugLog, errorLog, logUIState } from '@/utils/debug';
+import { applyWeights } from '@/utils/score-weights';
 import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 import { errorHandler } from './error-handler';
@@ -47,8 +49,9 @@ export class PanelManager {
         await this.analysisPanel.mount();
       }
 
-      // Set data and show the panel
-      this.analysisPanel.setData(data);
+      // The stored analysis keeps the default score: apply the user's weights for display
+      const options = await StorageService.getOptions();
+      this.analysisPanel.setData(applyWeights(data, options.scoreWeights));
       this.analysisPanel.show();
 
       debugLog('ui', 'Analysis panel displayed successfully');

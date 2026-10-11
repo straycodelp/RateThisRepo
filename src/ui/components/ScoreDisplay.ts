@@ -1,3 +1,4 @@
+import { ScoreWeighting } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 
 /**
@@ -10,6 +11,7 @@ export class ScoreDisplay {
   private scoreElement: HTMLElement;
   private scoreLabel: HTMLElement;
   private scorePercentLabel: HTMLElement;
+  private weightingLabel: HTMLElement;
 
   /**
    * Create a new score display component
@@ -51,6 +53,11 @@ export class ScoreDisplay {
     this.scorePercentLabel.className = 'mt-1 text-sm text-gray-600';
     this.scorePercentLabel.textContent = '0%';
     this.scoreElement.appendChild(this.scorePercentLabel);
+
+    // Shown only when the score uses non-default category weights
+    this.weightingLabel = document.createElement('div');
+    this.weightingLabel.className = 'mt-1 text-xs text-gray-600 hidden';
+    this.scoreElement.appendChild(this.weightingLabel);
 
     this.container.appendChild(this.scoreElement);
   }
@@ -103,5 +110,15 @@ export class ScoreDisplay {
     // Update percentage label - also add color based on status
     this.scorePercentLabel.textContent = `${Math.round(scorePercent)}%`;
     this.scorePercentLabel.className = `mt-1 text-sm font-medium rtr-${status}`;
+  }
+
+  /**
+   * Show which category weights the score uses
+   * @param weighting Weighting info, or undefined for the default weights
+   */
+  public setWeighting(weighting?: ScoreWeighting): void {
+    const visible = weighting !== undefined && !weighting.isDefault;
+    this.weightingLabel.textContent = visible ? `Weights: ${weighting.label}` : '';
+    this.weightingLabel.classList.toggle('hidden', !visible);
   }
 }

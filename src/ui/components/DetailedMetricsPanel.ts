@@ -106,7 +106,7 @@ export class DetailedMetricsPanel {
     }
 
     // Add methodology card
-    const methodologyCard = new MethodologyCard();
+    const methodologyCard = new MethodologyCard(data.categories, data.weighting);
     this.detailedMetricsSection.appendChild(methodologyCard.getElement());
   }
 }

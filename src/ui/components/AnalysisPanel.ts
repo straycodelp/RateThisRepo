@@ -3,6 +3,7 @@ import { StateManager } from '@/services/StateManager';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
+import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 import { debugLog, errorLog } from '@/utils/debug';
 import { formatRelativeTime } from '@/utils/relative-time';
@@ -29,6 +30,7 @@ export class AnalysisPanel {
   private healthIndicators!: HealthIndicators;
   private internalOverlay: HTMLElement | null = null;
   private scoreDisplay!: ScoreDisplay;
+  private themeRoot: HTMLElement | null = null;
   private ui: null | ShadowRootContentScriptUi<AnalysisPanelMountData> = null;
 
   /**
@@ -69,6 +71,8 @@ export class AnalysisPanel {
 
           // Add component base class
           container.classList.add(BUTTON_CLASSES.COMPONENT);
+          this.themeRoot = container;
+          ThemeService.getInstance().register(container);
 
           // Note: We use direct styles for position-critical elements to ensure
           // consistent positioning and dimensions across browsers
@@ -193,6 +197,10 @@ export class AnalysisPanel {
    * Remove the panel from the DOM
    */
   public remove(): void {
+    if (this.themeRoot) {
+      ThemeService.getInstance().unregister(this.themeRoot);
+      this.themeRoot = null;
+    }
     if (this.ui) {
       this.ui.remove();
       this.ui = null;
@@ -247,6 +255,7 @@ export class AnalysisPanel {
 
     // Add score display
     this.scoreDisplay.setScore(parseFloat(resultData.score));
+    this.scoreDisplay.setWeighting(resultData.weighting);
     this.contentContainer.appendChild(this.scoreDisplay.getElement());
 
     // Add health indicators

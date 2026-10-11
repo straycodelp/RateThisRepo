@@ -3,6 +3,9 @@ import { IconHelper } from '@/ui/helpers/IconHelper';
 import { combineClasses } from '@/ui/styles/button-animations';
 import { debugLog } from '@/utils/debug';
 
+/** Share of each category with the default (equal) weights */
+const EQUAL_SHARE = 20;
+
 /**
  * Panel for displaying category scores with progress bars
  */
@@ -42,9 +45,12 @@ export class CategoryScoresPanel {
     header.innerHTML = `${IconHelper.getSvgIconString('graph')} <span class="ml-2">Detailed Scores</span>`;
     this.container.appendChild(header);
 
+    // With non-default weights, show every category's share of the total
+    const showShares = categories.some(c => c.weight !== undefined && c.weight !== EQUAL_SHARE);
+
     // Create score rows for each category
     categories.forEach(category => {
-      this.addCategoryRow(category);
+      this.addCategoryRow(category, showShares);
     });
   }
 
@@ -52,7 +58,7 @@ export class CategoryScoresPanel {
    * Add a single category row with score visualization
    * @param category Category data
    */
-  private addCategoryRow(category: ScoreCategory): void {
+  private addCategoryRow(category: ScoreCategory, showShare: boolean): void {
     // Create score row container with improved contrast
     const scoreRow = document.createElement('div');
     scoreRow.className = 'mb-3';
@@ -71,6 +77,13 @@ export class CategoryScoresPanel {
     const scoreValue = document.createElement('div');
     scoreValue.className = 'text-black font-medium';
     scoreValue.textContent = `${category.score}/20`;
+
+    if (showShare && category.weight !== undefined) {
+      const share = document.createElement('span');
+      share.className = 'ml-2 text-xs font-normal text-gray-600';
+      share.textContent = `${category.weight}% of total`;
+      scoreValue.appendChild(share);
+    }
     nameScoreContainer.appendChild(scoreValue);
 
     // Add the name-score container to the row

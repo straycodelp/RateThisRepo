@@ -1,13 +1,20 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
+import { applyPageTheme } from '@/ui/helpers/page-theme';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
 import { errorLog } from '@/utils/debug';
 import { parseRepoFromUrl } from '@/utils/github-url';
 import { formatRelativeTime } from '@/utils/relative-time';
+import { applyWeights } from '@/utils/score-weights';
 
 const ANALYSIS_CACHE_KEY = 'analysisCache';
 
 document.addEventListener('DOMContentLoaded', function () {
+  // Apply the theme first to avoid a flash of the wrong palette
+  StorageService.getOptions()
+    .then(options => applyPageTheme(options.theme))
+    .catch(error => errorLog('popup', 'Error loading theme:', error));
+
   // Get DOM elements
   const notGithubMessage = document.getElementById('not-github') as HTMLElement;
   const githubContent = document.getElementById('github-content') as HTMLElement;
@@ -59,16 +66,17 @@ document.addEventListener('DOMContentLoaded', function () {
    */
   async function loadStateFromStorage(): Promise<void> {
     try {
-      const [stored, analysis] = await Promise.all([
+      const [stored, analysis, options] = await Promise.all([
         browser.storage.local.get(STORAGE_KEYS.PANEL_VISIBLE),
         currentRepo ? StorageService.getCachedAnalysis(currentRepo) : Promise.resolve(null),
+        StorageService.getOptions(),
       ]);
 
       isPanelVisible = stored[STORAGE_KEYS.PANEL_VISIBLE] === true;
       hasAnalysisData = analysis !== null;
 
       if (analysis) {
-        displayRecentAnalysis(analysis);
+        displayRecentAnalysis(applyWeights(analysis, options.scoreWeights));
       } else {
         recentSummary.classList.add('hidden');
       }
@@ -172,7 +180,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const analyzedAtElement = document.querySelector('.analyzed-at');
     if (analyzedAtElement) {
       const relative = formatRelativeTime(analysis.analyzedAt);
-      analyzedAtElement.textContent = relative ? `Analyzed ${relative}` : '';
+      const parts = [
+        relative ? `Analyzed ${relative}` : null,
+        analysis.weighting && !analysis.weighting.isDefault
+          ? `Weights: ${analysis.weighting.label}`
+          : null,
+      ].filter(Boolean);
+      analyzedAtElement.textContent = parts.join(' · ');
     }
     if (scoreValueElement) scoreValueElement.textContent = analysis.score + '/100';
 
@@ -238,6 +252,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Listen for storage changes to update UI in real-time
   browser.storage.onChanged.addListener(function (changes, namespace) {
+    // Weights are synced options: recompute the displayed score
+    if (namespace === 'sync') {
+      if ('scoreWeights' in changes) loadStateFromStorage();
+      if ('theme' in changes) {
+        StorageService.getOptions().then(options => applyPageTheme(options.theme));
+      }
+      return;
+    }
     if (namespace !== 'local') return;
 
     const analysisChanged =

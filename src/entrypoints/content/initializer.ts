@@ -2,8 +2,10 @@ import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateEventHandler } from '@/interfaces/events.interface';
 import { StateManager } from '@/services/StateManager';
 import { StorageService } from '@/services/StorageService';
+import { ThemeService } from '@/ui/services/ThemeService';
 import { debugLog, errorLog } from '@/utils/debug';
 import { parseRepoFromUrl } from '@/utils/github-url';
+import { normalizeThemePreference } from '@/utils/theme';
 import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 import { buttonManager } from './button-manager';
@@ -43,6 +45,7 @@ export class Initializer {
   public cleanup(): void {
     panelManager.cleanup();
     buttonManager.cleanup();
+    ThemeService.getInstance().destroy();
     this.stateManager.destroy();
     this.isInitialized = false;
 
@@ -75,6 +78,11 @@ export class Initializer {
 
       // Load options
       await messageHandler.loadOptions();
+
+      // Theme: follow the user preference, GitHub's color mode and the system
+      const { theme } = await StorageService.getOptions();
+      ThemeService.getInstance().setPreference(theme);
+      ThemeService.getInstance().start();
 
       // Check if we're on a GitHub repo page and initialize if needed
       await this.initializeOnGitHub();
@@ -253,6 +261,14 @@ export class Initializer {
       debugLog('state', 'Options changed:', options);
       const showFloatingButton = (options.showFloatingButton as boolean | undefined) ?? true;
       buttonManager.initializeButton(showFloatingButton && repoAnalyzer.isGitHubRepoPage());
+
+      ThemeService.getInstance().setPreference(normalizeThemePreference(options.theme));
+
+      // Weights may have changed: re-render the open panel
+      const state = this.stateManager.getState();
+      if (state.isPanelVisible && this.isAnalysisForCurrentPage(state.repoAnalysis)) {
+        panelManager.displayAnalysisPanel(state.repoAnalysis);
+      }
     };
     this.stateManager.on('options:changed', optionsChangedHandler);
   }
