@@ -1,7 +1,11 @@
 import { StorageService } from '@/services/StorageService';
+import { applyPageTheme } from '@/ui/helpers/page-theme';
 import { ACTIONS } from '@/utils/constants';
 import { errorLog } from '@/utils/debug';
 import { maskToken, validateGithubToken } from '@/utils/github-token';
+import { normalizeThemePreference } from '@/utils/theme';
+
+import { WeightsEditor } from './weights-editor';
 
 const STATUS_TIMEOUT_MS = 3000;
 
@@ -15,12 +19,22 @@ const removeTokenButton = document.getElementById('remove-token-button') as HTML
 const clearCacheButton = document.getElementById('clear-cache-button') as HTMLButtonElement;
 const saveButton = document.getElementById('save-button') as HTMLButtonElement;
 const statusElement = document.getElementById('status') as HTMLDivElement;
+const themeSelect = document.getElementById('theme') as HTMLSelectElement;
+const weightsEditor = new WeightsEditor(
+  document.getElementById('weight-preset') as HTMLSelectElement,
+  document.getElementById('weights-grid') as HTMLElement,
+  document.getElementById('preset-description') as HTMLElement
+);
 
 let statusTimer: ReturnType<typeof setTimeout> | undefined;
 
 saveButton.addEventListener('click', () => void saveOptions());
 removeTokenButton.addEventListener('click', () => void removeToken());
 clearCacheButton.addEventListener('click', () => void clearCache());
+// Preview the theme immediately; it is persisted on save
+themeSelect.addEventListener('change', () =>
+  applyPageTheme(normalizeThemePreference(themeSelect.value))
+);
 
 void loadOptions();
 
@@ -47,6 +61,9 @@ async function loadOptions(): Promise<void> {
       StorageService.getGithubToken(),
     ]);
     showFloatingButtonToggle.checked = options.showFloatingButton;
+    weightsEditor.setWeights(options.scoreWeights);
+    themeSelect.value = options.theme;
+    applyPageTheme(options.theme);
     renderTokenStatus(token);
   } catch (error) {
     errorLog('storage', 'Error loading options:', error);
@@ -111,7 +128,11 @@ async function saveOptions(): Promise<void> {
   }
 
   try {
-    await StorageService.updateOptions({ showFloatingButton: showFloatingButtonToggle.checked });
+    await StorageService.updateOptions({
+      scoreWeights: weightsEditor.getWeights(),
+      showFloatingButton: showFloatingButtonToggle.checked,
+      theme: normalizeThemePreference(themeSelect.value),
+    });
 
     if (validation?.ok && validation.token) {
       await StorageService.setGithubToken(validation.token);
