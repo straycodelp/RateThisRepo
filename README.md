@@ -10,6 +10,9 @@ A browser extension for analyzing GitHub repositories and providing quality metr
 - Identifies strengths and areas for improvement
 - Offers comprehensive metrics with collapsible sections
 - Explains the scoring methodology
+- Customisable category weights with presets (e.g. "Production dependency", "Learning resource")
+- Light and dark themes, following GitHub's theme automatically
+- Optional GitHub token to raise the API rate limit, and a per-repository analysis cache
 - Works across multiple browsers (Chrome, Firefox, Edge)
 
 For a detailed list of changes between versions, please see the [CHANGELOG](CHANGELOG.md).

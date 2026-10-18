@@ -5,6 +5,13 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 ## [Unreleased]
 
 ### Added
+- Customisable scoring weights: presets (Balanced, Production dependency, Learning resource,
+  Trend watch) or per-category importance from 0 to 5; scores are recomputed instantly from the
+  stored category scores, without new API requests
+- The panel shows the weights in use, each category's share of the total and an up-to-date
+  scoring methodology
+- Dark mode for the panel, button, popup and options page: "Auto" follows GitHub's theme on
+  repository pages and the system setting elsewhere, or force Light/Dark in the options
 - Optional GitHub personal access token in the options (raises the API limit from 60 to
   5,000 requests per hour); stored only in local storage, validated and shown masked
 - Per-repository analysis cache (6 hours, up to 30 repositories) with a "Clear cache" option;
