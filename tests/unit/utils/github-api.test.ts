@@ -73,6 +73,50 @@ describe('GitHubAPI', () => {
     expect(error.status).toBe(500);
   });
 
+  it('flags rate-limit errors so callers can tell them apart from other 403s', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
+    const error = await new GitHubAPI('o', 'r').getRepositoryData().catch(e => e);
+    expect(error.isRateLimit).toBe(true);
+  });
+
+  it('suggests a token when a repository is not found without one', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 404));
+    const error = await new GitHubAPI('o', 'r').getRepositoryData().catch(e => e);
+    expect(error.message).toMatch(/private.*token/i);
+
+    fetchMock.mockResolvedValue(jsonResponse({}, 404));
+    const withToken = await new GitHubAPI('o', 'r', 'tok').getRepositoryData().catch(e => e);
+    expect(withToken.message).not.toMatch(/token/i);
+  });
+
+  describe('empty and very large repositories', () => {
+    it('returns no commits for an empty repository (409)', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ message: 'Git Repository is empty.' }, 409));
+      await expect(new GitHubAPI('o', 'r').getCommits()).resolves.toEqual([]);
+    });
+
+    it('returns no contributors for an empty repository (204)', async () => {
+      fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+      await expect(new GitHubAPI('o', 'r').getContributors()).resolves.toEqual([]);
+    });
+
+    it('returns null when GitHub refuses to list contributors of a huge repository', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ message: 'The history or contributor list is too large' }, 403, {
+          'X-RateLimit-Remaining': '4000',
+        })
+      );
+      await expect(new GitHubAPI('o', 'r').getContributors()).resolves.toBeNull();
+    });
+
+    it('still reports rate limiting on contributors', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
+      await expect(new GitHubAPI('o', 'r').getContributors()).rejects.toMatchObject({
+        isRateLimit: true,
+      });
+    });
+  });
+
   describe('getReadme', () => {
     it('returns README metadata', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ name: 'README.md', path: 'README.md', size: 42 }));
