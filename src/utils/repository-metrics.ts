@@ -29,9 +29,18 @@ export function calculateAvgIssuesPerMonth(totalIssues: number, daysSinceCreatio
  * With a single release, returns the days since that release.
  */
 export function calculateAvgReleaseInterval(releases: ReleaseData[], now: Date): string {
-  const dates = releases
-    .map(r => r.published_at)
-    .filter((d): d is string => typeof d === 'string')
+  return calculateAvgReleaseIntervalFromDates(
+    releases.map(r => r.published_at).filter((d): d is string => typeof d === 'string'),
+    now
+  );
+}
+
+/**
+ * Average number of days between publication dates (ISO strings).
+ * With a single date, returns the days since that date.
+ */
+export function calculateAvgReleaseIntervalFromDates(publishedDates: string[], now: Date): string {
+  const dates = publishedDates
     .map(d => new Date(d).getTime())
     .filter(t => Number.isFinite(t))
     .sort((a, b) => a - b);
