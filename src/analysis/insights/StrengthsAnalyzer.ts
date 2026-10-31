@@ -1,5 +1,3 @@
-import { ReleaseData } from '@/interfaces/repository.interface';
-
 /**
  * StrengthsAnalyzer identifies the strengths of a GitHub repository
  * based on various metrics and characteristics.
@@ -17,7 +15,7 @@ export class StrengthsAnalyzer {
    * @param prMergeRate PR merge rate as a string percentage
    * @param totalIssues Total number of issues
    * @param closedPRs Number of closed pull requests
-   * @param releases Repository releases data
+   * @param releaseCount Number of releases
    * @param hasReadme Whether the repository has a README
    * @param hasWiki Whether the repository has a wiki
    * @param hasWebsite Whether the repository has a website
@@ -36,7 +34,7 @@ export class StrengthsAnalyzer {
     prMergeRate: string,
     totalIssues: number,
     closedPRs: number,
-    releases: null | ReleaseData[],
+    releaseCount: number,
     hasReadme: boolean,
     hasWiki: boolean,
     hasWebsite: boolean,
@@ -102,9 +100,9 @@ export class StrengthsAnalyzer {
     }
 
     // Release strengths
-    if (releases && releases.length > 20) {
+    if (releaseCount > 20) {
       strengths.push('📦 Extensive release history demonstrating project maturity');
-    } else if (releases && releases.length > 5) {
+    } else if (releaseCount > 5) {
       strengths.push('🚀 Regular release schedule showing project maintenance');
     }
 

@@ -5,67 +5,51 @@ import {
   ScoreDetails,
   ScoreInputs,
 } from '@/interfaces/analysis.interface';
-import {
-  CommitData,
-  ContributorData,
-  IssueData,
-  LanguageData,
-  PullRequestData,
-  ReadmeData,
-  ReleaseData,
-  RepositoryData,
-} from '@/interfaces/repository.interface';
+import { LanguageData } from '@/interfaces/repository.interface';
+import { MissingData, RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { BusFactorCalculator } from './bus-factor';
-import { GitHubAPI } from './github-api';
+import { GitHubAPI, GitHubApiError } from './github-api';
+import {
+  fetchGraphqlRepository,
+  GraphqlResponseError,
+  snapshotFromGraphql,
+} from './graphql-snapshot';
 import {
   calculateAvgIssuesPerMonth,
-  calculateAvgReleaseInterval,
-  calculateIssueResolutionRate,
-  calculatePrMergeRate,
-  countRecentCommits,
+  calculateAvgReleaseIntervalFromDates,
   daysBetween,
-  excludePullRequests,
+  RECENT_COMMITS_WINDOW_DAYS,
 } from './repository-metrics';
+import { snapshotFromRest } from './rest-snapshot';
 import { ScoreCalculator } from './score-calculator';
 
-/** Metrics derived from raw data, shared by scoring, insights and display */
+/** Metrics derived from a snapshot, shared by scoring, insights and display */
 interface DerivedMetrics {
   avgIssuesPerMonth: string;
   avgReleaseFrequency: string;
   busFactor: number;
-  closedIssues: number;
-  closedPRs: number;
   contributorsCount: number;
   creationDate: Date;
   daysSinceCreation: number;
   daysSinceLastPush: number;
   hasLicense: boolean;
   hasReadme: boolean;
-  hasWebsite: boolean;
-  issueResolutionRate: string;
   languageDistribution: Record<string, string>;
   lastPushDate: Date;
-  openIssues: number;
-  openPRs: number;
-  prMergeRate: string;
   readmeLength: number;
-  recentCommits: number;
-  releaseCount: number;
   totalIssues: number;
 }
 
-/** Raw data collected from the GitHub API for one analysis */
-interface RawRepositoryData {
-  commits: CommitData[];
-  contributors: ContributorData[];
-  issues: IssueData[];
-  languages: LanguageData;
-  pullRequests: PullRequestData[];
-  readme: null | ReadmeData;
-  releases: ReleaseData[];
-  repoData: RepositoryData;
-}
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * GitHub refuses to list contributors only for repositories whose history is
+ * too large: treat them as a very large community (the score caps anyway)
+ */
+const UNLISTABLE_CONTRIBUTORS = { busFactor: 4, count: 100 };
+const UNLISTABLE_CONTRIBUTORS_NOTICE =
+  'ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base';
 
 const ARCHIVED_NOTICE =
   '🗄️ This repository is archived - it is read-only and no longer actively maintained';
@@ -73,16 +57,28 @@ const FORK_NOTICE =
   'ℹ️ This repository is a fork - metrics describe the fork, not the upstream project';
 
 /**
- * Analyzes a GitHub repository and generates a quality score and insights
+ * Analyzes a GitHub repository and generates a quality score and insights.
+ *
+ * With a token, data comes from the GraphQL API (exact totals, 3 requests);
+ * without one, from the REST API (estimates on recent items, 8 requests).
  */
 export class RepositoryAnalyzer {
   private api: GitHubAPI;
+  private fetchFn: typeof fetch;
   private repoName: string;
+  private token: null | string;
   private username: string;
 
-  constructor(username: string, repoName: string, token: null | string = null) {
+  constructor(
+    username: string,
+    repoName: string,
+    token: null | string = null,
+    fetchFn: typeof fetch = (...args) => fetch(...args)
+  ) {
     this.username = username;
     this.repoName = repoName;
+    this.token = token;
+    this.fetchFn = fetchFn;
     this.api = new GitHubAPI(username, repoName, token);
   }
 
@@ -93,29 +89,14 @@ export class RepositoryAnalyzer {
    */
   public async analyze(now: Date = new Date()): Promise<AnalysisResult> {
     try {
-      const raw = await this.fetchRawData();
-      debugLog('analysis', 'Raw API Data Fetched:', raw);
+      const snapshot = await this.fetchSnapshot(now);
+      debugLog('analysis', `Repository snapshot fetched (${snapshot.source}):`, snapshot);
 
-      const metrics = deriveMetrics(raw, now);
-      const scoreInputs: ScoreInputs = {
-        busFactor: metrics.busFactor,
-        contributorsCount: metrics.contributorsCount,
-        daysSinceLastUpdate: metrics.daysSinceLastPush,
-        description: raw.repoData.description,
-        forks: raw.repoData.forks_count,
-        hasReadme: metrics.hasReadme,
-        hasWebsite: metrics.hasWebsite,
-        hasWiki: raw.repoData.has_wiki,
-        issueResolutionRate: metrics.issueResolutionRate,
-        license: metrics.hasLicense,
-        prMergeRate: metrics.prMergeRate,
-        readmeLength: metrics.readmeLength,
-        recentCommits: metrics.recentCommits,
-        stars: raw.repoData.stargazers_count,
-      };
+      const metrics = deriveMetrics(snapshot, now);
+      const scoreInputs = buildScoreInputs(snapshot, metrics);
       const score = new ScoreCalculator(scoreInputs).calculate();
 
-      return { ...this.buildResult(raw, metrics, score), scoreInputs };
+      return { ...this.buildResult(snapshot, metrics, score), scoreInputs };
     } catch (error) {
       errorLog('analysis', 'Error analyzing repository:', error);
       throw error;
@@ -123,103 +104,104 @@ export class RepositoryAnalyzer {
   }
 
   private buildInsights(
-    raw: RawRepositoryData,
+    s: RepositorySnapshot,
     m: DerivedMetrics
   ): { recommendations: string[]; strengths: string[] } {
-    const { repoData } = raw;
-
     const strengths = StrengthsAnalyzer.identify(
-      repoData.stargazers_count,
-      repoData.forks_count,
+      s.repo.stars,
+      s.repo.forks,
       m.contributorsCount,
       m.busFactor,
-      m.recentCommits,
+      s.recentCommits,
       m.daysSinceLastPush,
-      m.issueResolutionRate,
-      m.prMergeRate,
+      s.issues.resolutionRate,
+      s.pullRequests.mergeRate,
       m.totalIssues,
-      m.closedPRs,
-      raw.releases,
+      s.pullRequests.closed,
+      s.releases.total,
       m.hasReadme,
-      repoData.has_wiki,
-      m.hasWebsite,
+      s.repo.hasWiki,
+      s.repo.hasWebsite,
       m.readmeLength,
       m.hasLicense
     );
 
     const recommendations = RecommendationsAnalyzer.generate(
-      repoData.description,
+      s.repo.description,
       m.hasReadme,
       m.readmeLength,
-      repoData.has_wiki,
-      m.hasWebsite,
+      s.repo.hasWiki,
+      s.repo.hasWebsite,
       m.contributorsCount,
       m.busFactor,
-      repoData.stargazers_count,
-      m.issueResolutionRate,
-      m.openPRs,
-      m.closedPRs,
-      m.openIssues,
+      s.repo.stars,
+      s.issues.resolutionRate,
+      s.pullRequests.open,
+      s.pullRequests.closed,
+      s.issues.open,
       m.daysSinceLastPush,
-      m.releaseCount,
+      s.releases.total,
       m.daysSinceCreation,
       m.avgReleaseFrequency,
       m.hasLicense
     );
 
     const notices = [
-      ...(repoData.archived ? [ARCHIVED_NOTICE] : []),
-      ...(repoData.fork ? [FORK_NOTICE] : []),
+      ...(s.repo.archived ? [ARCHIVED_NOTICE] : []),
+      ...(s.repo.fork ? [FORK_NOTICE] : []),
+      ...(s.contributors === null ? [UNLISTABLE_CONTRIBUTORS_NOTICE] : []),
+      ...(s.missingData?.length ? [missingDataNotice(s.missingData)] : []),
     ];
 
     return { recommendations: [...notices, ...recommendations], strengths };
   }
 
   private buildResult(
-    raw: RawRepositoryData,
+    s: RepositorySnapshot,
     m: DerivedMetrics,
     score: { details: ScoreDetails; total: string }
   ): AnalysisResult {
-    const { repoData } = raw;
-    const { recommendations, strengths } = this.buildInsights(raw, m);
+    const { recommendations, strengths } = this.buildInsights(s, m);
+    const resolutionRate = s.issues.resolutionRate;
 
     return {
-      activityMessage: buildActivityMessage(m.daysSinceLastPush, m.recentCommits),
+      activityMessage: buildActivityMessage(m.daysSinceLastPush, s.recentCommits),
       categories: buildScoreCategories(score.details),
-      description: repoData.description,
+      description: s.repo.description,
       hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
       hasReadme: m.hasReadme,
-      hasWebsite: m.hasWebsite,
-      hasWiki: repoData.has_wiki,
-      isActive: (m.daysSinceLastPush < 30 && m.recentCommits > 0) || m.recentCommits > 5,
-      isArchived: Boolean(repoData.archived),
-      isFork: Boolean(repoData.fork),
-      isPopular: repoData.stargazers_count > 100,
-      isWellDocumented: (m.hasReadme && m.readmeLength > 300) || (m.hasWebsite && m.hasReadme),
-      isWellMaintained: m.issueResolutionRate !== 'N/A' && parseFloat(m.issueResolutionRate) > 50,
+      hasWebsite: s.repo.hasWebsite,
+      hasWiki: s.repo.hasWiki,
+      isActive: (m.daysSinceLastPush < 30 && s.recentCommits > 0) || s.recentCommits > 5,
+      isArchived: s.repo.archived,
+      isFork: s.repo.fork,
+      isPopular: s.repo.stars > 100,
+      isWellDocumented: (m.hasReadme && m.readmeLength > 300) || (s.repo.hasWebsite && m.hasReadme),
+      isWellMaintained: resolutionRate !== 'N/A' && parseFloat(resolutionRate) > 50,
       metrics: {
         avgIssuesPerMonth: m.avgIssuesPerMonth,
         avgReleaseFrequency: m.avgReleaseFrequency,
         busFactor: m.busFactor,
-        closedIssues: m.closedIssues,
-        closedPRs: m.closedPRs,
+        closedIssues: s.issues.closed,
+        closedPRs: s.pullRequests.closed,
         contributors: m.contributorsCount,
         creationDate: m.creationDate.toLocaleDateString(),
         daysSinceLastUpdate: m.daysSinceLastPush,
-        forks: repoData.forks_count,
-        issueResolutionRate: formatRate(m.issueResolutionRate),
+        forks: s.repo.forks,
+        issueResolutionRate: formatRate(resolutionRate),
         languages: m.languageDistribution,
         lastUpdate: `${m.lastPushDate.toLocaleDateString()} (${m.daysSinceLastPush} days ago)`,
-        license: repoData.license ? repoData.license.name : 'None',
-        openIssues: m.openIssues,
-        openPRs: m.openPRs,
-        prMergeRate: formatRate(m.prMergeRate),
-        recentCommits: m.recentCommits,
-        releaseCount: m.releaseCount,
+        license: s.repo.licenseName ?? 'None',
+        openIssues: s.issues.open,
+        openPRs: s.pullRequests.open,
+        prMergeRate: formatRate(s.pullRequests.mergeRate),
+        recentCommits: s.recentCommits,
+        releaseCount: s.releases.total,
         repoAge: `${m.daysSinceCreation} days`,
-        stars: repoData.stargazers_count,
-        watchers: repoData.subscribers_count || repoData.watchers_count,
+        stars: s.repo.stars,
+        watchers: s.repo.watchers,
       },
+      metricsSource: s.source,
       readmeLength: m.readmeLength,
       recommendations,
       repoName: `${this.username}/${this.repoName}`,
@@ -228,29 +210,75 @@ export class RepositoryAnalyzer {
     };
   }
 
-  private async fetchRawData(): Promise<RawRepositoryData> {
+  private async fetchGraphqlSnapshot(token: string, now: Date): Promise<RepositorySnapshot> {
+    const since = new Date(now.getTime() - RECENT_COMMITS_WINDOW_DAYS * MS_PER_DAY);
+    const missing: MissingData[] = [];
+    const [repository, contributors, readme] = await Promise.all([
+      fetchGraphqlRepository(this.username, this.repoName, token, since, this.fetchFn),
+      optional(this.api.getContributors(), [], 'contributors', missing),
+      optional(this.api.getReadme(), null, 'README', missing),
+    ]);
+
+    return {
+      ...snapshotFromGraphql(repository, {
+        contributors,
+        readme: readme ? { size: readme.size } : null,
+      }),
+      missingData: missing,
+    };
+  }
+
+  private async fetchRestSnapshot(now: Date): Promise<RepositorySnapshot> {
+    // Only the repository itself is essential: on very large repositories GitHub
+    // may refuse some lists (404, 429 "heavy load"), which then count as missing
+    const missing: MissingData[] = [];
     const [repoData, issues, pullRequests, contributors, commits, releases, languages, readme] =
       await Promise.all([
         this.api.getRepositoryData(),
-        this.api.getIssues(),
-        this.api.getPullRequests(),
-        this.api.getContributors(),
-        this.api.getCommits(),
-        this.api.getReleases(),
-        this.api.getLanguages(),
-        this.api.getReadme(),
+        optional(this.api.getIssues(), [], 'issues', missing),
+        optional(this.api.getPullRequests(), [], 'pull requests', missing),
+        optional(this.api.getContributors(), [], 'contributors', missing),
+        optional(this.api.getCommits(), [], 'recent commits', missing),
+        optional(this.api.getReleases(), [], 'releases', missing),
+        optional(this.api.getLanguages(), {}, 'languages', missing),
+        optional(this.api.getReadme(), null, 'README', missing),
       ]);
 
-    return {
-      commits: commits ?? [],
-      contributors: contributors ?? [],
-      issues: issues ?? [],
-      languages: languages ?? {},
-      pullRequests: pullRequests ?? [],
-      readme,
-      releases: releases ?? [],
-      repoData,
-    };
+    const snapshot = snapshotFromRest(
+      {
+        commits: commits ?? [],
+        contributors,
+        issues: issues ?? [],
+        languages: languages ?? {},
+        pullRequests: pullRequests ?? [],
+        readme,
+        releases: releases ?? [],
+        repoData,
+      },
+      now
+    );
+    return { ...snapshot, missingData: missing };
+  }
+
+  /**
+   * GraphQL with a token; REST without one, or when GraphQL returns
+   * unexpected data or a server error. Authentication, rate-limit and
+   * not-found errors are surfaced, since REST would fail the same way.
+   */
+  private async fetchSnapshot(now: Date): Promise<RepositorySnapshot> {
+    if (!this.token) return this.fetchRestSnapshot(now);
+
+    try {
+      return await this.fetchGraphqlSnapshot(this.token, now);
+    } catch (error) {
+      const recoverable =
+        error instanceof GraphqlResponseError ||
+        (error instanceof GitHubApiError && error.status >= 500);
+      if (!recoverable) throw error;
+
+      errorLog('analysis', 'GraphQL request failed, falling back to REST:', error);
+      return this.fetchRestSnapshot(now);
+    }
   }
 }
 
@@ -303,53 +331,79 @@ function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
   ];
 }
 
-/**
- * Derive all metrics from raw API data.
- * Issue/PR rates are computed on the fetched sample (most recent 100 items).
- */
-function deriveMetrics(raw: RawRepositoryData, now: Date): DerivedMetrics {
-  const { repoData } = raw;
+function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): ScoreInputs {
+  return {
+    busFactor: m.busFactor,
+    contributorsCount: m.contributorsCount,
+    daysSinceLastUpdate: m.daysSinceLastPush,
+    description: s.repo.description,
+    forks: s.repo.forks,
+    hasReadme: m.hasReadme,
+    hasWebsite: s.repo.hasWebsite,
+    hasWiki: s.repo.hasWiki,
+    issueResolutionRate: s.issues.resolutionRate,
+    license: m.hasLicense,
+    prMergeRate: s.pullRequests.mergeRate,
+    readmeLength: m.readmeLength,
+    recentCommits: s.recentCommits,
+    stars: s.repo.stars,
+  };
+}
 
-  const creationDate = new Date(repoData.created_at);
-  // pushed_at reflects code changes; updated_at also changes on stars/metadata edits
-  const lastPushDate = new Date(repoData.pushed_at || repoData.updated_at);
+/** Derive the metrics that are not directly part of the snapshot */
+function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
+  const creationDate = new Date(s.repo.createdAt);
+  const lastPushDate = new Date(s.repo.pushedAt);
   const daysSinceCreation = daysBetween(creationDate, now);
-
-  const realIssues = excludePullRequests(raw.issues);
-  const closedIssues = realIssues.filter(i => i.state === 'closed').length;
-  const openPRs = raw.pullRequests.filter(pr => pr.state === 'open').length;
-  // open_issues_count includes open PRs: subtract the ones we know about
-  const openIssues = Math.max(0, repoData.open_issues_count - openPRs);
-  const totalIssues = openIssues + closedIssues;
-
-  const hasWebsite = Boolean(repoData.has_pages || (repoData.homepage ?? '').length > 0);
+  const totalIssues = s.issues.open + s.issues.closed;
 
   return {
     avgIssuesPerMonth: calculateAvgIssuesPerMonth(totalIssues, daysSinceCreation),
-    avgReleaseFrequency: calculateAvgReleaseInterval(raw.releases, now),
-    busFactor: BusFactorCalculator.calculate(raw.contributors),
-    closedIssues,
-    closedPRs: raw.pullRequests.filter(pr => pr.state === 'closed').length,
-    contributorsCount: raw.contributors.length,
+    avgReleaseFrequency: calculateAvgReleaseIntervalFromDates(s.releases.publishedDates, now),
+    busFactor:
+      s.contributors === null
+        ? UNLISTABLE_CONTRIBUTORS.busFactor
+        : BusFactorCalculator.calculate(s.contributors),
+    contributorsCount:
+      s.contributors === null ? UNLISTABLE_CONTRIBUTORS.count : s.contributors.length,
     creationDate,
     daysSinceCreation,
     daysSinceLastPush: daysBetween(lastPushDate, now),
-    hasLicense: repoData.license !== null && repoData.license !== undefined,
-    hasReadme: raw.readme !== null,
-    hasWebsite,
-    issueResolutionRate: calculateIssueResolutionRate(realIssues),
-    languageDistribution: buildLanguageDistribution(raw.languages),
+    hasLicense: s.repo.licenseName !== null,
+    hasReadme: s.readme !== null,
+    languageDistribution: buildLanguageDistribution(s.languages),
     lastPushDate,
-    openIssues,
-    openPRs,
-    prMergeRate: calculatePrMergeRate(raw.pullRequests),
-    readmeLength: raw.readme?.size ?? 0,
-    recentCommits: countRecentCommits(raw.commits, now),
-    releaseCount: raw.releases.length,
+    readmeLength: s.readme?.size ?? 0,
     totalIssues,
   };
 }
 
 function formatRate(rate: string): string {
   return rate !== 'N/A' ? `${rate}%` : 'N/A';
+}
+
+function missingDataNotice(missing: MissingData[]): string {
+  return `ℹ️ Some data could not be retrieved from GitHub (${missing.join(', ')}) - related metrics may be underestimated`;
+}
+
+/**
+ * Await a secondary request; on failure record it as missing and use the fallback.
+ * Rate-limit and authentication errors still fail the analysis: every other
+ * request would fail the same way and the user needs to act on them.
+ */
+async function optional<T>(
+  request: Promise<T>,
+  fallback: T,
+  name: MissingData,
+  missing: MissingData[]
+): Promise<T> {
+  try {
+    return await request;
+  } catch (error) {
+    const fatal = !(error instanceof GitHubApiError) || error.isRateLimit || error.status === 401;
+    if (fatal) throw error;
+    debugLog('analysis', `Could not retrieve ${name}:`, error);
+    missing.push(name);
+    return fallback;
+  }
 }

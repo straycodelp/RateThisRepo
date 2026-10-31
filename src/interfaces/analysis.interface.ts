@@ -1,3 +1,5 @@
+import { SnapshotSource } from './snapshot.interface';
+
 export interface AnalysisResult {
   activityMessage: string;
   /** ISO date of the analysis; set when the result is served from the cache */
@@ -17,6 +19,12 @@ export interface AnalysisResult {
   isWellDocumented: boolean;
   isWellMaintained: boolean;
   metrics: RepositoryMetrics;
+  /**
+   * Where the metrics come from: 'graphql' (token, exact totals) or 'rest'
+   * (no token, issue/PR figures estimated from recent items).
+   * Optional: analyses stored by older versions do not include it.
+   */
+  metricsSource?: SnapshotSource;
   readmeLength: number;
   recommendations: string[];
   repoName: string;

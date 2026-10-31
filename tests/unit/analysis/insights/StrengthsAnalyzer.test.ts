@@ -1,5 +1,4 @@
 import { StrengthsAnalyzer } from '@/analysis/insights/StrengthsAnalyzer';
-import { ReleaseData } from '@/interfaces/repository.interface';
 import { describe, expect, it } from 'vitest';
 
 describe('StrengthsAnalyzer', () => {
@@ -26,8 +25,8 @@ describe('StrengthsAnalyzer', () => {
       50,
       // closedPRs
       30,
-      // releases
-      [{ tag_name: 'v1.0' }, { tag_name: 'v1.1' }] as ReleaseData[],
+      // releaseCount
+      2,
       // hasReadme
       true,
       // hasWiki
@@ -83,8 +82,8 @@ describe('StrengthsAnalyzer', () => {
       0,
       // closedPRs
       0,
-      // releases
-      [],
+      // releaseCount
+      0,
       // hasReadme
       false,
       // hasWiki

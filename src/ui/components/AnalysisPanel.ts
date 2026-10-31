@@ -17,6 +17,10 @@ import { DetailedMetricsPanel } from './DetailedMetricsPanel';
 import { HealthIndicators } from './HealthIndicators';
 import { ScoreDisplay } from './ScoreDisplay';
 
+/** Shown when metrics come from the REST API (no token) */
+const ESTIMATED_METRICS_NOTE =
+  'Issue and pull request figures are estimated from the latest 100 items. Add a GitHub token in the options for exact numbers.';
+
 /**
  * AnalysisPanel component responsible for showing analysis results
  */
@@ -244,13 +248,26 @@ export class AnalysisPanel {
     description.textContent = resultData.description || 'No description provided';
     this.contentContainer.appendChild(description);
 
-    // When the analysis was run (results may come from the cache)
-    const analyzedAt = formatRelativeTime(resultData.analyzedAt);
-    if (analyzedAt) {
-      const analyzedAtElement = document.createElement('div');
-      analyzedAtElement.className = 'text-xs text-gray-500 -mt-2 mb-4';
-      analyzedAtElement.textContent = `Analyzed ${analyzedAt}`;
-      this.contentContainer.appendChild(analyzedAtElement);
+    // When the analysis was run (results may come from the cache) and how precise it is
+    const metaLines = [
+      formatRelativeTime(resultData.analyzedAt),
+      resultData.metricsSource === 'rest' ? ESTIMATED_METRICS_NOTE : null,
+    ];
+    const [analyzedAt, precisionNote] = metaLines;
+    if (analyzedAt || precisionNote) {
+      const meta = document.createElement('div');
+      meta.className = 'text-xs text-gray-500 -mt-2 mb-4 space-y-1';
+      if (analyzedAt) {
+        const line = document.createElement('div');
+        line.textContent = `Analyzed ${analyzedAt}`;
+        meta.appendChild(line);
+      }
+      if (precisionNote) {
+        const line = document.createElement('div');
+        line.textContent = precisionNote;
+        meta.appendChild(line);
+      }
+      this.contentContainer.appendChild(meta);
     }
 
     // Add score display
