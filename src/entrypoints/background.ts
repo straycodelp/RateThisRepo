@@ -1,4 +1,5 @@
 import { ExtensionMessage, MessageHandler } from '@/interfaces/messaging.interface';
+import { AnalysisService, parseRunAnalysisRequest } from '@/services/AnalysisService';
 import { MessageService } from '@/services/MessageService';
 import { StateManager } from '@/services/StateManager';
 import { StorageService } from '@/services/StorageService';
@@ -135,7 +136,31 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
     return false; // Immediate response
   };
 
+  // Run an analysis for a content script (the token never leaves the background)
+  const analysisService = new AnalysisService();
+  const handleRunAnalysis: MessageHandler = (message, sender, sendResponse) => {
+    const request = parseRunAnalysisRequest(message);
+    if (!request) {
+      sendResponse({ error: 'Invalid analysis request', success: false });
+      return false;
+    }
+
+    analysisService
+      .getAnalysis(request)
+      .then(data => sendResponse({ data, success: true }))
+      .catch(err => {
+        errorLog('analysis', `Analysis failed for ${request.owner}/${request.repo}:`, err);
+        sendResponse({
+          error: err instanceof Error ? err.message : 'Analysis failed',
+          success: false,
+        });
+      });
+
+    return true; // Keep channel open for async response
+  };
+
   // Register all handlers
+  messageService.registerHandler(ACTIONS.RUN_ANALYSIS, handleRunAnalysis);
   messageService.registerHandler(ACTIONS.ANALYZE_REPO, handleAnalyzeRepo);
   messageService.registerHandler(ACTIONS.ANALYSIS_COMPLETE, handleAnalysisComplete);
   messageService.registerHandler(ACTIONS.GET_STATE, handleGetState);

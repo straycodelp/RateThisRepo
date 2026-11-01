@@ -1,9 +1,9 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { AnalysisResponse, ErrorResponse } from '@/interfaces/messaging.interface';
 import { MessageService } from '@/services/MessageService';
-import { StorageService } from '@/services/StorageService';
-import { debugLog, errorLog } from '@/utils/debug';
+import { ACTIONS } from '@/utils/constants';
+import { debugLog } from '@/utils/debug';
 import { parseRepoFromUrl, RepoInfo } from '@/utils/github-url';
-import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
 
 import { errorHandler } from './error-handler';
 
@@ -31,7 +31,7 @@ export class RepoAnalyzer {
   }
 
   /**
-   * Analyze the current repository.
+   * Analyze the current repository (in the background context).
    * A fresh cached analysis is reused unless `forceRefresh` is set.
    */
   public async analyzeRepository(
@@ -49,28 +49,19 @@ export class RepoAnalyzer {
       if (!repoInfo) {
         throw new Error('Not on a GitHub repository page');
       }
-      const fullName = `${repoInfo.username}/${repoInfo.repoName}`;
-
-      if (!options.forceRefresh) {
-        const cached = await StorageService.getCachedAnalysis(fullName);
-        if (cached) {
-          debugLog('analysis', `Using cached analysis for ${fullName}`);
-          return cached;
-        }
-      }
-
-      debugLog('analysis', `Starting repository analysis for ${fullName}`);
-      const token = await StorageService.getGithubToken();
-      const analyzer = new RepositoryAnalyzer(repoInfo.username, repoInfo.repoName, token);
-      const result: AnalysisResult = {
-        ...(await analyzer.analyze()),
-        analyzedAt: new Date().toISOString(),
-      };
-
-      // A cache failure must not hide a successful analysis
-      await StorageService.cacheAnalysis(result).catch(error => {
-        errorLog('storage', 'Could not cache analysis result:', error);
+      // The background owns the token and the cache, and runs the analysis
+      const response = await this.messageService.sendMessage<AnalysisResponse | ErrorResponse>({
+        action: ACTIONS.RUN_ANALYSIS,
+        forceRefresh: options.forceRefresh ?? false,
+        owner: repoInfo.username,
+        repo: repoInfo.repoName,
       });
+
+      if (!response?.success || !('data' in response) || !response.data) {
+        const message = response && 'error' in response ? response.error : undefined;
+        throw new Error(message || 'Analysis failed');
+      }
+      const result = response.data;
 
       debugLog('analysis', 'Analysis complete');
       return result;

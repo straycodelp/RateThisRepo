@@ -17,6 +17,7 @@ export const ACTIONS = {
   GET_STATE: 'getState',
   HIDE_PANEL: 'hidePanel',
   OPTIONS_UPDATED: 'optionsUpdated',
+  RUN_ANALYSIS: 'runAnalysis',
   SHOW_PANEL: 'showPanel',
   TOGGLE_PANEL: 'togglePanel',
   UPDATE_STATE: 'updateState',

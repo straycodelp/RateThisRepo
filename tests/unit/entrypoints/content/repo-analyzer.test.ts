@@ -1,35 +1,15 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { ACTIONS } from '@/utils/constants';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  analyze: vi.fn(),
-  cacheAnalysis: vi.fn(),
-  constructorArgs: [] as unknown[][],
-  getCachedAnalysis: vi.fn(),
-  getGithubToken: vi.fn(),
   handleError: vi.fn(),
-}));
-
-vi.mock('@/services/StorageService', () => ({
-  StorageService: {
-    cacheAnalysis: mocks.cacheAnalysis,
-    getCachedAnalysis: mocks.getCachedAnalysis,
-    getGithubToken: mocks.getGithubToken,
-  },
+  sendMessage: vi.fn(),
 }));
 
 vi.mock('@/services/MessageService', () => ({
-  MessageService: { getInstance: () => ({ sendAnalysisComplete: vi.fn() }) },
-}));
-
-vi.mock('@/utils/repository-analyzer', () => ({
-  RepositoryAnalyzer: class {
-    constructor(...args: unknown[]) {
-      mocks.constructorArgs.push(args);
-    }
-    analyze() {
-      return mocks.analyze();
-    }
+  MessageService: {
+    getInstance: () => ({ sendAnalysisComplete: vi.fn(), sendMessage: mocks.sendMessage }),
   },
 }));
 
@@ -37,19 +17,15 @@ vi.mock('@/entrypoints/content/error-handler', () => ({
   errorHandler: { handleError: mocks.handleError },
 }));
 
-const fresh = { repoName: 'owner/repo', score: '70.00' } as unknown as AnalysisResult;
-const cached = { ...fresh, analyzedAt: '2025-01-01T00:00:00.000Z', score: '60.00' };
+const analysis = { repoName: 'owner/repo', score: '70.00' } as unknown as AnalysisResult;
 
 describe('RepoAnalyzer (content script)', () => {
   let repoAnalyzer: typeof import('@/entrypoints/content/repo-analyzer').repoAnalyzer;
 
   beforeEach(async () => {
+    vi.clearAllMocks();
     vi.stubGlobal('window', { location: { href: 'https://github.com/owner/repo/issues' } });
-    mocks.constructorArgs.length = 0;
-    mocks.analyze.mockResolvedValue(fresh);
-    mocks.cacheAnalysis.mockResolvedValue(undefined);
-    mocks.getCachedAnalysis.mockResolvedValue(null);
-    mocks.getGithubToken.mockResolvedValue(null);
+    mocks.sendMessage.mockResolvedValue({ data: analysis, success: true });
     ({ repoAnalyzer } = await import('@/entrypoints/content/repo-analyzer'));
   });
 
@@ -57,62 +33,51 @@ describe('RepoAnalyzer (content script)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('returns a fresh cached analysis without calling the API', async () => {
-    mocks.getCachedAnalysis.mockResolvedValue(cached);
-
+  it('asks the background to analyze the current repository', async () => {
     const result = await repoAnalyzer.analyzeRepository();
 
-    expect(result).toEqual(cached);
-    expect(mocks.getCachedAnalysis).toHaveBeenCalledWith('owner/repo');
-    expect(mocks.analyze).not.toHaveBeenCalled();
+    expect(result).toEqual(analysis);
+    expect(mocks.sendMessage).toHaveBeenCalledWith({
+      action: ACTIONS.RUN_ANALYSIS,
+      forceRefresh: false,
+      owner: 'owner',
+      repo: 'repo',
+    });
   });
 
-  it('analyzes and caches the result on a cache miss', async () => {
-    const result = await repoAnalyzer.analyzeRepository();
-
-    expect(mocks.analyze).toHaveBeenCalledTimes(1);
-    expect(result?.score).toBe('70.00');
-    expect(result?.analyzedAt).toEqual(expect.any(String));
-    expect(mocks.cacheAnalysis).toHaveBeenCalledWith(result);
+  it('forwards forceRefresh', async () => {
+    await repoAnalyzer.analyzeRepository({ forceRefresh: true });
+    expect(mocks.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ forceRefresh: true }));
   });
 
-  it('bypasses the cache when forceRefresh is set', async () => {
-    mocks.getCachedAnalysis.mockResolvedValue(cached);
-
-    const result = await repoAnalyzer.analyzeRepository({ forceRefresh: true });
-
-    expect(mocks.getCachedAnalysis).not.toHaveBeenCalled();
-    expect(result?.score).toBe('70.00');
-  });
-
-  it('passes the saved token to the analyzer', async () => {
-    mocks.getGithubToken.mockResolvedValue('ghp_saved');
-
-    await repoAnalyzer.analyzeRepository();
-
-    expect(mocks.constructorArgs[0]).toEqual(['owner', 'repo', 'ghp_saved']);
-  });
-
-  it('still returns the analysis when caching fails', async () => {
-    mocks.cacheAnalysis.mockRejectedValue(new Error('quota exceeded'));
-
-    const result = await repoAnalyzer.analyzeRepository();
-
-    expect(result?.score).toBe('70.00');
-    expect(mocks.handleError).not.toHaveBeenCalled();
-  });
-
-  it('reports errors and returns null when the analysis fails', async () => {
-    mocks.analyze.mockRejectedValue(new Error('rate limited'));
+  it('shows the error reported by the background and returns null', async () => {
+    mocks.sendMessage.mockResolvedValue({
+      error: 'GitHub API rate limit exceeded.',
+      success: false,
+    });
 
     await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
-    expect(mocks.handleError).toHaveBeenCalledWith(expect.any(Error), 'analysis');
+    const [error, context] = mocks.handleError.mock.calls[0];
+    expect(error.message).toBe('GitHub API rate limit exceeded.');
+    expect(context).toBe('analysis');
+  });
+
+  it('handles a missing or malformed response', async () => {
+    mocks.sendMessage.mockResolvedValue(undefined);
+    await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
+    expect(mocks.handleError.mock.calls[0][0].message).toBe('Analysis failed');
+  });
+
+  it('handles messaging failures (e.g. extension reloaded)', async () => {
+    mocks.sendMessage.mockRejectedValue(new Error('Extension context invalidated.'));
+    await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
+    expect(mocks.handleError).toHaveBeenCalled();
   });
 
   it('does nothing outside repository pages', async () => {
     vi.stubGlobal('window', { location: { href: 'https://github.com/settings/profile' } });
 
     await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
-    expect(mocks.analyze).not.toHaveBeenCalled();
+    expect(mocks.sendMessage).not.toHaveBeenCalled();
   });
 });

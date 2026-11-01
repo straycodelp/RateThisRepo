@@ -58,10 +58,6 @@ export interface ErrorResponse {
   success: false;
 }
 
-// =================================================================================
-// UI state related message interfaces
-// =================================================================================
-
 /**
  * Union type of all message types
  */
@@ -71,9 +67,14 @@ export type ExtensionMessage =
   | GetStateMessage
   | HidePanelMessage
   | OptionsUpdatedMessage
+  | RunAnalysisMessage
   | ShowPanelMessage
   | TogglePanelMessage
   | UpdateStateMessage;
+
+// =================================================================================
+// UI state related message interfaces
+// =================================================================================
 
 /**
  * Generic response type that allows for more flexible response handling
@@ -132,10 +133,6 @@ export interface Message {
   action: string;
 }
 
-// =================================================================================
-// Response interfaces
-// =================================================================================
-
 /**
  * Handler type for message actions
  */
@@ -144,6 +141,10 @@ export type MessageHandler = (
   sender: Browser.runtime.MessageSender,
   sendResponse: (response?: GenericResponse) => void
 ) => boolean | Promise<unknown> | void;
+
+// =================================================================================
+// Response interfaces
+// =================================================================================
 
 /**
  * Combined response type
@@ -162,10 +163,6 @@ export interface MessageSender {
   };
 }
 
-// =================================================================================
-// Type unions and service interfaces
-// =================================================================================
-
 /**
  * Message to notify of options updates
  */
@@ -177,6 +174,10 @@ export interface OptionsUpdatedMessage extends Message {
     showFloatingButton?: boolean;
   };
 }
+
+// =================================================================================
+// Type unions and service interfaces
+// =================================================================================
 
 /**
  * Response for panel visibility operations
@@ -192,6 +193,18 @@ export interface PanelVisibilityResponse extends SuccessResponse {
  * Callback function for responses to messages
  */
 export type ResponseCallback = (response?: GenericResponse) => void;
+
+/**
+ * Message from a content script asking the background to analyze a repository
+ * (the background owns the GitHub token and the cache)
+ */
+export interface RunAnalysisMessage extends Message {
+  action: typeof ACTIONS.RUN_ANALYSIS;
+  /** Bypass the cache */
+  forceRefresh?: boolean;
+  owner: string;
+  repo: string;
+}
 
 /**
  * Message to show panel
