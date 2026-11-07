@@ -101,15 +101,33 @@ describe('StateManager', () => {
       expect(state).toEqual(mockInitialState());
     });
 
-    it('should set panel visibility', async () => {
+    it('should keep panel visibility per tab, without persisting it', async () => {
+      const handler = vi.fn();
+      stateManager.on('panel:visibility-changed', handler);
+
       await stateManager.setPanelVisibility(true);
-      expect(StorageService.updateUiState).toHaveBeenCalledWith(true);
+
+      expect(stateManager.getState().isPanelVisible).toBe(true);
+      expect(handler).toHaveBeenCalledWith(true);
+      expect(StorageService.updateUiState).not.toHaveBeenCalled();
     });
 
-    it('should handle visibility update error', async () => {
-      vi.mocked(StorageService.updateUiState).mockRejectedValueOnce(new Error('Update error'));
+    it('should not emit when visibility does not change', async () => {
+      const handler = vi.fn();
+      stateManager.on('panel:visibility-changed', handler);
 
-      await expect(stateManager.setPanelVisibility(true)).rejects.toThrow('Update error');
+      await stateManager.setPanelVisibility(false);
+
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('should start with the panel hidden regardless of stored state', async () => {
+      vi.mocked(StorageService.getState).mockResolvedValueOnce({
+        ...mockInitialState(),
+        isPanelVisible: true,
+      });
+      await stateManager.initialize();
+      expect(stateManager.getState().isPanelVisible).toBe(false);
     });
 
     it('should save analysis result', async () => {
@@ -176,11 +194,11 @@ describe('StateManager', () => {
       expect(() => stateManager.emit('panel:visibility-changed', true)).not.toThrow();
     });
 
-    it('should emit panel visibility events when storage changes', () => {
+    it('should ignore panel visibility changes made by other tabs', () => {
       const handler = vi.fn();
       stateManager.on('panel:visibility-changed', handler);
 
-      // Simulate storage state change
+      // Another tab (or an older version) writes the shared storage
       if (stateWatchCallback) {
         stateWatchCallback({
           ...mockInitialState(),
@@ -188,7 +206,8 @@ describe('StateManager', () => {
         });
       }
 
-      expect(handler).toHaveBeenCalledWith(true);
+      expect(handler).not.toHaveBeenCalled();
+      expect(stateManager.getState().isPanelVisible).toBe(false);
     });
 
     it('should emit analysis completed events when storage changes', () => {

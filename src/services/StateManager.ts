@@ -184,7 +184,8 @@ export class StateManager {
   public async initialize(): Promise<void> {
     try {
       // Load initial state from storage
-      this.state = await StorageService.getState();
+      // Panel visibility is per tab: every page starts with the panel hidden
+      this.state = { ...(await StorageService.getState()), isPanelVisible: false };
       debugLog('state', 'StateManager initialized with state:', this.state);
     } catch (error) {
       errorLog('state', 'Error initializing StateManager:', error);
@@ -290,20 +291,13 @@ export class StateManager {
       return;
     }
 
-    try {
-      await StorageService.updateUiState(isVisible);
-      debugLog('state', `Panel visibility set to: ${isVisible}`);
+    // Visibility belongs to this tab only: it is kept in memory, not in shared storage
+    const changed = this.state.isPanelVisible !== isVisible;
+    this.state = { ...this.state, isPanelVisible: isVisible };
+    debugLog('state', `Panel visibility set to: ${isVisible}`);
 
-      // Notify other contexts about the visibility change
-      try {
-        await this.messageService.updateState({ isPanelVisible: isVisible });
-      } catch (error) {
-        // Don't fail the operation if notification fails
-        errorLog('state', 'Error notifying contexts of panel visibility change:', error);
-      }
-    } catch (error) {
-      errorLog('state', 'Error updating panel visibility:', error);
-      throw error;
+    if (changed) {
+      this.emit('panel:visibility-changed', isVisible);
     }
   }
 
@@ -337,10 +331,6 @@ export class StateManager {
     // Apply updates directly to storage
     if ('repoAnalysis' in updates && updates.repoAnalysis) {
       await StorageService.saveAnalysisResult(updates.repoAnalysis);
-    }
-
-    if ('isPanelVisible' in updates && updates.isPanelVisible !== undefined) {
-      await StorageService.updateUiState(updates.isPanelVisible);
     }
 
     // Apply updates to local state
@@ -390,12 +380,8 @@ export class StateManager {
     // Watch for state changes in storage
     this.unwatchStateCallback = StorageService.watchState(newState => {
       const oldState = { ...this.state };
-      this.state = newState;
-
-      // Fire events for changed properties
-      if (oldState.isPanelVisible !== newState.isPanelVisible) {
-        this.emit('panel:visibility-changed', newState.isPanelVisible);
-      }
+      // Shared storage only carries analysis data; visibility stays per tab
+      this.state = { ...newState, isPanelVisible: oldState.isPanelVisible };
 
       if (!oldState.hasAnalysisData && newState.hasAnalysisData) {
         this.emit('analysis:completed', newState.repoAnalysis as AnalysisResult);

@@ -28,11 +28,13 @@ document.addEventListener('DOMContentLoaded', function () {
   let hasAnalysisData = false;
   /** "owner/repo" of the active tab, or null when it is not a repository page */
   let currentRepo: null | string = null;
+  let currentTabId: null | number = null;
 
   // Check if we're on a GitHub repository page
   browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     const repo = parseRepoFromUrl(tabs[0]?.url || '');
     currentRepo = repo ? `${repo.username}/${repo.repoName}` : null;
+    currentTabId = tabs[0]?.id ?? null;
 
     if (currentRepo) {
       notGithubMessage.classList.add('hidden');
@@ -66,13 +68,13 @@ document.addEventListener('DOMContentLoaded', function () {
    */
   async function loadStateFromStorage(): Promise<void> {
     try {
-      const [stored, analysis, options] = await Promise.all([
-        browser.storage.local.get(STORAGE_KEYS.PANEL_VISIBLE),
+      const [panelVisible, analysis, options] = await Promise.all([
+        getTabPanelVisibility(),
         currentRepo ? StorageService.getCachedAnalysis(currentRepo) : Promise.resolve(null),
         StorageService.getOptions(),
       ]);
 
-      isPanelVisible = stored[STORAGE_KEYS.PANEL_VISIBLE] === true;
+      isPanelVisible = panelVisible;
       hasAnalysisData = analysis !== null;
 
       if (analysis) {
@@ -84,6 +86,20 @@ document.addEventListener('DOMContentLoaded', function () {
       updateUIBasedOnState();
     } catch (error) {
       errorLog('popup', 'Error loading state:', error);
+    }
+  }
+
+  /**
+   * Panel visibility is per tab: ask the tab's content script
+   */
+  async function getTabPanelVisibility(): Promise<boolean> {
+    if (currentTabId === null) return false;
+    try {
+      const state = await browser.tabs.sendMessage(currentTabId, { action: ACTIONS.GET_STATE });
+      return (state as undefined | { isPanelVisible?: unknown })?.isPanelVisible === true;
+    } catch {
+      // The content script may not be loaded yet (e.g. tab still loading)
+      return false;
     }
   }
 
@@ -269,9 +285,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (analysisChanged) {
       loadStateFromStorage();
-    } else if (STORAGE_KEYS.PANEL_VISIBLE in changes) {
-      isPanelVisible = changes[STORAGE_KEYS.PANEL_VISIBLE].newValue === true;
-      updateUIBasedOnState();
     }
   });
 });
