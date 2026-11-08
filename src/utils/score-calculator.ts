@@ -53,10 +53,10 @@ const clamp = (value: number, min: number, max: number): number =>
 const logScore = (value: number, factor: number, cap: number): number =>
   clamp(Math.log10(Math.max(0, value) + 1) * factor, 0, cap);
 
-/** Parse a percentage string ("72.50"); 'N/A' or invalid values count as 0 */
-const parseRate = (rate: string): number => {
+/** Parse a percentage string ("72.50"); 'N/A' or invalid values mean "unknown" */
+const parseRate = (rate: string): null | number => {
   const parsed = parseFloat(rate);
-  return Number.isFinite(parsed) ? clamp(parsed, 0, 100) : 0;
+  return Number.isFinite(parsed) ? clamp(parsed, 0, 100) : null;
 };
 
 /**
@@ -82,7 +82,14 @@ export class ScoreCalculator {
       popularity: this.popularityScore(),
     };
 
-    const total = Object.values(details).reduce((sum, score) => sum + score, 0);
+    // Unknown is not bad: unmeasurable categories are left out and the
+    // total is scaled over the measurable ones (identical when all are measurable)
+    const measured = Object.values(details).filter((score): score is number => score !== null);
+    const total =
+      measured.length === 0
+        ? 0
+        : (measured.reduce((sum, score) => sum + score, 0) / (measured.length * CATEGORY_MAX)) *
+          100;
 
     return { details, total: total.toFixed(2) };
   }
@@ -99,6 +106,12 @@ export class ScoreCalculator {
         base = fromScore + ((toScore - fromScore) * (days - fromDay)) / (toDay - fromDay);
         break;
       }
+    }
+
+    // Without the commit list, judge on push recency alone, scaled to the full range
+    if (this.data.recentCommitsUnavailable) {
+      const maxBase = decay[0][1];
+      return clamp((base / maxBase) * CATEGORY_MAX, 0, CATEGORY_MAX);
     }
 
     const bonus = clamp(this.data.recentCommits / recentCommitsPerPoint, 0, recentCommitsCap);
@@ -150,13 +163,23 @@ export class ScoreCalculator {
   /**
    * Maintenance reflects how issues and contributions are handled.
    * Commit recency is intentionally excluded: it is already part of activity.
+   * Unknown rates (no data) are left out and the rest is scaled to 20;
+   * with neither issue nor pull request data the category is not measurable.
    */
-  private maintenanceScore(): number {
+  private maintenanceScore(): null | number {
     const m = SCORING.maintenance;
-    const issues = (parseRate(this.data.issueResolutionRate) / 100) * m.issueResolutionCap;
-    const prs = (parseRate(this.data.prMergeRate) / 100) * m.prMergeCap;
-    const license = this.data.license ? m.licenseBonus : 0;
-    return clamp(issues + prs + license, 0, CATEGORY_MAX);
+    const components = [
+      { cap: m.issueResolutionCap, rate: parseRate(this.data.issueResolutionRate) },
+      { cap: m.prMergeCap, rate: parseRate(this.data.prMergeRate) },
+    ].filter((c): c is { cap: number; rate: number } => c.rate !== null);
+
+    if (components.length === 0) return null;
+
+    const points =
+      components.reduce((sum, c) => sum + (c.rate / 100) * c.cap, 0) +
+      (this.data.license ? m.licenseBonus : 0);
+    const available = components.reduce((sum, c) => sum + c.cap, 0) + m.licenseBonus;
+    return clamp((points / available) * CATEGORY_MAX, 0, CATEGORY_MAX);
   }
 
   private popularityScore(): number {

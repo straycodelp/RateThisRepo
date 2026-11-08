@@ -318,9 +318,12 @@ function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
       score: details.community.toFixed(2),
     },
     {
-      description: 'Based on issue resolution, PR handling, and licensing',
+      description:
+        details.maintenance === null
+          ? 'Not measurable: GitHub returned no issue or pull request data for this repository'
+          : 'Based on issue resolution, PR handling, and licensing',
       name: 'Maintenance',
-      score: details.maintenance.toFixed(2),
+      score: details.maintenance === null ? 'N/A' : details.maintenance.toFixed(2),
     },
     {
       description:
@@ -346,6 +349,7 @@ function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): ScoreInputs
     prMergeRate: s.pullRequests.mergeRate,
     readmeLength: m.readmeLength,
     recentCommits: s.recentCommits,
+    recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
     stars: s.repo.stars,
   };
 }

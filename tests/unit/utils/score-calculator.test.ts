@@ -29,7 +29,8 @@ describe('ScoreCalculator', () => {
       activity: 0,
       community: 0,
       documentation: 0,
-      maintenance: 0,
+      // No issues or pull requests to judge: unknown, not zero
+      maintenance: null,
       popularity: 0,
     });
     expect(total).toBe('0.00');
@@ -50,8 +51,26 @@ describe('ScoreCalculator', () => {
       recentCommits: 15,
       stars: 4000,
     });
-    const sum = Object.values(details).reduce((a, b) => a + b, 0);
+    const sum = Object.values(details).reduce<number>((a, b) => a + (b ?? NaN), 0);
     expect(parseFloat(total)).toBeCloseTo(sum, 2);
+  });
+
+  it('scales the total over measurable categories only', () => {
+    const { details, total } = calc({
+      daysSinceLastUpdate: 0,
+      hasReadme: true,
+      readmeLength: 1000,
+      stars: 100_000,
+    });
+    expect(details.maintenance).toBeNull();
+    const measured = [
+      details.popularity,
+      details.activity,
+      details.community,
+      details.documentation,
+    ];
+    const expected = (measured.reduce<number>((a, b) => a + (b ?? 0), 0) / 80) * 100;
+    expect(parseFloat(total)).toBeCloseTo(expected, 2);
   });
 
   it('keeps every category within 0..20 even with extreme inputs', () => {
@@ -72,6 +91,7 @@ describe('ScoreCalculator', () => {
       stars: 10_000_000,
     });
     for (const value of Object.values(details)) {
+      expect(value).not.toBeNull();
       expect(value).toBeGreaterThanOrEqual(0);
       expect(value).toBeLessThanOrEqual(20);
     }
@@ -105,6 +125,17 @@ describe('ScoreCalculator', () => {
       const many = calc({ daysSinceLastUpdate: 1, recentCommits: 100 }).details.activity;
       expect(many - none).toBeCloseTo(5, 5);
     });
+
+    it('rescales the push-based part when the commit list is unavailable', () => {
+      const known = calc({ daysSinceLastUpdate: 0, recentCommits: 0 }).details.activity;
+      const unknown = calc({
+        daysSinceLastUpdate: 0,
+        recentCommits: 0,
+        recentCommitsUnavailable: true,
+      }).details.activity;
+      expect(known).toBeCloseTo(15, 5);
+      expect(unknown).toBeCloseTo(20, 5);
+    });
   });
 
   describe('community', () => {
@@ -125,8 +156,9 @@ describe('ScoreCalculator', () => {
 
   describe('maintenance', () => {
     it('does not depend on recent commits (already counted in activity)', () => {
-      const without = calc({ license: true }).details.maintenance;
-      const withCommits = calc({ license: true, recentCommits: 50 }).details.maintenance;
+      const base = { issueResolutionRate: '50.00', license: true };
+      const without = calc(base).details.maintenance;
+      const withCommits = calc({ ...base, recentCommits: 50 }).details.maintenance;
       expect(withCommits).toBe(without);
     });
 
@@ -142,11 +174,20 @@ describe('ScoreCalculator', () => {
     it('weights issue and PR handling equally', () => {
       const issuesOnly = calc({ issueResolutionRate: '100.00' }).details.maintenance;
       const prsOnly = calc({ prMergeRate: '100.00' }).details.maintenance;
-      expect(issuesOnly).toBeCloseTo(prsOnly, 5);
+      expect(issuesOnly).toBeCloseTo(prsOnly ?? NaN, 5);
     });
 
-    it('treats N/A rates as zero', () => {
-      expect(calc({ license: true }).details.maintenance).toBe(4);
+    it('is not measurable without issue or pull request data', () => {
+      expect(calc({ license: true }).details.maintenance).toBeNull();
+    });
+
+    it('rescales over the available components when one rate is unknown', () => {
+      // issues 100% (8) + license (4) out of 12 available points
+      expect(
+        calc({ issueResolutionRate: '100.00', license: true }).details.maintenance
+      ).toBeCloseTo(20, 5);
+      // issues 50% (4) out of 12
+      expect(calc({ prMergeRate: '50.00' }).details.maintenance).toBeCloseTo((4 / 12) * 20, 5);
     });
   });
 

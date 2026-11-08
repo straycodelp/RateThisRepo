@@ -344,15 +344,16 @@ export class InsightsPanel {
     const insights: string[] = [];
     const scoreDetails = data.categories;
 
-    // Find the lowest scoring category
-    const sortedCategories = [...scoreDetails].sort(
-      (a, b) => parseFloat(a.score) - parseFloat(b.score)
-    );
+    // Find the lowest scoring measurable category
+    const sortedCategories = scoreDetails
+      .filter(category => Number.isFinite(parseFloat(category.score)))
+      .sort((a, b) => parseFloat(a.score) - parseFloat(b.score));
 
     // Add insight for the lowest category
     if (sortedCategories.length > 0) {
       const lowestCategory = sortedCategories[0];
-      const score = parseFloat(lowestCategory.score);
+      // Category scores are out of 20: compare as a percentage
+      const score = (parseFloat(lowestCategory.score) / 20) * 100;
 
       if (score < 50) {
         insights.push(

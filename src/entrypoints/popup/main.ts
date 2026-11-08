@@ -204,13 +204,16 @@ document.addEventListener('DOMContentLoaded', function () {
       ].filter(Boolean);
       analyzedAtElement.textContent = parts.join(' · ');
     }
-    if (scoreValueElement) scoreValueElement.textContent = analysis.score + '/100';
+    const score = parseFloat(analysis.score);
+    const measurable = Number.isFinite(score);
+    if (scoreValueElement) {
+      scoreValueElement.textContent = measurable ? `${analysis.score}/100` : 'not enough data';
+    }
 
     // Update progress bar
     const progressBar = document.querySelector('.progress-bar') as HTMLElement | null;
     if (progressBar) {
-      const score = parseFloat(analysis.score);
-      progressBar.style.width = score + '%';
+      progressBar.style.width = measurable ? `${score}%` : '0%';
 
       // Set color based on score
       if (score >= 80) {

@@ -125,6 +125,44 @@ describe('applyWeights', () => {
     expect(weighted.score).not.toBe('50.00');
   });
 
+  it('leaves unmeasurable categories out of the total and the shares', () => {
+    const withUnknown = {
+      ...analysis,
+      categories: analysis.categories.map(c =>
+        c.name === 'Maintenance' ? { ...c, score: 'N/A' } : c
+      ),
+    } as AnalysisResult;
+
+    const weighted = applyWeights(withUnknown, WEIGHT_PRESETS.dependency.weights);
+
+    // dependency weights without maintenance: popularity 1, activity 2, community 2, docs 2
+    // (10*1 + 20*2 + 0*2 + 15*2) / (20 * 7) * 100
+    expect(weighted.score).toBe('57.14');
+    const maintenance = weighted.categories.find(c => c.name === 'Maintenance');
+    expect(maintenance?.weight).toBeUndefined();
+    expect(maintenance?.score).toBe('N/A');
+    const shares = weighted.categories.map(c => c.weight ?? 0).reduce((a, b) => a + b, 0);
+    expect(shares).toBeCloseTo(100, 0);
+  });
+
+  it('returns N/A when no category is measurable with the chosen weights', () => {
+    const onlyMaintenance = {
+      ...DEFAULT_WEIGHTS,
+      activity: 0,
+      community: 0,
+      documentation: 0,
+      maintenance: 1,
+      popularity: 0,
+    };
+    const withUnknown = {
+      ...analysis,
+      categories: analysis.categories.map(c =>
+        c.name === 'Maintenance' ? { ...c, score: 'N/A' } : c
+      ),
+    } as AnalysisResult;
+    expect(applyWeights(withUnknown, onlyMaintenance).score).toBe('N/A');
+  });
+
   it('treats unknown categories as zero rather than failing', () => {
     const partial = {
       ...analysis,

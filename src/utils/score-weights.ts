@@ -67,17 +67,32 @@ const CUSTOM_LABEL = 'Custom weights';
  * scores and each category annotated with its share of the total
  */
 export function applyWeights(analysis: AnalysisResult, weights: ScoreWeights): AnalysisResult {
-  const shares = weightShares(weights);
   const scores = categoryScores(analysis);
   const presetId = findPresetId(weights);
+
+  // Unmeasurable categories ('N/A') are left out: their weight goes to the others
+  const effective = Object.fromEntries(
+    CATEGORY_KEYS.map(key => [key, scores[key] === null ? 0 : weights[key]])
+  ) as ScoreWeights;
+  const shares = weightShares(effective);
+  const measuredScores = Object.fromEntries(
+    CATEGORY_KEYS.map(key => [key, scores[key] ?? 0])
+  ) as Record<CategoryKey, number>;
 
   return {
     ...analysis,
     categories: analysis.categories.map(category => {
       const key = toCategoryKey(category.name);
-      return key ? { ...category, weight: round(shares[key]) } : category;
+      if (!key) return category;
+      if (scores[key] === null) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { weight: _ignored, ...unweighted } = category;
+        return unweighted;
+      }
+      return { ...category, weight: round(shares[key]) };
     }),
-    score: weightedTotal(scores, weights).toFixed(2),
+    score:
+      totalWeight(effective) === 0 ? 'N/A' : weightedTotal(measuredScores, effective).toFixed(2),
     weighting: {
       isDefault: presetId === 'balanced',
       label: presetId === 'custom' ? CUSTOM_LABEL : WEIGHT_PRESETS[presetId].label,
@@ -138,14 +153,20 @@ export function weightShares(weights: ScoreWeights): Record<CategoryKey, number>
   ) as Record<CategoryKey, number>;
 }
 
-function categoryScores(analysis: AnalysisResult): Record<CategoryKey, number> {
+/**
+ * Category scores by key: null for unmeasurable categories ('N/A');
+ * categories missing from the analysis count as 0
+ */
+function categoryScores(analysis: AnalysisResult): Record<CategoryKey, null | number> {
   const scores = Object.fromEntries(CATEGORY_KEYS.map(key => [key, 0])) as Record<
     CategoryKey,
-    number
+    null | number
   >;
   for (const category of analysis.categories) {
     const key = toCategoryKey(category.name);
-    if (key) scores[key] = parseFloat(category.score) || 0;
+    if (!key) continue;
+    const value = parseFloat(category.score);
+    scores[key] = Number.isFinite(value) ? value : null;
   }
   return scores;
 }

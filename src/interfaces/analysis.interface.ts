@@ -76,7 +76,8 @@ export interface ScoreDetails {
   activity: number;
   community: number;
   documentation: number;
-  maintenance: number;
+  /** null when not measurable (no issue or pull request data) */
+  maintenance: null | number;
   popularity: number;
 }
 
@@ -96,6 +97,8 @@ export interface ScoreInputs {
   prMergeRate: string;
   readmeLength: number;
   recentCommits: number;
+  /** True when GitHub did not return the commit list (unknown, not zero) */
+  recentCommitsUnavailable?: boolean;
   stars: number;
 }
 

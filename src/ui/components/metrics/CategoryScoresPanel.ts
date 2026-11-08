@@ -76,7 +76,8 @@ export class CategoryScoresPanel {
     // Create score value with proper contrast
     const scoreValue = document.createElement('div');
     scoreValue.className = 'text-black font-medium';
-    scoreValue.textContent = `${category.score}/20`;
+    const measurable = Number.isFinite(parseFloat(category.score));
+    scoreValue.textContent = measurable ? `${category.score}/20` : 'Not measurable';
 
     if (showShare && category.weight !== undefined) {
       const share = document.createElement('span');
@@ -93,7 +94,7 @@ export class CategoryScoresPanel {
     const barContainer = document.createElement('div');
     barContainer.className = 'w-full h-4 bg-gray-200 rounded overflow-hidden mb-2';
 
-    const percent = (parseFloat(category.score) / 20) * 100;
+    const percent = measurable ? (parseFloat(category.score) / 20) * 100 : 0;
 
     // Create the bar with appropriate status color using Tailwind classes
     const bar = document.createElement('div');

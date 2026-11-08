@@ -75,18 +75,16 @@ export class ScoreDisplay {
    * @param score Score value (0-100)
    */
   public setScore(score: number | string): void {
-    // Convert string to number if needed and handle invalid inputs
-    let numericScore: number;
+    const numericScore = typeof score === 'number' ? score : parseFloat(score);
 
-    if (typeof score === 'string') {
-      // Parse the string and handle invalid values
-      const parsedScore = parseFloat(score);
-      numericScore = isNaN(parsedScore) ? 50 : parsedScore; // Default to 50 if invalid
-    } else if (typeof score === 'number') {
-      numericScore = score;
-    } else {
-      // If somehow we get an invalid type, default to 50
-      numericScore = 50;
+    // Never invent a score: 'N/A' (nothing measurable) or invalid input shows as unknown
+    if (!Number.isFinite(numericScore)) {
+      this.scoreLabel.textContent = 'Quality Score: not enough data';
+      this.bar.className = 'rtr-bar bg-gray-400';
+      this.bar.style.width = '0%';
+      this.scorePercentLabel.textContent = '';
+      this.scorePercentLabel.className = 'mt-1 text-sm text-gray-600';
+      return;
     }
 
     // Ensure score is within range
