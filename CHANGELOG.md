@@ -5,6 +5,14 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 ## [Unreleased]
 
 ### Added
+- With a token, data comes from the GitHub GraphQL API: exact repository-wide issue, pull request
+  and recent-commit counts in 3 requests instead of 8; falls back to REST on unexpected responses
+- Without a token, the panel notes that issue and pull request figures are estimates
+- Very large repositories are analyzed even when GitHub refuses some lists (contributors, pull
+  requests, commits); missing data is reported in the insights instead of failing the analysis
+- Unknown is not bad: categories without data are shown as "Not measurable" and left out of the
+  total (also with custom weights) instead of scoring zero; Maintenance uses only the available
+  rates, and Activity relies on push recency when the commit list is unavailable
 - Customisable scoring weights: presets (Balanced, Production dependency, Learning resource,
   Trend watch) or per-category importance from 0 to 5; scores are recomputed instantly from the
   stored category scores, without new API requests
@@ -25,6 +33,9 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 - GitHub Actions CI: lint, typecheck, tests with coverage, Chrome and Firefox builds
 
 ### Changed
+- Analyses run in the background script: the GitHub token is no longer loaded in the content
+  script running on github.com pages; concurrent requests for the same repository share one run
+- Panel visibility is per tab: closing the panel in one tab no longer closes it in the others
 - The popup shows the analysis of the repository open in the current tab instead of the last
   analysis performed anywhere
 - Popularity now scales up to ~100k stars (previously saturated at ~1.2k)
@@ -36,6 +47,10 @@ All notable changes to the RateThisRepo extension will be documented in this fil
   (settings, orgs, marketplace, ...) are no longer treated as repositories
 
 ### Fixed
+- An invalid or missing score was displayed as 50/100; it now reads "not enough data"
+- Insights compared category scores (out of 20) with percentage thresholds
+- Empty repositories no longer fail the analysis (409 on commits, 204 on contributors)
+- Not-found errors suggest adding a token, since private repositories need one
 - Activity used `updated_at`, which changes on stars and metadata edits; now uses `pushed_at`
 - Issue resolution rate included pull requests and mixed sampled counts with repository totals
 - Open issue count included open pull requests
