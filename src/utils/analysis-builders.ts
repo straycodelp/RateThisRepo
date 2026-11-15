@@ -1,0 +1,170 @@
+import { InsightInputs } from '@/analysis/insights';
+import { ScoreCategory, ScoreDetails, ScoreInputs } from '@/interfaces/analysis.interface';
+import { LanguageData } from '@/interfaces/repository.interface';
+import { RepositorySnapshot } from '@/interfaces/snapshot.interface';
+
+import { BusFactorCalculator } from './bus-factor';
+import {
+  calculateAvgIssuesPerMonth,
+  calculateAvgReleaseIntervalFromDates,
+  daysBetween,
+} from './repository-metrics';
+
+/**
+ * Pure functions that turn a repository snapshot into the values used by
+ * scoring, insights and display. Kept separate from RepositoryAnalyzer,
+ * which only orchestrates fetching and assembling the result.
+ */
+
+/** Metrics derived from a snapshot, shared by scoring, insights and display */
+export interface DerivedMetrics {
+  avgIssuesPerMonth: string;
+  avgReleaseFrequency: string;
+  busFactor: number;
+  contributorsCount: number;
+  creationDate: Date;
+  daysSinceCreation: number;
+  daysSinceLastPush: number;
+  hasLicense: boolean;
+  hasReadme: boolean;
+  languageDistribution: Record<string, string>;
+  lastPushDate: Date;
+  readmeLength: number;
+  totalIssues: number;
+}
+
+/**
+ * GitHub refuses to list contributors only for repositories whose history is
+ * too large: treat them as a very large community (the score caps anyway)
+ */
+export const UNLISTABLE_CONTRIBUTORS = { busFactor: 4, count: 100 };
+
+export function buildActivityMessage(daysSinceLastPush: number, recentCommits: number): string {
+  const base = `Last updated ${daysSinceLastPush} days ago`;
+  if (recentCommits > 0) return `${base}, ${recentCommits} recent commits`;
+  if (daysSinceLastPush < 30) return `${base}, but no recent commits`;
+  return `${base}, no recent activity`;
+}
+
+export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): InsightInputs {
+  return {
+    avgReleaseFrequency: m.avgReleaseFrequency,
+    busFactor: m.busFactor,
+    closedPRs: s.pullRequests.closed,
+    contributorsCount: m.contributorsCount,
+    daysSinceCreation: m.daysSinceCreation,
+    daysSinceLastUpdate: m.daysSinceLastPush,
+    description: s.repo.description,
+    forks: s.repo.forks,
+    hasLicense: m.hasLicense,
+    hasReadme: m.hasReadme,
+    hasWebsite: s.repo.hasWebsite,
+    hasWiki: s.repo.hasWiki,
+    issueResolutionRate: s.issues.resolutionRate,
+    openIssues: s.issues.open,
+    openPRs: s.pullRequests.open,
+    prMergeRate: s.pullRequests.mergeRate,
+    readmeLength: m.readmeLength,
+    recentCommits: s.recentCommits,
+    releaseCount: s.releases.total,
+    stars: s.repo.stars,
+    totalIssues: m.totalIssues,
+  };
+}
+
+export function buildLanguageDistribution(languages: LanguageData): Record<string, string> {
+  const totalBytes = Object.values(languages).reduce((sum, bytes) => sum + bytes, 0);
+  if (totalBytes === 0) return {};
+  return Object.fromEntries(
+    Object.entries(languages).map(([lang, bytes]) => [
+      lang,
+      `${((bytes / totalBytes) * 100).toFixed(2)}%`,
+    ])
+  );
+}
+
+export function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
+  return [
+    {
+      description: 'Based on star count and community adoption',
+      name: 'Popularity',
+      score: details.popularity.toFixed(2),
+    },
+    {
+      description: 'Based on recency of pushes and development pace',
+      name: 'Activity',
+      score: details.activity.toFixed(2),
+    },
+    {
+      description: 'Based on contributor count, forks, and bus factor',
+      name: 'Community',
+      score: details.community.toFixed(2),
+    },
+    {
+      description:
+        details.maintenance === null
+          ? 'Not measurable: GitHub returned no issue or pull request data for this repository'
+          : 'Based on issue resolution, PR handling, and licensing',
+      name: 'Maintenance',
+      score: details.maintenance === null ? 'N/A' : details.maintenance.toFixed(2),
+    },
+    {
+      description:
+        'Based on README quality, website/wiki presence, and overall project documentation',
+      name: 'Documentation',
+      score: details.documentation.toFixed(2),
+    },
+  ];
+}
+
+export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): ScoreInputs {
+  return {
+    busFactor: m.busFactor,
+    contributorsCount: m.contributorsCount,
+    daysSinceLastUpdate: m.daysSinceLastPush,
+    description: s.repo.description,
+    forks: s.repo.forks,
+    hasReadme: m.hasReadme,
+    hasWebsite: s.repo.hasWebsite,
+    hasWiki: s.repo.hasWiki,
+    issueResolutionRate: s.issues.resolutionRate,
+    license: m.hasLicense,
+    prMergeRate: s.pullRequests.mergeRate,
+    readmeLength: m.readmeLength,
+    recentCommits: s.recentCommits,
+    recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
+    stars: s.repo.stars,
+  };
+}
+
+/** Derive the metrics that are not directly part of the snapshot */
+export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
+  const creationDate = new Date(s.repo.createdAt);
+  const lastPushDate = new Date(s.repo.pushedAt);
+  const daysSinceCreation = daysBetween(creationDate, now);
+  const totalIssues = s.issues.open + s.issues.closed;
+
+  return {
+    avgIssuesPerMonth: calculateAvgIssuesPerMonth(totalIssues, daysSinceCreation),
+    avgReleaseFrequency: calculateAvgReleaseIntervalFromDates(s.releases.publishedDates, now),
+    busFactor:
+      s.contributors === null
+        ? UNLISTABLE_CONTRIBUTORS.busFactor
+        : BusFactorCalculator.calculate(s.contributors),
+    contributorsCount:
+      s.contributors === null ? UNLISTABLE_CONTRIBUTORS.count : s.contributors.length,
+    creationDate,
+    daysSinceCreation,
+    daysSinceLastPush: daysBetween(lastPushDate, now),
+    hasLicense: s.repo.licenseName !== null,
+    hasReadme: s.readme !== null,
+    languageDistribution: buildLanguageDistribution(s.languages),
+    lastPushDate,
+    readmeLength: s.readme?.size ?? 0,
+    totalIssues,
+  };
+}
+
+export function formatRate(rate: string): string {
+  return rate !== 'N/A' ? `${rate}%` : 'N/A';
+}

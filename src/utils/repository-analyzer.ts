@@ -1,53 +1,28 @@
 import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
-import {
-  AnalysisResult,
-  ScoreCategory,
-  ScoreDetails,
-  ScoreInputs,
-} from '@/interfaces/analysis.interface';
-import { LanguageData } from '@/interfaces/repository.interface';
+import { AnalysisResult, ScoreDetails } from '@/interfaces/analysis.interface';
 import { MissingData, RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
-import { BusFactorCalculator } from './bus-factor';
+import {
+  buildActivityMessage,
+  buildInsightInputs,
+  buildScoreCategories,
+  buildScoreInputs,
+  DerivedMetrics,
+  deriveMetrics,
+  formatRate,
+} from './analysis-builders';
 import { GitHubAPI, GitHubApiError } from './github-api';
 import {
   fetchGraphqlRepository,
   GraphqlResponseError,
   snapshotFromGraphql,
 } from './graphql-snapshot';
-import {
-  calculateAvgIssuesPerMonth,
-  calculateAvgReleaseIntervalFromDates,
-  daysBetween,
-  RECENT_COMMITS_WINDOW_DAYS,
-} from './repository-metrics';
+import { RECENT_COMMITS_WINDOW_DAYS } from './repository-metrics';
 import { snapshotFromRest } from './rest-snapshot';
 import { ScoreCalculator } from './score-calculator';
 
-/** Metrics derived from a snapshot, shared by scoring, insights and display */
-interface DerivedMetrics {
-  avgIssuesPerMonth: string;
-  avgReleaseFrequency: string;
-  busFactor: number;
-  contributorsCount: number;
-  creationDate: Date;
-  daysSinceCreation: number;
-  daysSinceLastPush: number;
-  hasLicense: boolean;
-  hasReadme: boolean;
-  languageDistribution: Record<string, string>;
-  lastPushDate: Date;
-  readmeLength: number;
-  totalIssues: number;
-}
-
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/**
- * GitHub refuses to list contributors only for repositories whose history is
- * too large: treat them as a very large community (the score caps anyway)
- */
-const UNLISTABLE_CONTRIBUTORS = { busFactor: 4, count: 100 };
 const UNLISTABLE_CONTRIBUTORS_NOTICE =
   'ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base';
 
@@ -107,44 +82,9 @@ export class RepositoryAnalyzer {
     s: RepositorySnapshot,
     m: DerivedMetrics
   ): { recommendations: string[]; strengths: string[] } {
-    const strengths = StrengthsAnalyzer.identify(
-      s.repo.stars,
-      s.repo.forks,
-      m.contributorsCount,
-      m.busFactor,
-      s.recentCommits,
-      m.daysSinceLastPush,
-      s.issues.resolutionRate,
-      s.pullRequests.mergeRate,
-      m.totalIssues,
-      s.pullRequests.closed,
-      s.releases.total,
-      m.hasReadme,
-      s.repo.hasWiki,
-      s.repo.hasWebsite,
-      m.readmeLength,
-      m.hasLicense
-    );
-
-    const recommendations = RecommendationsAnalyzer.generate(
-      s.repo.description,
-      m.hasReadme,
-      m.readmeLength,
-      s.repo.hasWiki,
-      s.repo.hasWebsite,
-      m.contributorsCount,
-      m.busFactor,
-      s.repo.stars,
-      s.issues.resolutionRate,
-      s.pullRequests.open,
-      s.pullRequests.closed,
-      s.issues.open,
-      m.daysSinceLastPush,
-      s.releases.total,
-      m.daysSinceCreation,
-      m.avgReleaseFrequency,
-      m.hasLicense
-    );
+    const inputs = buildInsightInputs(s, m);
+    const strengths = StrengthsAnalyzer.identify(inputs);
+    const recommendations = RecommendationsAnalyzer.generate(inputs);
 
     const notices = [
       ...(s.repo.archived ? [ARCHIVED_NOTICE] : []),
@@ -280,110 +220,6 @@ export class RepositoryAnalyzer {
       return this.fetchRestSnapshot(now);
     }
   }
-}
-
-function buildActivityMessage(daysSinceLastPush: number, recentCommits: number): string {
-  const base = `Last updated ${daysSinceLastPush} days ago`;
-  if (recentCommits > 0) return `${base}, ${recentCommits} recent commits`;
-  if (daysSinceLastPush < 30) return `${base}, but no recent commits`;
-  return `${base}, no recent activity`;
-}
-
-function buildLanguageDistribution(languages: LanguageData): Record<string, string> {
-  const totalBytes = Object.values(languages).reduce((sum, bytes) => sum + bytes, 0);
-  if (totalBytes === 0) return {};
-  return Object.fromEntries(
-    Object.entries(languages).map(([lang, bytes]) => [
-      lang,
-      `${((bytes / totalBytes) * 100).toFixed(2)}%`,
-    ])
-  );
-}
-
-function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
-  return [
-    {
-      description: 'Based on star count and community adoption',
-      name: 'Popularity',
-      score: details.popularity.toFixed(2),
-    },
-    {
-      description: 'Based on recency of pushes and development pace',
-      name: 'Activity',
-      score: details.activity.toFixed(2),
-    },
-    {
-      description: 'Based on contributor count, forks, and bus factor',
-      name: 'Community',
-      score: details.community.toFixed(2),
-    },
-    {
-      description:
-        details.maintenance === null
-          ? 'Not measurable: GitHub returned no issue or pull request data for this repository'
-          : 'Based on issue resolution, PR handling, and licensing',
-      name: 'Maintenance',
-      score: details.maintenance === null ? 'N/A' : details.maintenance.toFixed(2),
-    },
-    {
-      description:
-        'Based on README quality, website/wiki presence, and overall project documentation',
-      name: 'Documentation',
-      score: details.documentation.toFixed(2),
-    },
-  ];
-}
-
-function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): ScoreInputs {
-  return {
-    busFactor: m.busFactor,
-    contributorsCount: m.contributorsCount,
-    daysSinceLastUpdate: m.daysSinceLastPush,
-    description: s.repo.description,
-    forks: s.repo.forks,
-    hasReadme: m.hasReadme,
-    hasWebsite: s.repo.hasWebsite,
-    hasWiki: s.repo.hasWiki,
-    issueResolutionRate: s.issues.resolutionRate,
-    license: m.hasLicense,
-    prMergeRate: s.pullRequests.mergeRate,
-    readmeLength: m.readmeLength,
-    recentCommits: s.recentCommits,
-    recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
-    stars: s.repo.stars,
-  };
-}
-
-/** Derive the metrics that are not directly part of the snapshot */
-function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
-  const creationDate = new Date(s.repo.createdAt);
-  const lastPushDate = new Date(s.repo.pushedAt);
-  const daysSinceCreation = daysBetween(creationDate, now);
-  const totalIssues = s.issues.open + s.issues.closed;
-
-  return {
-    avgIssuesPerMonth: calculateAvgIssuesPerMonth(totalIssues, daysSinceCreation),
-    avgReleaseFrequency: calculateAvgReleaseIntervalFromDates(s.releases.publishedDates, now),
-    busFactor:
-      s.contributors === null
-        ? UNLISTABLE_CONTRIBUTORS.busFactor
-        : BusFactorCalculator.calculate(s.contributors),
-    contributorsCount:
-      s.contributors === null ? UNLISTABLE_CONTRIBUTORS.count : s.contributors.length,
-    creationDate,
-    daysSinceCreation,
-    daysSinceLastPush: daysBetween(lastPushDate, now),
-    hasLicense: s.repo.licenseName !== null,
-    hasReadme: s.readme !== null,
-    languageDistribution: buildLanguageDistribution(s.languages),
-    lastPushDate,
-    readmeLength: s.readme?.size ?? 0,
-    totalIssues,
-  };
-}
-
-function formatRate(rate: string): string {
-  return rate !== 'N/A' ? `${rate}%` : 'N/A';
 }
 
 function missingDataNotice(missing: MissingData[]): string {

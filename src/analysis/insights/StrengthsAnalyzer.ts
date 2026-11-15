@@ -1,3 +1,108 @@
+import { evaluateRules, InsightEntry, InsightInputs, rateAbove } from './insight-rules';
+
+/** Strengths in display order; arrays are tiers where only the first match applies */
+const STRENGTH_RULES: InsightEntry[] = [
+  // Popularity
+  [
+    {
+      message: '⭐ Extremely popular repository with widespread adoption',
+      when: i => i.stars > 5000,
+    },
+    {
+      message: '⭐ Highly popular repository with significant community interest',
+      when: i => i.stars > 1000,
+    },
+    { message: '⭐ Good popularity with the developer community', when: i => i.stars > 100 },
+  ],
+  {
+    message: '🍴 Strong fork count indicating high reuse and adaptation',
+    when: i => i.forks > 100,
+  },
+
+  // Community
+  [
+    {
+      message: '👥 Exceptional contributor base with a large number of developers',
+      when: i => i.contributorsCount > 20,
+    },
+    {
+      message: '👥 Strong contributor base with multiple developers contributing to the codebase',
+      when: i => i.contributorsCount > 10,
+    },
+    {
+      message: '👥 Healthy contributor community with shared project ownership',
+      when: i => i.contributorsCount > 5 && i.busFactor > 1,
+    },
+  ],
+  {
+    message: '🚌 Low bus factor risk - development is well-distributed among contributors',
+    when: i => i.busFactor >= 3,
+  },
+
+  // Activity
+  [
+    {
+      message: '📈 Exceptionally active development with very frequent commits',
+      when: i => i.recentCommits > 50,
+    },
+    {
+      message: '📈 Very active development with frequent commits',
+      when: i => i.recentCommits > 30,
+    },
+    { message: '📈 Steady recent development activity', when: i => i.recentCommits > 10 },
+  ],
+  {
+    message: '⚡ Actively maintained with recent updates',
+    when: i => i.daysSinceLastUpdate < 7 && i.recentCommits > 5,
+  },
+
+  // Maintenance
+  [
+    {
+      message: '🔧 Excellent issue resolution rate (>80%)',
+      when: i => rateAbove(i.issueResolutionRate, 80),
+    },
+    {
+      message: '🔧 Good issue handling with consistent resolution',
+      when: i => rateAbove(i.issueResolutionRate, 60) && i.totalIssues > 20,
+    },
+  ],
+  {
+    message: '🔀 Strong pull request process with high merge rate',
+    when: i => rateAbove(i.prMergeRate, 70) && i.closedPRs > 20,
+  },
+
+  // Releases
+  [
+    {
+      message: '📦 Extensive release history demonstrating project maturity',
+      when: i => i.releaseCount > 20,
+    },
+    {
+      message: '🚀 Regular release schedule showing project maintenance',
+      when: i => i.releaseCount > 5,
+    },
+  ],
+
+  // Documentation
+  { message: '📜 Clear licensing information', when: i => i.hasLicense },
+  [
+    {
+      message: '📚 Comprehensive documentation with detailed README and project website',
+      when: i => i.hasWebsite && i.hasReadme && i.readmeLength > 1000,
+    },
+    {
+      message: '📚 Well-documented with both README and project website',
+      when: i => i.hasWebsite && i.hasReadme,
+    },
+    {
+      message: '📄 Detailed README with comprehensive information',
+      when: i => i.hasReadme && i.readmeLength > 1000,
+    },
+    { message: '📄 Project provides README documentation', when: i => i.hasReadme },
+  ],
+];
+
 /**
  * StrengthsAnalyzer identifies the strengths of a GitHub repository
  * based on various metrics and characteristics.
@@ -5,122 +110,9 @@
 export class StrengthsAnalyzer {
   /**
    * Identify repository strengths based on metrics
-   * @param stars Repository star count
-   * @param forks Repository fork count
-   * @param contributorsCount Number of contributors
-   * @param busFactor Bus factor value
-   * @param recentCommits Recent commit count
-   * @param daysSinceLastUpdate Days since last repository update
-   * @param issueResolutionRate Issue resolution rate as a string percentage
-   * @param prMergeRate PR merge rate as a string percentage
-   * @param totalIssues Total number of issues
-   * @param closedPRs Number of closed pull requests
-   * @param releaseCount Number of releases
-   * @param hasReadme Whether the repository has a README
-   * @param hasWiki Whether the repository has a wiki
-   * @param hasWebsite Whether the repository has a website
-   * @param readmeLength Length of the README content
-   * @param hasLicense Whether the repository has a license
-   * @returns Array of strength descriptions
+   * @returns Strength descriptions, in display order
    */
-  public static identify(
-    stars: number,
-    forks: number,
-    contributorsCount: number,
-    busFactor: number,
-    recentCommits: number,
-    daysSinceLastUpdate: number,
-    issueResolutionRate: string,
-    prMergeRate: string,
-    totalIssues: number,
-    closedPRs: number,
-    releaseCount: number,
-    hasReadme: boolean,
-    hasWiki: boolean,
-    hasWebsite: boolean,
-    readmeLength: number,
-    hasLicense: boolean
-  ): string[] {
-    const strengths: string[] = [];
-
-    // Popularity strengths
-    if (stars > 5000) {
-      strengths.push('⭐ Extremely popular repository with widespread adoption');
-    } else if (stars > 1000) {
-      strengths.push('⭐ Highly popular repository with significant community interest');
-    } else if (stars > 100) {
-      strengths.push('⭐ Good popularity with the developer community');
-    }
-
-    if (forks > 100) {
-      strengths.push('🍴 Strong fork count indicating high reuse and adaptation');
-    }
-
-    // Community strengths
-    if (contributorsCount > 20) {
-      strengths.push('👥 Exceptional contributor base with a large number of developers');
-    } else if (contributorsCount > 10) {
-      strengths.push(
-        '👥 Strong contributor base with multiple developers contributing to the codebase'
-      );
-    } else if (contributorsCount > 5 && busFactor > 1) {
-      strengths.push('👥 Healthy contributor community with shared project ownership');
-    }
-
-    if (busFactor >= 3) {
-      strengths.push('🚌 Low bus factor risk - development is well-distributed among contributors');
-    }
-
-    // Activity strengths
-    if (recentCommits > 50) {
-      strengths.push('📈 Exceptionally active development with very frequent commits');
-    } else if (recentCommits > 30) {
-      strengths.push('📈 Very active development with frequent commits');
-    } else if (recentCommits > 10) {
-      strengths.push('📈 Steady recent development activity');
-    }
-
-    if (daysSinceLastUpdate < 7 && recentCommits > 5) {
-      strengths.push('⚡ Actively maintained with recent updates');
-    }
-
-    // Maintenance strengths
-    if (issueResolutionRate !== 'N/A' && parseFloat(issueResolutionRate) > 80) {
-      strengths.push('🔧 Excellent issue resolution rate (>80%)');
-    } else if (
-      issueResolutionRate !== 'N/A' &&
-      parseFloat(issueResolutionRate) > 60 &&
-      totalIssues > 20
-    ) {
-      strengths.push('🔧 Good issue handling with consistent resolution');
-    }
-
-    if (prMergeRate !== 'N/A' && parseFloat(prMergeRate) > 70 && closedPRs > 20) {
-      strengths.push('🔀 Strong pull request process with high merge rate');
-    }
-
-    // Release strengths
-    if (releaseCount > 20) {
-      strengths.push('📦 Extensive release history demonstrating project maturity');
-    } else if (releaseCount > 5) {
-      strengths.push('🚀 Regular release schedule showing project maintenance');
-    }
-
-    // Documentation strengths
-    if (hasLicense) {
-      strengths.push('📜 Clear licensing information');
-    }
-
-    if (hasWebsite && hasReadme && readmeLength > 1000) {
-      strengths.push('📚 Comprehensive documentation with detailed README and project website');
-    } else if (hasWebsite && hasReadme) {
-      strengths.push('📚 Well-documented with both README and project website');
-    } else if (hasReadme && readmeLength > 1000) {
-      strengths.push('📄 Detailed README with comprehensive information');
-    } else if (hasReadme) {
-      strengths.push('📄 Project provides README documentation');
-    }
-
-    return strengths;
+  public static identify(inputs: InsightInputs): string[] {
+    return evaluateRules(STRENGTH_RULES, inputs);
   }
 }
