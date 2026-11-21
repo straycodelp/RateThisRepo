@@ -5,7 +5,6 @@
 // Storage keys for Chrome storage
 export const STORAGE_KEYS = {
   HAS_ANALYSIS_DATA: 'hasAnalysisData',
-  PANEL_VISIBLE: 'panelVisible',
   REPO_ANALYSIS: 'repoAnalysis',
   SHOW_FLOATING_BUTTON: 'showFloatingButton',
 };

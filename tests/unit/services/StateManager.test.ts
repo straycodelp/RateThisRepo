@@ -1,6 +1,6 @@
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
-import { AppState, ExtensionOptions, StorageService } from '@/services/StorageService';
+import { AppState, ExtensionOptions, StorageService, StoredState } from '@/services/StorageService';
 import { DEFAULT_WEIGHTS } from '@/utils/score-weights';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
@@ -12,7 +12,6 @@ vi.mock('@/services/StorageService', () => ({
     getOptions: vi.fn(),
     getState: vi.fn(),
     saveAnalysisResult: vi.fn(),
-    updateUiState: vi.fn(),
     watchOptions: vi.fn(),
     watchState: vi.fn(),
   },
@@ -109,7 +108,7 @@ describe('StateManager', () => {
 
       expect(stateManager.getState().isPanelVisible).toBe(true);
       expect(handler).toHaveBeenCalledWith(true);
-      expect(StorageService.updateUiState).not.toHaveBeenCalled();
+      expect(StorageService.saveAnalysisResult).not.toHaveBeenCalled();
     });
 
     it('should not emit when visibility does not change', async () => {
@@ -122,10 +121,11 @@ describe('StateManager', () => {
     });
 
     it('should start with the panel hidden regardless of stored state', async () => {
+      // Data written by an older version that persisted visibility
       vi.mocked(StorageService.getState).mockResolvedValueOnce({
         ...mockInitialState(),
         isPanelVisible: true,
-      });
+      } as StoredState);
       await stateManager.initialize();
       expect(stateManager.getState().isPanelVisible).toBe(false);
     });

@@ -36,6 +36,9 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(() => {
     debugLog('lifecycle', 'Extension installed/updated');
 
+    // Clean up keys written by older versions
+    StorageService.removeLegacyData();
+
     // Initialize options if needed
     StorageService.getOptions()
       .then(options => {

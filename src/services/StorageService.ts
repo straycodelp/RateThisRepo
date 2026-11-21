@@ -22,17 +22,20 @@ import { normalizeThemePreference, ThemePreference } from '@/utils/theme';
  */
 export interface AppState {
   hasAnalysisData: boolean;
+  /** Per-tab, in-memory only: never persisted */
   isPanelVisible: boolean;
   repoAnalysis: AnalysisResult | null;
 }
 
+/** The part of the app state shared through storage */
+export type StoredState = Omit<AppState, 'isPanelVisible'>;
+
+/** Keys written by older versions and no longer used */
+export const LEGACY_LOCAL_KEYS = ['panelVisible'];
+
 /**
  * Define storage items with proper typing
  */
-export const panelVisibleItem = storage.defineItem<boolean>('local:panelVisible', {
-  fallback: false,
-});
-
 export const hasAnalysisDataItem = storage.defineItem<boolean>('local:hasAnalysisData', {
   fallback: false,
 });
@@ -197,27 +200,18 @@ export class StorageService {
   /**
    * Get the current state from storage
    */
-  public static async getState(): Promise<AppState> {
+  public static async getState(): Promise<StoredState> {
     try {
-      const [isPanelVisible, hasAnalysisData, repoAnalysis] = await Promise.all([
-        panelVisibleItem.getValue(),
+      const [hasAnalysisData, repoAnalysis] = await Promise.all([
         hasAnalysisDataItem.getValue(),
         repoAnalysisItem.getValue(),
       ]);
 
-      return {
-        hasAnalysisData,
-        isPanelVisible,
-        repoAnalysis,
-      };
+      return { hasAnalysisData, repoAnalysis };
     } catch (error) {
       errorLog('storage', 'Error retrieving state from storage:', error);
       // Return default state in case of error
-      return {
-        hasAnalysisData: false,
-        isPanelVisible: false,
-        repoAnalysis: null,
-      };
+      return { hasAnalysisData: false, repoAnalysis: null };
     }
   }
 
@@ -234,14 +228,13 @@ export class StorageService {
   }
 
   /**
-   * Check if panel is visible
+   * Remove data written by older versions of the extension
    */
-  public static async isPanelVisible(): Promise<boolean> {
+  public static async removeLegacyData(): Promise<void> {
     try {
-      return await panelVisibleItem.getValue();
+      await browser.storage.local.remove(LEGACY_LOCAL_KEYS);
     } catch (error) {
-      errorLog('storage', 'Error checking if panel is visible:', error);
-      return false;
+      errorLog('storage', 'Error removing legacy data:', error);
     }
   }
 
@@ -269,15 +262,11 @@ export class StorageService {
   /**
    * Save the entire app state at once
    */
-  public static async saveState(state: AppState): Promise<void> {
+  public static async saveState(state: Partial<StoredState>): Promise<void> {
     try {
       debugLog('storage', 'Saving entire app state', state);
 
       const items = [];
-
-      if (state.isPanelVisible !== undefined) {
-        items.push({ item: panelVisibleItem, value: state.isPanelVisible });
-      }
 
       if (state.hasAnalysisData !== undefined) {
         items.push({ item: hasAnalysisDataItem, value: state.hasAnalysisData });
@@ -341,18 +330,6 @@ export class StorageService {
   }
 
   /**
-   * Update the UI state in storage
-   */
-  public static async updateUiState(isPanelVisible: boolean): Promise<void> {
-    try {
-      await panelVisibleItem.setValue(isPanelVisible);
-    } catch (error) {
-      errorLog('storage', 'Error updating UI state in storage:', error);
-      throw new Error(`Failed to update UI state: ${(error as Error).message}`);
-    }
-  }
-
-  /**
    * Watch for changes to options
    */
   public static watchOptions(callback: (options: ExtensionOptions) => void): () => void {
@@ -382,7 +359,7 @@ export class StorageService {
   /**
    * Watch for changes to the app state
    */
-  public static watchState(callback: (state: AppState) => void): () => void {
+  public static watchState(callback: (state: StoredState) => void): () => void {
     debugLog('storage', 'Setting up state watchers');
 
     // Create a function to get the full state and call the callback
@@ -396,14 +373,12 @@ export class StorageService {
     };
 
     // Set up watchers for each part of the state
-    const unwatchPanel = panelVisibleItem.watch(() => handleChange());
     const unwatchHasData = hasAnalysisDataItem.watch(() => handleChange());
     const unwatchRepo = repoAnalysisItem.watch(() => handleChange());
 
     // Return a function that calls all unwatch functions
     return () => {
       debugLog('storage', 'Removing state watchers');
-      unwatchPanel();
       unwatchHasData();
       unwatchRepo();
     };
