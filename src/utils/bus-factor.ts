@@ -1,4 +1,5 @@
 import { ContributorData } from '@/interfaces/repository.interface';
+import { errorLog } from '@/utils/debug';
 
 /**
  * Calculates the bus factor of a repository
@@ -52,7 +53,7 @@ export class BusFactorCalculator {
 
       return busFactor;
     } catch (error) {
-      console.error('Error calculating bus factor:', error);
+      errorLog('analysis', 'Error calculating bus factor:', error);
       return busFactor;
     }
   }

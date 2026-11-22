@@ -32,34 +32,24 @@ export class GitHubAPI {
    * @throws GitHubApiError with the HTTP status on non-2xx responses
    */
   public async fetchEndpoint<T>(endpoint: string): Promise<T> {
-    try {
-      const headers = new Headers({ Accept: 'application/vnd.github+json' });
+    const headers = new Headers({ Accept: 'application/vnd.github+json' });
 
-      // Add authorization if token is provided
-      if (this.personalAccessToken) {
-        headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
-      }
-
-      const response = await fetch(
-        `${GITHUB_API_BASE}/repos/${encodeURIComponent(this.username)}/${encodeURIComponent(this.repoName)}${endpoint}`,
-        { headers }
-      );
-
-      if (!response.ok) {
-        throw errorFromResponse(response, Boolean(this.personalAccessToken));
-      }
-      // e.g. /contributors of an empty repository
-      if (response.status === 204) return null as T;
-      return (await response.json()) as T;
-    } catch (error) {
-      // 404/409 are expected for missing READMEs and empty repositories
-      if (!(error instanceof GitHubApiError) || ![404, 409].includes(error.status)) {
-        console.error(
-          `Error in API request: ${error instanceof Error ? error.message : 'Unknown error'}`
-        );
-      }
-      throw error;
+    // Add authorization if token is provided
+    if (this.personalAccessToken) {
+      headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
     }
+
+    const response = await fetch(
+      `${GITHUB_API_BASE}/repos/${encodeURIComponent(this.username)}/${encodeURIComponent(this.repoName)}${endpoint}`,
+      { headers }
+    );
+
+    if (!response.ok) {
+      throw errorFromResponse(response, Boolean(this.personalAccessToken));
+    }
+    // e.g. /contributors of an empty repository
+    if (response.status === 204) return null as T;
+    return (await response.json()) as T;
   }
 
   /**

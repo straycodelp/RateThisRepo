@@ -1,3 +1,5 @@
+import { errorLog } from '@/utils/debug';
+
 /**
  * Export a type for all available icon names
  * This allows for proper typing without exposing the private ICON_PATHS
@@ -108,7 +110,7 @@ export class IconHelper {
   private static getIconPath(iconName: string): string {
     // First, check if the icon exists
     if (!this.hasIcon(iconName)) {
-      console.error(`Icon not found: ${iconName}`);
+      errorLog('ui', `Icon not found: ${iconName}`);
       // Return a default circle path
       return 'M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14z';
     }

@@ -85,7 +85,6 @@ export function applyWeights(analysis: AnalysisResult, weights: ScoreWeights): A
       const key = toCategoryKey(category.name);
       if (!key) return category;
       if (scores[key] === null) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { weight: _ignored, ...unweighted } = category;
         return unweighted;
       }

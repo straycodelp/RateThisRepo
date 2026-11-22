@@ -30,8 +30,8 @@ export const setupSilentLogMocks = () => {
  * // Access private 'ui' property of a component
  * const ui = getPrivateMember(component, 'ui');
  */
-export const getPrivateMember = <T, K extends keyof any>(instance: T, property: K): unknown => {
-  return (instance as any)[property];
+export const getPrivateMember = <T>(instance: T, property: PropertyKey): unknown => {
+  return (instance as Record<PropertyKey, unknown>)[property];
 };
 
 /**
@@ -42,12 +42,8 @@ export const getPrivateMember = <T, K extends keyof any>(instance: T, property: 
  * // Set private 'ui' property of a component
  * setPrivateMember(component, 'ui', mockUi);
  */
-export const setPrivateMember = <T, K extends keyof any, V>(
-  instance: T,
-  property: K,
-  value: V
-): void => {
-  (instance as any)[property] = value;
+export const setPrivateMember = <T, V>(instance: T, property: PropertyKey, value: V): void => {
+  (instance as Record<PropertyKey, unknown>)[property] = value;
 };
 
 /**
@@ -146,7 +142,7 @@ export const createShadowUiMock = () => {
     remove: vi.fn(),
     shadowHost: mockShadowHost,
     unmount: vi.fn(),
-  } as unknown as ShadowRootContentScriptUi<any>;
+  } as unknown as ShadowRootContentScriptUi<unknown>;
 
   return { mockShadowHost, mockShadowUi };
 };
@@ -210,7 +206,7 @@ export const setupDomMocks = () => {
  * Allows for returning different mock elements based on element type
  */
 export const createCustomElementMock = (
-  mockElements: Record<string, any>,
+  mockElements: Record<string, unknown>,
   defaultCreator = createElementMockFactory()()
 ) => {
   return vi.fn((tagName: string) => {

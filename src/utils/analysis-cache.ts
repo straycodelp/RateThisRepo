@@ -55,7 +55,6 @@ export function withCachedResult(
   options: { maxEntries?: number; ttlMs?: number } = {}
 ): AnalysisCache {
   const { maxEntries = CACHE_MAX_ENTRIES, ttlMs = CACHE_TTL_MS } = options;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { analyzedAt: _ignored, ...storedResult } = result;
 
   const kept = Object.entries(cache ?? {}).filter(

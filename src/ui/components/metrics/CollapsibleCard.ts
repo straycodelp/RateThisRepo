@@ -1,5 +1,6 @@
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { combineClasses } from '@/ui/styles/button-animations';
+import { errorLog } from '@/utils/debug';
 
 /**
  * Reusable collapsible card component
@@ -62,7 +63,7 @@ export class CollapsibleCard {
     if (IconHelper.hasIcon(icon)) {
       this.iconSpan.innerHTML = IconHelper.getSvgIconString(icon);
     } else {
-      console.warn(`Icon "${icon}" not found, using default icon`);
+      errorLog('ui', `Icon "${icon}" not found, using default icon`);
       this.iconSpan.innerHTML = IconHelper.getSvgIconString('repo'); // Default icon
     }
 

@@ -73,7 +73,7 @@ export class ErrorHandler {
    */
   private async displayError(error: Error, context: string, options: ErrorOptions): Promise<void> {
     if (!this.ctx) {
-      console.error('ErrorHandler: Context not set, cannot display error UI');
+      errorLog('ui', 'ErrorHandler: context not set, cannot display error UI');
       return;
     }
 
@@ -170,7 +170,7 @@ export class ErrorHandler {
     } catch (uiError) {
       // Fallback to simple error notification if shadow DOM fails
       errorLog('ui', 'Error creating error UI:', uiError);
-      console.error(`Error in ${context}: ${error.message}`);
+      errorLog('ui', `Error in ${context}: ${error.message}`);
       // Log UI state after UI creation error
       setTimeout(() => logUIState('error-panel-creation-failed'), 100);
     }

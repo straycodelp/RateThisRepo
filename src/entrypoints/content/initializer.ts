@@ -97,9 +97,9 @@ export class Initializer {
         errorHandler.handleError(error as Error, 'lifecycle');
       } catch (displayError) {
         // Last resort - log to console if even error display fails
-        console.error('Content script initialization failed:', displayError);
+        errorLog('lifecycle', 'Content script initialization failed:', displayError);
         // log the original error too - precaution, it may not be necessary
-        console.error('Original initialization error:', error);
+        errorLog('lifecycle', 'Original initialization error:', error);
       }
     }
   }
