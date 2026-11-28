@@ -1,12 +1,13 @@
-import { ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
-import { ThemeService } from '@/ui/services/ThemeService';
-import { BUTTON_CLASSES, combineClasses } from '@/ui/styles/button-animations';
-import { debugLog, errorLog, logUIState } from '@/utils/debug';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
 import {
   createShadowRootUi,
   ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
+
+import { ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
+import { ThemeService } from '@/ui/services/ThemeService';
+import { BUTTON_CLASSES, combineClasses } from '@/ui/styles/button-animations';
+import { debugLog, errorLog, logUIState } from '@/utils/debug';
 
 /**
  * ToggleButton component responsible for the floating action button

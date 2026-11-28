@@ -1,10 +1,11 @@
-// tests/unit/ui/components/ToggleButton.test.ts
-import { ToggleButton } from '@/ui/components/ToggleButton';
-import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
+
+// tests/unit/ui/components/ToggleButton.test.ts
+import { ToggleButton } from '@/ui/components/ToggleButton';
+import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 
 import { getPrivateMember } from '../../utils/test-utils';
 

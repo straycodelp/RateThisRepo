@@ -1,5 +1,6 @@
-import { isGitHubRepoUrl, parseRepoFromUrl } from '@/utils/github-url';
 import { describe, expect, it } from 'vitest';
+
+import { isGitHubRepoUrl, parseRepoFromUrl } from '@/utils/github-url';
 
 describe('parseRepoFromUrl', () => {
   it.each([

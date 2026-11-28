@@ -1,8 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing';
+
 import { storage } from '#imports';
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { repoAnalysisItem, StorageService } from '@/services/StorageService';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
 
 // Mock the browser storage API items
 vi.mock('#imports', () => {

@@ -1,6 +1,7 @@
+import { describe, expect, it } from 'vitest';
+
 import { ContributorData } from '@/interfaces/repository.interface';
 import { BusFactorCalculator } from '@/utils/bus-factor';
-import { describe, expect, it } from 'vitest';
 
 const contributors = (...counts: number[]): ContributorData[] =>
   counts.map((contributions, i) => ({ contributions, id: i, login: `user${i}` }));

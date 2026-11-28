@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { AnalysisResult, ScoreCategory } from '@/interfaces/analysis.interface';
 import {
   applyWeights,
@@ -9,7 +11,6 @@ import {
   weightedTotal,
   weightShares,
 } from '@/utils/score-weights';
-import { describe, expect, it } from 'vitest';
 
 const category = (name: string, score: number): ScoreCategory => ({
   description: `${name} description`,

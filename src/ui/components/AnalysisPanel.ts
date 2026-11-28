@@ -1,3 +1,9 @@
+import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import {
+  createShadowRootUi,
+  ShadowRootContentScriptUi,
+} from 'wxt/utils/content-script-ui/shadow-root';
+
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
 import { IconHelper } from '@/ui/helpers/IconHelper';
@@ -7,11 +13,6 @@ import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 import { debugLog, errorLog } from '@/utils/debug';
 import { formatRelativeTime } from '@/utils/relative-time';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
-import {
-  createShadowRootUi,
-  ShadowRootContentScriptUi,
-} from 'wxt/utils/content-script-ui/shadow-root';
 
 import { DetailedMetricsPanel } from './DetailedMetricsPanel';
 import { HealthIndicators } from './HealthIndicators';

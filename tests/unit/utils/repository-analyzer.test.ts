@@ -1,5 +1,6 @@
-import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
 
 const NOW = new Date('2023-01-10T00:00:00Z');
 

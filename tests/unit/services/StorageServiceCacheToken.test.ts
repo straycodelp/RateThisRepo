@@ -1,8 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing';
+
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
 import { CACHE_TTL_MS } from '@/utils/analysis-cache';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
 
 const result = (repoName: string): AnalysisResult =>
   ({ repoName, score: '42.00' }) as unknown as AnalysisResult;

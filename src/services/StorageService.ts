@@ -104,7 +104,7 @@ export class StorageService {
       debugLog('storage', `Cached analysis for ${key}`);
     } catch (error) {
       errorLog('storage', 'Error caching analysis result:', error);
-      throw new Error(`Failed to cache analysis: ${(error as Error).message}`);
+      throw new Error(`Failed to cache analysis: ${(error as Error).message}`, { cause: error });
     }
   }
 
@@ -117,7 +117,7 @@ export class StorageService {
       await Promise.all([storage.clear('local'), storage.clear('sync')]);
     } catch (error) {
       errorLog('storage', 'Error clearing all storage:', error);
-      throw new Error(`Failed to clear all storage: ${(error as Error).message}`);
+      throw new Error(`Failed to clear all storage: ${(error as Error).message}`, { cause: error });
     }
   }
 
@@ -129,7 +129,9 @@ export class StorageService {
       await analysisCacheItem.setValue({});
     } catch (error) {
       errorLog('storage', 'Error clearing analysis cache:', error);
-      throw new Error(`Failed to clear analysis cache: ${(error as Error).message}`);
+      throw new Error(`Failed to clear analysis cache: ${(error as Error).message}`, {
+        cause: error,
+      });
     }
   }
 
@@ -145,7 +147,9 @@ export class StorageService {
       ]);
     } catch (error) {
       errorLog('storage', 'Error clearing analysis data from storage:', error);
-      throw new Error(`Failed to clear analysis data: ${(error as Error).message}`);
+      throw new Error(`Failed to clear analysis data: ${(error as Error).message}`, {
+        cause: error,
+      });
     }
   }
 
@@ -255,7 +259,9 @@ export class StorageService {
       ]);
     } catch (error) {
       errorLog('storage', 'Error saving analysis result to storage:', error);
-      throw new Error(`Failed to save analysis result: ${(error as Error).message}`);
+      throw new Error(`Failed to save analysis result: ${(error as Error).message}`, {
+        cause: error,
+      });
     }
   }
 
@@ -279,7 +285,7 @@ export class StorageService {
       await storage.setItems(items);
     } catch (error) {
       errorLog('storage', 'Error saving app state to storage:', error);
-      throw new Error(`Failed to save app state: ${(error as Error).message}`);
+      throw new Error(`Failed to save app state: ${(error as Error).message}`, { cause: error });
     }
   }
 
@@ -296,7 +302,7 @@ export class StorageService {
       debugLog('storage', token === null ? 'GitHub token removed' : 'GitHub token saved');
     } catch (error) {
       errorLog('storage', 'Error saving GitHub token:', error);
-      throw new Error(`Failed to save GitHub token: ${(error as Error).message}`);
+      throw new Error(`Failed to save GitHub token: ${(error as Error).message}`, { cause: error });
     }
   }
 
@@ -325,7 +331,7 @@ export class StorageService {
       }
     } catch (error) {
       errorLog('storage', 'Error updating options in storage:', error);
-      throw new Error(`Failed to update options: ${(error as Error).message}`);
+      throw new Error(`Failed to update options: ${(error as Error).message}`, { cause: error });
     }
   }
 

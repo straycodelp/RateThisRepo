@@ -1,6 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { ACTIONS } from '@/utils/constants';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   handleError: vi.fn(),

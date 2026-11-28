@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { IssueData, PullRequestData, ReleaseData } from '@/interfaces/repository.interface';
 import {
   calculateAvgIssuesPerMonth,
@@ -7,7 +9,6 @@ import {
   daysBetween,
   excludePullRequests,
 } from '@/utils/repository-metrics';
-import { describe, expect, it } from 'vitest';
 
 const NOW = new Date('2025-06-01T00:00:00Z');
 

@@ -1,5 +1,6 @@
-import { maskToken, validateGithubToken } from '@/utils/github-token';
 import { describe, expect, it } from 'vitest';
+
+import { maskToken, validateGithubToken } from '@/utils/github-token';
 
 const classic = `ghp_${'a1B2'.repeat(9)}`; // 36 chars after prefix
 const fineGrained = `github_pat_${'A'.repeat(22)}_${'b'.repeat(59)}`;

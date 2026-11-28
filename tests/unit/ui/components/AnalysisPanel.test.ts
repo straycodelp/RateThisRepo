@@ -1,11 +1,12 @@
-// Need to import these interfaces to match the expected types
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-// Import the AnalysisPanel type to avoid "any" type issues
-import { AnalysisPanel as AnalysisPanelType } from '@/ui/components/AnalysisPanel';
 // tests/unit/ui/components/AnalysisPanel.test.ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
+
+// Need to import these interfaces to match the expected types
+import { AnalysisResult } from '@/interfaces/analysis.interface';
+// Import the AnalysisPanel type to avoid "any" type issues
+import { AnalysisPanel as AnalysisPanelType } from '@/ui/components/AnalysisPanel';
 
 import {
   createShadowUiMock,

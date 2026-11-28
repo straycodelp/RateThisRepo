@@ -1,5 +1,6 @@
-import { normalizeThemePreference, readGithubColorMode, resolveTheme } from '@/utils/theme';
 import { describe, expect, it } from 'vitest';
+
+import { normalizeThemePreference, readGithubColorMode, resolveTheme } from '@/utils/theme';
 
 describe('normalizeThemePreference', () => {
   it.each(['auto', 'light', 'dark'] as const)('keeps %s', value => {

@@ -1,6 +1,7 @@
+import { describe, expect, it } from 'vitest';
+
 import { ScoreInputs } from '@/interfaces/analysis.interface';
 import { ScoreCalculator } from '@/utils/score-calculator';
-import { describe, expect, it } from 'vitest';
 
 const baseData: ScoreInputs = {
   busFactor: 1,

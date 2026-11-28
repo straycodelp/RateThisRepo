@@ -1,5 +1,6 @@
-import { InsightInputs, StrengthsAnalyzer } from '@/analysis/insights';
 import { describe, expect, it } from 'vitest';
+
+import { InsightInputs, StrengthsAnalyzer } from '@/analysis/insights';
 
 /** A repository with no notable strength */
 const plain: InsightInputs = {

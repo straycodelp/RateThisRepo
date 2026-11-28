@@ -1,3 +1,5 @@
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
+
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateEventHandler } from '@/interfaces/events.interface';
 import { StateManager } from '@/services/StateManager';
@@ -6,7 +8,6 @@ import { ThemeService } from '@/ui/services/ThemeService';
 import { debugLog, errorLog } from '@/utils/debug';
 import { parseRepoFromUrl } from '@/utils/github-url';
 import { normalizeThemePreference } from '@/utils/theme';
-import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 import { buttonManager } from './button-manager';
 import { errorHandler } from './error-handler';

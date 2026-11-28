@@ -1,5 +1,6 @@
-import { GitHubAPI, GitHubApiError } from '@/utils/github-api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { GitHubAPI, GitHubApiError } from '@/utils/github-api';
 
 const jsonResponse = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { headers, status });

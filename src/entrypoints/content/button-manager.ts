@@ -1,6 +1,7 @@
+import { ContentScriptContext } from 'wxt/utils/content-script-context';
+
 import { ToggleButton } from '@/ui/components/ToggleButton';
 import { debugLog, errorLog, logUIState } from '@/utils/debug';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
 
 import { errorHandler } from './error-handler';
 

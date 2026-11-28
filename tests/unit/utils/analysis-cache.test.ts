@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import {
   AnalysisCache,
@@ -7,7 +9,6 @@ import {
   repoCacheKey,
   withCachedResult,
 } from '@/utils/analysis-cache';
-import { describe, expect, it } from 'vitest';
 
 const NOW = Date.UTC(2025, 5, 1, 12);
 

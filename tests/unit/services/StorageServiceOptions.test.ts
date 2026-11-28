@@ -1,7 +1,8 @@
-import { DEFAULT_OPTIONS, StorageService } from '@/services/StorageService';
-import { DEFAULT_WEIGHTS, WEIGHT_PRESETS } from '@/utils/score-weights';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
+
+import { DEFAULT_OPTIONS, StorageService } from '@/services/StorageService';
+import { DEFAULT_WEIGHTS, WEIGHT_PRESETS } from '@/utils/score-weights';
 
 describe('StorageService - options', () => {
   beforeEach(() => {

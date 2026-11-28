@@ -1,7 +1,8 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { AnalysisResult } from '@/interfaces/analysis.interface';
 import { AnalysisService, parseRunAnalysisRequest } from '@/services/AnalysisService';
 import { ACTIONS } from '@/utils/constants';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const NOW = new Date('2025-06-01T12:00:00Z');
 const fresh = { repoName: 'owner/repo', score: '70.00' } as unknown as AnalysisResult;

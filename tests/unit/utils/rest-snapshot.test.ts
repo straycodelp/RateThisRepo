@@ -1,6 +1,7 @@
+import { describe, expect, it } from 'vitest';
+
 import { RepositoryData } from '@/interfaces/repository.interface';
 import { RestRawData, snapshotFromRest } from '@/utils/rest-snapshot';
-import { describe, expect, it } from 'vitest';
 
 const repoData = (overrides: Partial<RepositoryData> = {}): RepositoryData =>
   ({

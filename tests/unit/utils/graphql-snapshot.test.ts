@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from 'vitest';
+
 import { GitHubApiError } from '@/utils/github-api';
 import {
   fetchGraphqlRepository,
@@ -6,7 +8,6 @@ import {
   REPOSITORY_QUERY,
   snapshotFromGraphql,
 } from '@/utils/graphql-snapshot';
-import { describe, expect, it, vi } from 'vitest';
 
 const repository = (overrides: Partial<GraphqlRepository> = {}): GraphqlRepository => ({
   closedIssues: { totalCount: 600 },

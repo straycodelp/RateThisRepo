@@ -1,7 +1,8 @@
-import { ThemeService } from '@/ui/services/ThemeService';
-import { DARK_THEME_CLASS } from '@/utils/theme';
 import { JSDOM } from 'jsdom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ThemeService } from '@/ui/services/ThemeService';
+import { DARK_THEME_CLASS } from '@/utils/theme';
 
 /** Minimal controllable matchMedia */
 const createMediaQuery = (matches: boolean) => {

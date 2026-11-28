@@ -1,7 +1,8 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { StorageService } from '@/services/StorageService';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing';
+
+import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { StorageService } from '@/services/StorageService';
 
 describe('StorageService', () => {
   beforeEach(() => {

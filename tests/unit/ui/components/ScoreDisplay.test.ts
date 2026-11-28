@@ -1,7 +1,8 @@
-import { ScoreDisplay } from '@/ui/components/ScoreDisplay';
 import { JSDOM } from 'jsdom';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { vi } from 'vitest';
+
+import { ScoreDisplay } from '@/ui/components/ScoreDisplay';
 
 describe('ScoreDisplay', () => {
   beforeAll(() => {

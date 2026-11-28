@@ -1,5 +1,6 @@
-import { countFromPagedResponse, parseLastPage } from '@/utils/github-pagination';
 import { describe, expect, it } from 'vitest';
+
+import { countFromPagedResponse, parseLastPage } from '@/utils/github-pagination';
 
 describe('parseLastPage', () => {
   it('reads the last page number from a Link header', () => {
