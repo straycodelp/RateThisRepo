@@ -73,8 +73,18 @@ export class HealthIndicators {
     // Clear previous indicators
     this.indicatorsContainer.innerHTML = '';
 
+    // A category without data is unknown (null), not a failure
+    const maintenanceMeasurable = Number.isFinite(
+      parseFloat(data.categories.find(c => c.name === 'Maintenance')?.score ?? '0')
+    );
+
     // Create indicators with fallbacks for missing data
-    const indicators = [
+    const indicators: Array<{
+      name: string;
+      status: boolean | null;
+      tooltip: string;
+      value: string;
+    }> = [
       {
         name: 'Popularity',
         status: data.isPopular,
@@ -95,9 +105,11 @@ export class HealthIndicators {
       },
       {
         name: 'Maintenance',
-        status: data.isWellMaintained,
+        status: maintenanceMeasurable ? data.isWellMaintained : null,
         tooltip: HealthIndicators.TOOLTIPS.issueResolution,
-        value: this.getMaintenanceMessage(data),
+        value: maintenanceMeasurable
+          ? this.getMaintenanceMessage(data)
+          : 'Not measurable: no issue or pull request data',
       },
       {
         name: 'Documentation',
@@ -123,7 +135,11 @@ export class HealthIndicators {
           'border-l-4',
           'border-solid',
           'text-gray-900',
-          indicator.status ? 'bg-[#34d39933] border-green-400' : 'bg-[#ef44441a] border-red-500',
+          indicator.status === null
+            ? 'bg-gray-100 border-gray-400'
+            : indicator.status
+              ? 'bg-[#34d39933] border-green-400'
+              : 'bg-[#ef44441a] border-red-500',
         ],
         []
       );
@@ -132,7 +148,13 @@ export class HealthIndicators {
       const iconSpan = document.createElement('span');
       iconSpan.className = 'flex-shrink-0 text-current';
 
-      if (indicator.status) {
+      if (indicator.status === null) {
+        // Neutral icon: unknown, neither good nor bad
+        iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#8b949e" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 10H13" stroke="#8b949e" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      } else if (indicator.status) {
         // Success icon
         iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#2ea44f" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
