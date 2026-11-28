@@ -454,7 +454,7 @@ describe('AnalysisPanel Instance Methods', () => {
 
       if (closeButton && closeButton.onclick) {
         // Call the onclick handler directly
-        closeButton.onclick.call(closeButton, {} as MouseEvent);
+        closeButton.onclick.call(closeButton, {} as PointerEvent);
 
         // Verify StateManager was called to update visibility
         expect(mockStateManager.setPanelVisibility).toHaveBeenCalledWith(false);
