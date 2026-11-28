@@ -69,8 +69,13 @@ export function withCachedResult(
   return Object.fromEntries(newest);
 }
 
+/** Tolerated clock difference for entries dated slightly in the future */
+const CLOCK_SKEW_MS = 60_000;
+
 function isFresh(entry: AnalysisCacheEntry, now: number, ttlMs: number): boolean {
-  return now - entry.analyzedAt <= ttlMs;
+  const age = now - entry.analyzedAt;
+  // An entry far in the future (clock changed) would otherwise stay fresh forever
+  return age >= -CLOCK_SKEW_MS && age <= ttlMs;
 }
 
 function isValidEntry(entry: unknown): entry is AnalysisCacheEntry {

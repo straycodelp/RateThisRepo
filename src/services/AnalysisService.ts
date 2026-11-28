@@ -76,6 +76,12 @@ export class AnalysisService {
     const analysis = await this.deps.createAnalyzer(owner, repo, token).analyze(now);
     const result: AnalysisResult = { ...analysis, analyzedAt: now.toISOString() };
 
+    // Estimates (search limit reached) are not cached: the next request may get exact figures
+    if (result.metricsExact === false) {
+      debugLog('analysis', `Not caching estimated figures for ${owner}/${repo}`);
+      return result;
+    }
+
     // A cache failure must not hide a successful analysis
     await this.deps.storage.cacheAnalysis(result).catch(error => {
       errorLog('storage', 'Could not cache analysis result:', error);

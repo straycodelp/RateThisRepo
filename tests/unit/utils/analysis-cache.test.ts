@@ -41,6 +41,13 @@ describe('getFreshResult', () => {
     expect(getFreshResult(cache, 'a/stale', NOW)).toBeNull();
   });
 
+  it('ignores entries dated in the future (e.g. after a clock change)', () => {
+    const future: AnalysisCache = {
+      'a/future': { analyzedAt: NOW + 24 * 60 * 60 * 1000, result: result('a/future') },
+    };
+    expect(getFreshResult(future, 'a/future', NOW)).toBeNull();
+  });
+
   it('returns null for unknown repositories and empty caches', () => {
     expect(getFreshResult(cache, 'b/missing', NOW)).toBeNull();
     expect(getFreshResult(null, 'a/fresh', NOW)).toBeNull();

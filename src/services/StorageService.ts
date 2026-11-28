@@ -93,19 +93,17 @@ export const DEFAULT_OPTIONS: ExtensionOptions = {
  * StorageService class that provides a clean API for storage operations
  */
 export class StorageService {
+  /** Pending cache writes, chained so that each one sees the previous result */
+  private static cacheWrites: Promise<unknown> = Promise.resolve();
+
   /**
    * Store an analysis result in the per-repository cache
    */
-  public static async cacheAnalysis(result: AnalysisResult): Promise<void> {
-    try {
-      const cache = await analysisCacheItem.getValue();
-      const key = repoCacheKey(result.repoName);
-      await analysisCacheItem.setValue(withCachedResult(cache, key, result, Date.now()));
-      debugLog('storage', `Cached analysis for ${key}`);
-    } catch (error) {
-      errorLog('storage', 'Error caching analysis result:', error);
-      throw new Error(`Failed to cache analysis: ${(error as Error).message}`, { cause: error });
-    }
+  public static cacheAnalysis(result: AnalysisResult): Promise<void> {
+    // Read-modify-write: serialize writes so concurrent analyses do not drop entries
+    const write = this.cacheWrites.then(() => this.writeCacheEntry(result));
+    this.cacheWrites = write.catch(() => undefined);
+    return write;
   }
 
   /**
@@ -299,6 +297,8 @@ export class StorageService {
       } else {
         await githubTokenItem.setValue(token);
       }
+      // Results depend on access (private repositories, exact counts): start fresh
+      await analysisCacheItem.setValue({});
       debugLog('storage', token === null ? 'GitHub token removed' : 'GitHub token saved');
     } catch (error) {
       errorLog('storage', 'Error saving GitHub token:', error);
@@ -388,5 +388,17 @@ export class StorageService {
       unwatchHasData();
       unwatchRepo();
     };
+  }
+
+  private static async writeCacheEntry(result: AnalysisResult): Promise<void> {
+    try {
+      const cache = await analysisCacheItem.getValue();
+      const key = repoCacheKey(result.repoName);
+      await analysisCacheItem.setValue(withCachedResult(cache, key, result, Date.now()));
+      debugLog('storage', `Cached analysis for ${key}`);
+    } catch (error) {
+      errorLog('storage', 'Error caching analysis result:', error);
+      throw new Error(`Failed to cache analysis: ${(error as Error).message}`, { cause: error });
+    }
   }
 }

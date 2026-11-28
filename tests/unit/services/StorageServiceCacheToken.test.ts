@@ -62,6 +62,28 @@ describe('StorageService - analysis cache', () => {
     await expect(StorageService.getCachedAnalysis('a/b')).resolves.toBeNull();
   });
 
+  it('keeps every entry when analyses are cached concurrently', async () => {
+    await Promise.all([
+      StorageService.cacheAnalysis(result('a/one')),
+      StorageService.cacheAnalysis(result('b/two')),
+      StorageService.cacheAnalysis(result('c/three')),
+    ]);
+
+    for (const name of ['a/one', 'b/two', 'c/three']) {
+      expect(await StorageService.getCachedAnalysis(name)).not.toBeNull();
+    }
+  });
+
+  it('clears the cache when the token changes (results depend on access)', async () => {
+    await StorageService.cacheAnalysis(result('a/b'));
+    await StorageService.setGithubToken('ghp_new');
+    await expect(StorageService.getCachedAnalysis('a/b')).resolves.toBeNull();
+
+    await StorageService.cacheAnalysis(result('a/b'));
+    await StorageService.setGithubToken(null);
+    await expect(StorageService.getCachedAnalysis('a/b')).resolves.toBeNull();
+  });
+
   it('can clear the whole cache', async () => {
     await StorageService.cacheAnalysis(result('a/b'));
     await StorageService.clearAnalysisCache();

@@ -106,6 +106,15 @@ describe('AnalysisService', () => {
     expect(createAnalyzer).toHaveBeenCalledTimes(2);
   });
 
+  it('does not cache estimates, so the next request tries exact figures again', async () => {
+    analyze.mockResolvedValue({ ...fresh, metricsExact: false });
+
+    const result = await service.getAnalysis(request());
+
+    expect(result.metricsExact).toBe(false);
+    expect(storage.cacheAnalysis).not.toHaveBeenCalled();
+  });
+
   it('still returns the analysis when caching fails', async () => {
     storage.cacheAnalysis.mockRejectedValue(new Error('quota'));
     await expect(service.getAnalysis(request())).resolves.toMatchObject({ score: '70.00' });
