@@ -53,7 +53,8 @@ export class ErrorHandler {
     options: ErrorOptions = {}
   ): Promise<void> {
     // Always log the error
-    errorLog(context, error.message, error);
+    // The Error object already carries the message (and the stack, expandable)
+    errorLog(context, error);
 
     // Log UI state when error occurs
     setTimeout(() => logUIState(`error-occurred-${context}`), 100);

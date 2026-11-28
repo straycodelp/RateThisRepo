@@ -14,6 +14,7 @@ import { errorHandler } from './error-handler';
 import { messageHandler } from './message-handler';
 import { panelManager } from './panel-manager';
 import { repoAnalyzer } from './repo-analyzer';
+import { showReloadNotice } from './stale-context';
 
 /**
  * Content script initializer
@@ -170,6 +171,20 @@ export class Initializer {
   }
 
   /**
+   * Remove our UI and ask the user to reload the page
+   */
+  private handleStaleContext(): void {
+    debugLog('lifecycle', 'Extension context invalidated: asking to reload the page');
+    showReloadNotice();
+    try {
+      this.cleanup();
+    } catch (error) {
+      // Cleanup touches extension APIs that may already be gone
+      debugLog('lifecycle', 'Partial cleanup after invalidation:', error);
+    }
+  }
+
+  /**
    * Check if we're on a GitHub repository page and initialize if needed
    */
   private async initializeOnGitHub(): Promise<void> {
@@ -278,6 +293,13 @@ export class Initializer {
    * Toggle analysis panel visibility
    */
   private toggleAnalysisPanel(): void {
+    // The extension was reloaded or updated under this page: nothing will work
+    // until the page is reloaded, so say so instead of failing on every call
+    if (this.ctx?.isInvalid) {
+      this.handleStaleContext();
+      return;
+    }
+
     const state = this.stateManager.getState();
     debugLog('ui', 'Toggle panel called, current visibility:', state.isPanelVisible);
 

@@ -216,9 +216,16 @@ export class MessageService implements IMessageService {
    */
   private handleSendError(action: string, error: unknown, tabId?: number): void {
     const tabInfo = tabId ? ` to tab ${tabId}` : '';
-    const errorMessage = error instanceof Error ? error.message : String(error);
+    const context = `Error sending message${tabInfo} (${action})`;
 
-    errorLog('messaging', `Error sending message${tabInfo} (${action}): ${errorMessage}`, error);
+    // Expected after an extension reload/update: callers show a reload notice
+    if (error instanceof Error && error.message.includes('Extension context invalidated')) {
+      debugLog('messaging', `${context}: extension context invalidated`);
+      return;
+    }
+
+    // The Error object carries the message and the stack (expandable)
+    errorLog('messaging', `${context}:`, error);
 
     // Additional error handling logic can be added here
     // For example, retrying, notifying the user, etc.

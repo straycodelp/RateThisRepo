@@ -154,10 +154,9 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
       .then(data => sendResponse({ data, success: true }))
       .catch(err => {
         errorLog('analysis', `Analysis failed for ${request.owner}/${request.repo}:`, err);
-        sendResponse({
-          error: err instanceof Error ? err.message : 'Analysis failed',
-          success: false,
-        });
+        // Name the repository: "not found" alone does not say which one was requested
+        const reason = err instanceof Error ? err.message : 'Analysis failed';
+        sendResponse({ error: `${request.owner}/${request.repo}: ${reason}`, success: false });
       });
 
     return true; // Keep channel open for async response

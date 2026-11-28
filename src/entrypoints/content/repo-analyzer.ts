@@ -6,6 +6,7 @@ import { debugLog } from '@/utils/debug';
 import { parseRepoFromUrl, type RepoInfo } from '@/utils/github-url';
 
 import { errorHandler } from './error-handler';
+import { isContextInvalidatedError, showReloadNotice } from './stale-context';
 
 /**
  * RepoAnalyzer - Manages repository detection and analysis operations
@@ -66,6 +67,11 @@ export class RepoAnalyzer {
       debugLog('analysis', 'Analysis complete');
       return result;
     } catch (error) {
+      if (isContextInvalidatedError(error)) {
+        // Not an analysis failure: the extension was reloaded under this page
+        showReloadNotice();
+        return null;
+      }
       errorHandler.handleError(error as Error, 'analysis');
       return null;
     } finally {

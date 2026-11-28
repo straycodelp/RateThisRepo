@@ -6,12 +6,18 @@ import { ACTIONS } from '@/utils/constants';
 const mocks = vi.hoisted(() => ({
   handleError: vi.fn(),
   sendMessage: vi.fn(),
+  showReloadNotice: vi.fn(),
 }));
 
 vi.mock('@/services/MessageService', () => ({
   MessageService: {
     getInstance: () => ({ sendAnalysisComplete: vi.fn(), sendMessage: mocks.sendMessage }),
   },
+}));
+
+vi.mock('@/entrypoints/content/stale-context', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/entrypoints/content/stale-context')>()),
+  showReloadNotice: mocks.showReloadNotice,
 }));
 
 vi.mock('@/entrypoints/content/error-handler', () => ({
@@ -70,9 +76,18 @@ describe('RepoAnalyzer (content script)', () => {
   });
 
   it('handles messaging failures (e.g. extension reloaded)', async () => {
-    mocks.sendMessage.mockRejectedValue(new Error('Extension context invalidated.'));
+    mocks.sendMessage.mockRejectedValue(new Error('Could not establish connection.'));
     await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
     expect(mocks.handleError).toHaveBeenCalled();
+  });
+
+  it('asks to reload the page instead of reporting an error after an extension update', async () => {
+    mocks.sendMessage.mockRejectedValue(new Error('Extension context invalidated.'));
+
+    await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
+
+    expect(mocks.showReloadNotice).toHaveBeenCalledTimes(1);
+    expect(mocks.handleError).not.toHaveBeenCalled();
   });
 
   it('does nothing outside repository pages', async () => {
