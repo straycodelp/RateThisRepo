@@ -52,6 +52,9 @@ vi.mock('@/utils/github-api', () => ({
     getLanguages() {
       return Promise.resolve({ HTML: 2000, JavaScript: 10000, TypeScript: 5000 });
     }
+    getLatestCommitDate() {
+      return Promise.resolve(null);
+    }
     getPullRequests() {
       return Promise.resolve(fixture.pullRequests);
     }

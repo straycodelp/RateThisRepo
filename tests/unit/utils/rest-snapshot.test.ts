@@ -33,6 +33,7 @@ const raw = (overrides: Partial<RestRawData> = {}): RestRawData =>
       { pull_request: {}, state: 'open' },
     ],
     languages: { TypeScript: 10 },
+    latestCommitDate: '2022-12-30T00:00:00Z',
     pullRequests: [
       { merged_at: null, state: 'open' },
       { merged_at: '2022-01-01T00:00:00Z', state: 'closed' },
@@ -65,8 +66,10 @@ describe('snapshotFromRest', () => {
       description: 'desc',
       fork: false,
       forks: 20,
+      hasIssues: true,
       hasWebsite: false,
       hasWiki: true,
+      lastCommitAt: '2022-12-30T00:00:00Z',
       licenseName: 'MIT',
       pushedAt: '2023-01-01T00:00:00Z',
       stars: 100,
@@ -160,6 +163,12 @@ describe('snapshotFromRest', () => {
       expect(mixed.recentCommits).toBe(7);
       expect(mixed.issues.exact).toBe(false);
     });
+  });
+
+  it('maps the latest commit date and whether issues are enabled', () => {
+    const snapshot = snapshotFromRest(raw({ repoData: repoData({ has_issues: false }) }));
+    expect(snapshot.repo.lastCommitAt).toBe('2022-12-30T00:00:00Z');
+    expect(snapshot.repo.hasIssues).toBe(false);
   });
 
   it('keeps README size and handles a missing README', () => {

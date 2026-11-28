@@ -1,4 +1,5 @@
 import {
+  type CommitData,
   type ContributorData,
   type IssueData,
   type LanguageData,
@@ -90,6 +91,23 @@ export class GitHubAPI {
    */
   public async getLanguages(): Promise<LanguageData> {
     return this.fetchEndpoint<LanguageData>('/languages');
+  }
+
+  /**
+   * Date of the latest commit on the default branch
+   * @returns ISO date, or null for an empty repository
+   */
+  public async getLatestCommitDate(): Promise<null | string> {
+    try {
+      const commits = await this.fetchEndpoint<CommitData[] | null>('/commits?per_page=1');
+      const commit = commits?.[0]?.commit as
+        undefined | { author?: { date?: string }; committer?: { date?: string } };
+      return commit?.committer?.date ?? commit?.author?.date ?? null;
+    } catch (error) {
+      // 409 Conflict: the repository is empty
+      if (error instanceof GitHubApiError && error.status === 409) return null;
+      throw error;
+    }
   }
 
   /**

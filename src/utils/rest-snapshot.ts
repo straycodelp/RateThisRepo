@@ -34,6 +34,8 @@ export interface RestRawData {
   exactCounts?: ExactIssueCounts;
   issues: IssueData[];
   languages: LanguageData;
+  /** Latest commit on the default branch (null when unknown or empty) */
+  latestCommitDate?: null | string;
   pullRequests: PullRequestData[];
   readme: null | ReadmeData;
   /** Commits in the recent window, counted exactly through the Link header */
@@ -71,8 +73,10 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
       fork: Boolean(repoData.fork),
       forks: repoData.forks_count,
       // Homepage only: GraphQL cannot tell whether Pages is enabled, and both paths must agree
+      hasIssues: repoData.has_issues !== false,
       hasWebsite: (repoData.homepage ?? '').length > 0,
       hasWiki: Boolean(repoData.has_wiki),
+      lastCommitAt: raw.latestCommitDate ?? null,
       licenseName: repoData.license?.name ?? null,
       // pushed_at reflects code changes; updated_at also changes on stars/metadata edits
       pushedAt: repoData.pushed_at || repoData.updated_at,

@@ -148,10 +148,14 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
   };
 }
 
+/** Below this share of merged pull requests, a project with issues disabled is a mirror */
+const OUTSIDE_GITHUB_MAX_MERGE_RATE = 5;
+
 /** Derive the metrics that are not directly part of the snapshot */
 export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
   const creationDate = new Date(s.repo.createdAt);
-  const lastPushDate = new Date(s.repo.pushedAt);
+  // The default branch's latest commit: pushedAt also moves on bot/CI pushes to other branches
+  const lastPushDate = new Date(s.repo.lastCommitAt ?? s.repo.pushedAt);
   const daysSinceCreation = daysBetween(creationDate, now);
   const totalIssues = s.issues.open + s.issues.closed;
 
@@ -178,4 +182,25 @@ export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics 
 
 export function formatRate(rate: string): string {
   return rate !== 'N/A' ? `${rate}%` : 'N/A';
+}
+
+/**
+ * Projects with issues disabled that close pull requests without merging them
+ * (e.g. gcc-mirror/gcc: 0 of 76, git/git: 4 of 1758) take contributions
+ * elsewhere: their merge rate says nothing about maintenance, so it becomes unknown
+ */
+export function withExternalContributionWorkflow(s: RepositorySnapshot): RepositorySnapshot {
+  const mergeRate = parseFloat(s.pullRequests.mergeRate);
+  const outside =
+    !s.repo.hasIssues &&
+    s.pullRequests.closed > 0 &&
+    Number.isFinite(mergeRate) &&
+    mergeRate < OUTSIDE_GITHUB_MAX_MERGE_RATE;
+  if (!outside) return s;
+
+  return {
+    ...s,
+    contributionsOutsideGitHub: true,
+    pullRequests: { ...s.pullRequests, mergeRate: 'N/A' },
+  };
 }

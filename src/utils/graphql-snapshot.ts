@@ -21,6 +21,7 @@ export const REPOSITORY_QUERY = `query RepositoryAnalysis($owner: String!, $name
     isArchived
     isFork
     hasWikiEnabled
+    hasIssuesEnabled
     homepageUrl
     licenseInfo { name }
     openIssues: issues(states: OPEN) { totalCount }
@@ -36,7 +37,7 @@ export const REPOSITORY_QUERY = `query RepositoryAnalysis($owner: String!, $name
       edges { size node { name } }
     }
     defaultBranchRef {
-      target { ... on Commit { history(since: $since) { totalCount } } }
+      target { ... on Commit { committedDate history(since: $since) { totalCount } } }
     }
   }
 }`;
@@ -55,9 +56,11 @@ export interface GraphqlRepository {
   closedPRs: Count;
   createdAt: string;
   /** null for empty repositories */
-  defaultBranchRef: null | { target: null | { history?: Count } };
+  defaultBranchRef: null | { target: null | { committedDate?: string; history?: Count } };
   description: null | string;
   forkCount: number;
+  /** Optional: absent from responses recorded before it was queried */
+  hasIssuesEnabled?: boolean;
   hasWikiEnabled: boolean;
   homepageUrl: null | string;
   isArchived: boolean;
@@ -174,8 +177,10 @@ export function snapshotFromGraphql(
       description: repo.description,
       fork: repo.isFork,
       forks: repo.forkCount,
+      hasIssues: repo.hasIssuesEnabled !== false,
       hasWebsite: (repo.homepageUrl ?? '').length > 0,
       hasWiki: repo.hasWikiEnabled,
+      lastCommitAt: repo.defaultBranchRef?.target?.committedDate ?? null,
       licenseName: repo.licenseInfo?.name ?? null,
       // Never pushed (empty repository): fall back to the creation date
       pushedAt: repo.pushedAt ?? repo.createdAt,

@@ -35,6 +35,12 @@ All notable changes to the RateThisRepo extension will be documented in this fil
   repositories, and the panel says why. Calibrated on 16 real repositories: abandoned and archived
   projects now score ~34-38 instead of 68-75, while active, slowly maintained and stable
   "finished" libraries are unchanged
+- Activity is measured from the latest commit on the default branch instead of the last push to
+  any branch: pushes by bots or to other branches made long-abandoned projects look recent
+  (request/request: pushed 836 days ago, last commit 2481 days ago)
+- Projects that take contributions outside GitHub (issues disabled, pull requests closed
+  without merging, as in gcc-mirror/gcc and git/git) no longer get a near-zero maintenance
+  score: their merge rate is not measured, and the insights explain why
 - Popularity scales up to ~100k stars (previously saturated at ~1.2k); contributor score scales
   up to ~100 contributors (previously saturated at 7)
 - Maintenance is based on issue closure rate, pull request merge rate and licensing; recent

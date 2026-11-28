@@ -141,6 +141,25 @@ describe('GitHubAPI', () => {
     });
   });
 
+  describe('getLatestCommitDate', () => {
+    it('returns the date of the latest commit on the default branch', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse([{ commit: { committer: { date: '2020-01-02T00:00:00Z' } } }])
+      );
+      await expect(new GitHubAPI('o', 'r').getLatestCommitDate()).resolves.toBe(
+        '2020-01-02T00:00:00Z'
+      );
+      const url = new URL(fetchMock.mock.calls[0]?.[0]);
+      expect(url.pathname).toBe('/repos/o/r/commits');
+      expect(url.searchParams.get('per_page')).toBe('1');
+    });
+
+    it('returns null for an empty repository', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({}, 409));
+      await expect(new GitHubAPI('o', 'r').getLatestCommitDate()).resolves.toBeNull();
+    });
+  });
+
   describe('searchIssueCount', () => {
     it('returns the exact total of a search', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ incomplete_results: false, total_count: 13983 }));

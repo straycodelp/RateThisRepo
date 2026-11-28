@@ -9,6 +9,7 @@ const rest = vi.hoisted(() => ({
   getContributors: vi.fn(),
   getIssues: vi.fn(),
   getLanguages: vi.fn(),
+  getLatestCommitDate: vi.fn(),
   getPullRequests: vi.fn(),
   getReadme: vi.fn(),
   getReleases: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock('@/utils/github-api', async importOriginal => {
       getContributors = rest.getContributors;
       getIssues = rest.getIssues;
       getLanguages = rest.getLanguages;
+      getLatestCommitDate = rest.getLatestCommitDate;
       getPullRequests = rest.getPullRequests;
       getReadme = rest.getReadme;
       getReleases = rest.getReleases;
@@ -90,6 +92,7 @@ describe('RepositoryAnalyzer with a token', () => {
     rest.getLanguages.mockResolvedValue({});
     // Defaults: exact commit count available, search unavailable (sampled figures)
     rest.countCommitsSince.mockResolvedValue(0);
+    rest.getLatestCommitDate.mockResolvedValue(null);
     rest.searchIssueCount.mockRejectedValue(new Error('search unavailable'));
   });
 
@@ -290,6 +293,53 @@ describe('RepositoryAnalyzer with a token', () => {
 
     expect(result.inactivityFactor).toBe(0.5);
     expect(result.scoreInputs?.archived).toBe(true);
+  });
+
+  it('measures activity from the latest commit, not from pushes to other branches', async () => {
+    // request/request: pushed 836 days ago, but the default branch was last changed 2481 days ago
+    rest.getRepositoryData.mockResolvedValue({
+      ...defaultRestRepo(),
+      pushed_at: '2023-01-08T00:00:00Z',
+    });
+    rest.getLatestCommitDate.mockResolvedValue('2020-01-01T00:00:00Z');
+
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+    expect(result.metrics.daysSinceLastUpdate).toBe(1105);
+    expect(result.inactivityFactor).toBe(0.5);
+  });
+
+  it('falls back to the push date when the latest commit date is unknown', async () => {
+    rest.getRepositoryData.mockResolvedValue({
+      ...defaultRestRepo(),
+      pushed_at: '2023-01-08T00:00:00Z',
+    });
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+    expect(result.metrics.daysSinceLastUpdate).toBe(2);
+  });
+
+  it('does not score maintenance for projects that take contributions outside GitHub', async () => {
+    // gcc-mirror/gcc, git/git: issues disabled, pull requests closed without merging
+    rest.getRepositoryData.mockResolvedValue({ ...defaultRestRepo(), has_issues: false });
+    rest.getPullRequests.mockResolvedValue([
+      ...Array.from({ length: 40 }, () => ({ merged_at: null, state: 'closed' })),
+      { merged_at: '2022-01-01T00:00:00Z', state: 'closed' },
+    ]);
+
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+    expect(result.metrics.prMergeRate).toBe('N/A');
+    expect(result.categories.find(c => c.name === 'Maintenance')?.score).toBe('N/A');
+    expect(result.recommendations.some(r => /outside GitHub/.test(r))).toBe(true);
+  });
+
+  it('keeps a low merge rate when the project uses GitHub issues', async () => {
+    rest.getRepositoryData.mockResolvedValue({ ...defaultRestRepo(), has_issues: true });
+    rest.getPullRequests.mockResolvedValue(
+      Array.from({ length: 10 }, () => ({ merged_at: null, state: 'closed' }))
+    );
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+    expect(result.metrics.prMergeRate).toBe('0.00%');
   });
 
   it('uses REST only, without calling GraphQL, when there is no token', async () => {

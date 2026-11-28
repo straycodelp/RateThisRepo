@@ -10,6 +10,7 @@ import {
   type DerivedMetrics,
   deriveMetrics,
   formatRate,
+  withExternalContributionWorkflow,
 } from './analysis-builders';
 import { GitHubAPI, GitHubApiError } from './github-api';
 import {
@@ -25,6 +26,9 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const UNLISTABLE_CONTRIBUTORS_NOTICE =
   'ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base';
+
+const OUTSIDE_GITHUB_NOTICE =
+  'ℹ️ This project takes contributions outside GitHub (issues disabled, pull requests closed without merging) - maintenance is not measured from GitHub data';
 
 const ARCHIVED_NOTICE =
   '🗄️ This repository is archived - it is read-only and no longer actively maintained';
@@ -64,7 +68,7 @@ export class RepositoryAnalyzer {
    */
   public async analyze(now: Date = new Date()): Promise<AnalysisResult> {
     try {
-      const snapshot = await this.fetchSnapshot(now);
+      const snapshot = withExternalContributionWorkflow(await this.fetchSnapshot(now));
       debugLog('analysis', `Repository snapshot fetched (${snapshot.source}):`, snapshot);
 
       const metrics = deriveMetrics(snapshot, now);
@@ -90,6 +94,7 @@ export class RepositoryAnalyzer {
       ...(s.repo.archived ? [ARCHIVED_NOTICE] : []),
       ...(s.repo.fork ? [FORK_NOTICE] : []),
       ...(s.contributors === null ? [UNLISTABLE_CONTRIBUTORS_NOTICE] : []),
+      ...(s.contributionsOutsideGitHub ? [OUTSIDE_GITHUB_NOTICE] : []),
       ...(s.missingData?.length ? [missingDataNotice(s.missingData)] : []),
     ];
 
@@ -209,20 +214,28 @@ export class RepositoryAnalyzer {
     // Only the repository itself is essential: on very large repositories GitHub
     // may refuse some lists (404, 429 "heavy load"), which then count as missing
     const missing: MissingData[] = [];
-    const [repoData, contributors, releases, languages, readme, recentCommitCount] =
-      await Promise.all([
-        this.api.getRepositoryData(),
-        optional(this.api.getContributors(), [], 'contributors', missing),
-        optional(this.api.getReleases(), [], 'releases', missing),
-        optional(this.api.getLanguages(), {}, 'languages', missing),
-        optional(this.api.getReadme(), null, 'README', missing),
-        optional<null | number>(
-          this.api.countCommitsSince(recentWindowStart(now)),
-          null,
-          'recent commits',
-          missing
-        ),
-      ]);
+    const [
+      repoData,
+      contributors,
+      releases,
+      languages,
+      readme,
+      recentCommitCount,
+      latestCommitDate,
+    ] = await Promise.all([
+      this.api.getRepositoryData(),
+      optional(this.api.getContributors(), [], 'contributors', missing),
+      optional(this.api.getReleases(), [], 'releases', missing),
+      optional(this.api.getLanguages(), {}, 'languages', missing),
+      optional(this.api.getReadme(), null, 'README', missing),
+      optional<null | number>(
+        this.api.countCommitsSince(recentWindowStart(now)),
+        null,
+        'recent commits',
+        missing
+      ),
+      optional(this.api.getLatestCommitDate(), null, 'last commit date', missing),
+    ]);
 
     const fullName = repoData.full_name || `${this.username}/${this.repoName}`;
     const exactCounts = await this.fetchExactCounts(fullName);
@@ -238,6 +251,7 @@ export class RepositoryAnalyzer {
       exactCounts: exactCounts ?? undefined,
       issues: issues ?? [],
       languages: languages ?? {},
+      latestCommitDate,
       pullRequests: pullRequests ?? [],
       readme,
       recentCommitCount: recentCommitCount ?? 0,

@@ -13,9 +13,12 @@ const repository = (overrides: Partial<GraphqlRepository> = {}): GraphqlReposito
   closedIssues: { totalCount: 600 },
   closedPRs: { totalCount: 50 },
   createdAt: '2020-01-01T00:00:00Z',
-  defaultBranchRef: { target: { history: { totalCount: 230 } } },
+  defaultBranchRef: {
+    target: { committedDate: '2023-01-05T00:00:00Z', history: { totalCount: 230 } },
+  },
   description: 'desc',
   forkCount: 1500,
+  hasIssuesEnabled: true,
   hasWikiEnabled: false,
   homepageUrl: 'https://example.dev',
   isArchived: false,
@@ -94,13 +97,21 @@ describe('snapshotFromGraphql', () => {
       description: 'desc',
       fork: false,
       forks: 1500,
+      hasIssues: true,
       hasWebsite: true,
       hasWiki: false,
+      lastCommitAt: '2023-01-05T00:00:00Z',
       licenseName: 'MIT License',
       pushedAt: '2023-01-09T00:00:00Z',
       stars: 42000,
       watchers: 900,
     });
+  });
+
+  it('maps the latest commit date and whether issues are enabled', () => {
+    const snapshot = snapshotFromGraphql(repository({ hasIssuesEnabled: false }), extras);
+    expect(snapshot.repo.lastCommitAt).toBe('2023-01-05T00:00:00Z');
+    expect(snapshot.repo.hasIssues).toBe(false);
   });
 
   it('maps releases, languages, commits and extras', () => {

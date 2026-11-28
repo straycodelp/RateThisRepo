@@ -5,6 +5,7 @@ export type MissingData =
   | 'contributors'
   | 'issues'
   | 'languages'
+  | 'last commit date'
   | 'pull requests'
   | 'README'
   | 'recent commits'
@@ -16,6 +17,11 @@ export type MissingData =
  * Metrics, scoring and insights are computed only from this shape.
  */
 export interface RepositorySnapshot {
+  /**
+   * True when the project does not take contributions through GitHub
+   * (issues disabled and pull requests closed without merging)
+   */
+  contributionsOutsideGitHub?: boolean;
   /** null when GitHub refuses to list them (repository history too large) */
   contributors: ContributorData[] | null;
   issues: SnapshotIssues;
@@ -64,8 +70,15 @@ export interface SnapshotRepository {
   description: null | string;
   fork: boolean;
   forks: number;
+  /** False when GitHub issues are disabled (e.g. mirrors tracking issues elsewhere) */
+  hasIssues: boolean;
   hasWebsite: boolean;
   hasWiki: boolean;
+  /**
+   * Latest commit on the default branch. Activity is measured from it: pushedAt
+   * also changes on pushes to any other branch (bots, CI)
+   */
+  lastCommitAt: null | string;
   licenseName: null | string;
   /** Last push to the repository (code changes, not metadata updates) */
   pushedAt: string;
