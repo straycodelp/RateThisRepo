@@ -53,14 +53,8 @@ export class ToggleButton {
 
           // Note: We use direct styles for position-critical elements to ensure
           // consistent positioning across browsers and to avoid CSS cascade issues
-          shadowHost.style.position = 'fixed';
-          shadowHost.style.bottom = '0';
-          shadowHost.style.right = '0';
-          shadowHost.style.width = '100px';
-          shadowHost.style.height = '100px';
-          shadowHost.style.zIndex = '9999';
-          shadowHost.style.overflow = 'visible';
-          shadowHost.style.pointerEvents = 'none';
+          // Positioned by the :host([data-rtr-ui='button']) rule in tailwind.css
+          shadowHost.dataset.rtrUi = 'button';
 
           // Create button container with group class for CSS-only tooltip functionality
           const buttonContainer = document.createElement('div');
@@ -134,6 +128,14 @@ export class ToggleButton {
       errorLog('ui', 'Error initializing ToggleButton:', error);
       throw error;
     }
+  }
+
+  /**
+   * Whether the button was mounted and then removed from the page by someone else
+   * (e.g. GitHub replacing <body> during a Turbo navigation)
+   */
+  public isDetached(): boolean {
+    return this.ui?.shadowHost?.isConnected === false;
   }
 
   /**

@@ -55,9 +55,8 @@ export class AnalysisPanel {
    * than class toggling for this property
    */
   public hide(): void {
-    if (this.ui?.shadowHost) {
-      this.ui.shadowHost.style.display = 'none';
-    }
+    // An attribute, not style.display: inline host styles are overridden (see tailwind.css)
+    this.ui?.shadowHost?.setAttribute('data-rtr-hidden', '');
   }
 
   /**
@@ -81,14 +80,8 @@ export class AnalysisPanel {
 
           // Note: We use direct styles for position-critical elements to ensure
           // consistent positioning and dimensions across browsers
-          shadowHost.style.position = 'fixed';
-          shadowHost.style.top = '0';
-          shadowHost.style.left = '0';
-          shadowHost.style.width = '100vw';
-          shadowHost.style.height = '100vh';
-          shadowHost.style.pointerEvents = 'none'; // Let events pass through by default
-          shadowHost.style.zIndex = '10000';
-          shadowHost.style.overflow = 'visible';
+          // Positioned by the :host([data-rtr-ui='panel']) rule in tailwind.css
+          shadowHost.dataset.rtrUi = 'panel';
 
           // Internal overlay for shadow DOM encapsulation - creates a layer for panel positioning
           this.internalOverlay = document.createElement('div');
@@ -176,6 +169,14 @@ export class AnalysisPanel {
       errorLog('ui', 'Error initializing AnalysisPanel:', error);
       throw error;
     }
+  }
+
+  /**
+   * Whether the panel was mounted and then removed from the page by someone else
+   * (e.g. GitHub replacing <body> during a Turbo navigation)
+   */
+  public isDetached(): boolean {
+    return this.ui?.shadowHost?.isConnected === false;
   }
 
   /**
@@ -301,21 +302,17 @@ export class AnalysisPanel {
    * than class toggling for this property
    */
   public show(): void {
-    if (this.ui?.shadowHost) {
-      this.ui.shadowHost.style.display = 'block';
-    }
+    this.ui?.shadowHost?.removeAttribute('data-rtr-hidden');
   }
 
   /**
    * Toggle the panel visibility
    */
   public toggle(): void {
-    if (this.ui?.shadowHost) {
-      if (this.ui.shadowHost.style.display === 'none') {
-        this.show();
-      } else {
-        this.hide();
-      }
+    if (this.ui?.shadowHost?.hasAttribute('data-rtr-hidden')) {
+      this.show();
+    } else {
+      this.hide();
     }
   }
 

@@ -46,6 +46,12 @@ export class ButtonManager {
     }
 
     try {
+      // A button detached by a page body replacement is recreated
+      if (this.isButtonDetached()) {
+        debugLog('ui', 'Toggle button was detached from the page: recreating it');
+        this.removeButton();
+      }
+
       // Only create button if it doesn't exist
       if (!this.toggleButton) {
         if (!this.toggleCallback) {
@@ -70,6 +76,13 @@ export class ButtonManager {
       // Log UI state after error for debugging
       setTimeout(() => logUIState('button-init-error'), 100);
     }
+  }
+
+  /**
+   * Whether the button exists but is no longer attached to the page
+   */
+  public isButtonDetached(): boolean {
+    return this.toggleButton?.isDetached() ?? false;
   }
 
   /**

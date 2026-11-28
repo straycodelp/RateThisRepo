@@ -98,7 +98,8 @@ describe('ToggleButton', () => {
     );
 
     expect(mountTarget.container?.classList.contains(BUTTON_CLASSES.COMPONENT)).toBe(true);
-    expect(mountTarget.host?.style.position).toBe('fixed');
+    // Positioned by the :host([data-rtr-ui='button']) stylesheet rule
+    expect(mountTarget.host?.dataset.rtrUi).toBe('button');
   });
 
   it('should prevent page scroll when using the wheel over the button', async () => {

@@ -14,15 +14,6 @@ export interface ActionMessage {
   payload?: Record<string, unknown>;
 }
 
-/**
- * Message when analysis is complete
- */
-export interface AnalysisCompleteMessage extends Message {
-  action: typeof ACTIONS.ANALYSIS_COMPLETE;
-  /** Analysis result data */
-  data: AnalysisResult;
-}
-
 // =================================================================================
 // Analysis related message interfaces
 // =================================================================================
@@ -62,7 +53,6 @@ export interface ErrorResponse {
  * Union type of all message types
  */
 export type ExtensionMessage =
-  | AnalysisCompleteMessage
   | AnalyzeRepoMessage
   | GetStateMessage
   | HidePanelMessage

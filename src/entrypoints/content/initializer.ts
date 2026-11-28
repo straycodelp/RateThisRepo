@@ -22,6 +22,7 @@ import { showReloadNotice } from './stale-context';
  */
 export class Initializer {
   private static instance: Initializer;
+  private bodyObserver: MutationObserver | null = null;
   private ctx!: ContentScriptContext;
   private isInitialized = false;
   private stateManager: StateManager;
@@ -45,6 +46,8 @@ export class Initializer {
    * Clean up resources when content script is invalidated
    */
   public cleanup(): void {
+    this.bodyObserver?.disconnect();
+    this.bodyObserver = null;
     panelManager.cleanup();
     buttonManager.cleanup();
     ThemeService.getInstance().destroy();
@@ -88,6 +91,9 @@ export class Initializer {
 
       // Check if we're on a GitHub repo page and initialize if needed
       await this.initializeOnGitHub();
+
+      // GitHub (Turbo) can replace <body>, detaching our UI: remount it
+      this.watchBodyReplacement();
 
       this.isInitialized = true;
       debugLog('lifecycle', 'Content script initialization complete');
@@ -138,12 +144,12 @@ export class Initializer {
       const result = await repoAnalyzer.analyzeRepository();
 
       if (result) {
-        // Save result and notify
         await this.stateManager.saveAnalysisResult(result);
-        repoAnalyzer.notifyAnalysisComplete(result);
 
-        // Show panel
-        await this.stateManager.setPanelVisibility(true);
+        // The user may have navigated to another repository meanwhile
+        if (this.isAnalysisForCurrentPage(result)) {
+          await this.stateManager.setPanelVisibility(true);
+        }
       }
     } catch (error) {
       errorLog('analysis', 'Error in repository analysis flow:', error);
@@ -157,7 +163,11 @@ export class Initializer {
    * or switching to a different one
    */
   private async handleLocationChange(url: string): Promise<void> {
-    if (!this.isInitialized) return;
+    // A failed start (e.g. a transient error) is retried on the next navigation
+    if (!this.isInitialized) {
+      await this.initialize();
+      return;
+    }
 
     const state = this.stateManager.getState();
     const analysisMatches = this.isAnalysisForCurrentPage(state.repoAnalysis);
@@ -230,6 +240,20 @@ export class Initializer {
     const repo = parseRepoFromUrl(window.location.href);
     if (!repo) return false;
     return analysis.repoName.toLowerCase() === `${repo.username}/${repo.repoName}`.toLowerCase();
+  }
+
+  /**
+   * Remount the button and the open panel after GitHub replaced <body>
+   */
+  private async remountDetachedUi(): Promise<void> {
+    if (!buttonManager.isButtonDetached() && !panelManager.isPanelDetached()) return;
+    debugLog('ui', 'Page body was replaced: remounting UI');
+
+    await this.initializeOnGitHub();
+    const state = this.stateManager.getState();
+    if (state.isPanelVisible && this.isAnalysisForCurrentPage(state.repoAnalysis)) {
+      await panelManager.displayAnalysisPanel(state.repoAnalysis);
+    }
   }
 
   /**
@@ -309,16 +333,24 @@ export class Initializer {
         errorLog('ui', 'Error hiding panel:', error);
         errorHandler.handleError(error as Error, 'ui');
       });
-    } else if (this.isAnalysisForCurrentPage(state.repoAnalysis)) {
-      // Show panel with existing data for this repository
-      this.stateManager.setPanelVisibility(true).catch(error => {
-        errorLog('ui', 'Error showing panel:', error);
-        errorHandler.handleError(error as Error, 'ui');
-      });
     } else {
-      // No analysis data, so analyze the repository
+      // Always ask the background: it serves a fresh cached analysis instantly,
+      // so an old stored result (possibly from a previous version) is never shown
       this.analyzeRepository();
     }
+  }
+
+  /**
+   * Observe <html> children: Turbo navigations swap the whole <body> element
+   */
+  private watchBodyReplacement(): void {
+    if (this.bodyObserver) return;
+    this.bodyObserver = new MutationObserver(() => {
+      this.remountDetachedUi().catch(error => {
+        errorLog('ui', 'Error remounting UI:', error);
+      });
+    });
+    this.bodyObserver.observe(document.documentElement, { childList: true });
   }
 }
 

@@ -254,27 +254,29 @@ describe('AnalysisPanel Instance Methods', () => {
       setPrivateMember(panel, 'ui', mockShadowUi);
     });
 
-    it('should show the panel correctly', () => {
-      panel.show();
-      expect(mockShadowHost.style.display).toBe('block');
-    });
+    // Visibility uses an attribute: WXT's `:host { all: initial !important }`
+    // overrides inline host styles such as style.display
+    const isHidden = () => mockShadowHost.hasAttribute('data-rtr-hidden');
 
     it('should hide the panel correctly', () => {
       panel.hide();
-      expect(mockShadowHost.style.display).toBe('none');
+      expect(isHidden()).toBe(true);
+    });
+
+    it('should show the panel correctly', () => {
+      panel.hide();
+      panel.show();
+      expect(isHidden()).toBe(false);
     });
 
     it('should toggle the panel visibility', () => {
-      // Start with display block
-      mockShadowHost.style.display = 'block';
+      panel.show();
 
-      // Toggle should hide
       panel.toggle();
-      expect(mockShadowHost.style.display).toBe('none');
+      expect(isHidden()).toBe(true);
 
-      // Toggle again should show
       panel.toggle();
-      expect(mockShadowHost.style.display).toBe('block');
+      expect(isHidden()).toBe(false);
     });
   });
 

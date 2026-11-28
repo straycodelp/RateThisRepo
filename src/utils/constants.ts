@@ -11,7 +11,6 @@ export const STORAGE_KEYS = {
 
 // Message actions for extension communication
 export const ACTIONS = {
-  ANALYSIS_COMPLETE: 'analysisComplete',
   ANALYZE_REPO: 'analyzeRepo',
   GET_STATE: 'getState',
   HIDE_PANEL: 'hidePanel',

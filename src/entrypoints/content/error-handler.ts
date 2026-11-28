@@ -93,11 +93,11 @@ export class ErrorHandler {
           ThemeService.getInstance().applyOnce(container);
 
           // Style the host element directly
-          shadowHost.style.position = 'fixed';
-          shadowHost.style.top = mergedOptions.position?.top || '20px';
-          shadowHost.style.right = mergedOptions.position?.right || '20px';
-          shadowHost.style.zIndex = '10000';
-          shadowHost.style.overflow = 'visible';
+          // Positioned by the :host([data-rtr-ui='error']) rule in tailwind.css;
+          // custom properties survive WXT's `all: initial` on the host
+          shadowHost.dataset.rtrUi = 'error';
+          shadowHost.style.setProperty('--rtr-host-top', mergedOptions.position?.top || '20px');
+          shadowHost.style.setProperty('--rtr-host-right', mergedOptions.position?.right || '20px');
 
           // Create error container using Tailwind classes
           const errorContainer = document.createElement('div');

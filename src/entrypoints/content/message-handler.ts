@@ -89,8 +89,6 @@ export class MessageHandler {
           this.stateManager
             .saveAnalysisResult(result)
             .then(() => {
-              // Notify background script
-              this.messageService.sendAnalysisComplete(result);
               sendResponse({ success: true });
             })
             .catch(error => {

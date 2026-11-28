@@ -273,13 +273,9 @@ export class StateManager {
       await StorageService.saveAnalysisResult(result);
       debugLog('state', 'Analysis result saved');
 
-      // Notify other contexts
-      try {
-        await this.messageService.sendAnalysisComplete(result);
-      } catch (error) {
-        // Don't fail the operation if notification fails
-        errorLog('state', 'Error notifying contexts of analysis completion:', error);
-      }
+      // Update and notify right away: listeners must not depend on the storage watcher
+      this.state = { ...this.state, hasAnalysisData: true, repoAnalysis: result };
+      this.emit('analysis:completed', result);
     } catch (error) {
       errorLog('state', 'Error saving analysis result:', error);
       throw error;

@@ -42,6 +42,12 @@ export class PanelManager {
    */
   public async displayAnalysisPanel(data: AnalysisResult): Promise<void> {
     try {
+      // A panel detached by a page body replacement is recreated
+      if (this.isPanelDetached()) {
+        debugLog('ui', 'Analysis panel was detached from the page: recreating it');
+        this.removeAnalysisPanel();
+      }
+
       // Create panel if it doesn't exist
       if (!this.analysisPanel) {
         debugLog('ui', 'Creating and initializing AnalysisPanel');
@@ -87,6 +93,13 @@ export class PanelManager {
         setTimeout(() => logUIState('panel-hide-error'), 100);
       }
     }
+  }
+
+  /**
+   * Whether the panel exists but is no longer attached to the page
+   */
+  public isPanelDetached(): boolean {
+    return this.analysisPanel?.isDetached() ?? false;
   }
 
   /**

@@ -13,7 +13,8 @@ import { isContextInvalidatedError, showReloadNotice } from './stale-context';
  */
 export class RepoAnalyzer {
   private static instance: RepoAnalyzer;
-  private isAnalyzing: boolean = false;
+  /** Repositories with an analysis in progress (lowercase owner/repo) */
+  private inFlight = new Set<string>();
   private messageService: MessageService;
 
   private constructor() {
@@ -38,15 +39,17 @@ export class RepoAnalyzer {
   public async analyzeRepository(
     options: { forceRefresh?: boolean } = {}
   ): Promise<AnalysisResult | null> {
-    if (this.isAnalyzing) {
-      debugLog('analysis', 'Analysis already in progress');
+    const repoInfo = this.getRepoInfoFromUrl();
+    const key = repoInfo ? `${repoInfo.username}/${repoInfo.repoName}`.toLowerCase() : null;
+    // A second click while this repository is being analyzed is ignored;
+    // another repository can still be analyzed in the meantime
+    if (key && this.inFlight.has(key)) {
+      debugLog('analysis', `Analysis of ${key} already in progress`);
       return null;
     }
-
-    this.isAnalyzing = true;
+    if (key) this.inFlight.add(key);
 
     try {
-      const repoInfo = this.getRepoInfoFromUrl();
       if (!repoInfo) {
         throw new Error('Not on a GitHub repository page');
       }
@@ -75,7 +78,7 @@ export class RepoAnalyzer {
       errorHandler.handleError(error as Error, 'analysis');
       return null;
     } finally {
-      this.isAnalyzing = false;
+      if (key) this.inFlight.delete(key);
     }
   }
 
@@ -91,15 +94,6 @@ export class RepoAnalyzer {
    */
   public isGitHubRepoPage(): boolean {
     return this.getRepoInfoFromUrl() !== null;
-  }
-
-  /**
-   * Notify background script about analysis completion
-   */
-  public notifyAnalysisComplete(result: AnalysisResult): void {
-    this.messageService.sendAnalysisComplete(result).catch(error => {
-      errorHandler.handleError(error as Error, 'messaging');
-    });
   }
 }
 

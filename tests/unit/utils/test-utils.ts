@@ -120,7 +120,18 @@ export const createElementMockFactory = () => {
  */
 export const createShadowUiMock = () => {
   // Mock shadow host with all properties components might access
+  // Minimal attribute support: visibility is toggled with data-rtr-hidden
+  const attributes = new Map<string, string>();
   const mockShadowHost = {
+    dataset: {} as Record<string, string>,
+    hasAttribute: vi.fn((name: string) => attributes.has(name)),
+    isConnected: true,
+    removeAttribute: vi.fn((name: string) => {
+      attributes.delete(name);
+    }),
+    setAttribute: vi.fn((name: string, value: string) => {
+      attributes.set(name, value);
+    }),
     style: {
       display: 'block',
       maxHeight: '',

@@ -1,6 +1,4 @@
-import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import {
-  type AnalysisCompleteMessage,
   type ExtensionMessage,
   type GenericResponse,
   type IMessageService,
@@ -78,17 +76,6 @@ export class MessageService implements IMessageService {
       action: ACTIONS.ANALYZE_REPO,
       forceRefresh,
     });
-  }
-
-  /**
-   * Utility method to send analysis complete message
-   */
-  public async sendAnalysisComplete(data: AnalysisResult): Promise<void> {
-    const message: AnalysisCompleteMessage = {
-      action: ACTIONS.ANALYSIS_COMPLETE,
-      data: data,
-    };
-    await this.sendMessage(message);
   }
 
   /**

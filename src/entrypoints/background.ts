@@ -1,4 +1,4 @@
-import { type ExtensionMessage, type MessageHandler } from '@/interfaces/messaging.interface';
+import { type MessageHandler } from '@/interfaces/messaging.interface';
 import { AnalysisService, parseRunAnalysisRequest } from '@/services/AnalysisService';
 import { MessageService } from '@/services/MessageService';
 import { StateManager } from '@/services/StateManager';
@@ -102,27 +102,6 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
     return true; // Keep channel open for async response
   };
 
-  // Handle analysis complete message
-  const handleAnalysisComplete: MessageHandler = (message, sender, sendResponse) => {
-    const analysisMessage = message as ExtensionMessage;
-    if ('data' in analysisMessage) {
-      stateManager
-        .saveAnalysisResult(analysisMessage.data)
-        .then(() => {
-          sendResponse({ success: true });
-        })
-        .catch(err => {
-          errorLog('storage', 'Error saving analysis result:', err);
-          sendResponse({ error: (err as Error).message, success: false });
-        });
-
-      return true; // Keep channel open for async response
-    }
-
-    sendResponse({ error: 'Invalid analysis data', success: false });
-    return false;
-  };
-
   // Handle get state message
   const handleGetState: MessageHandler = (message, sender, sendResponse) => {
     try {
@@ -165,7 +144,6 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
   // Register all handlers
   messageService.registerHandler(ACTIONS.RUN_ANALYSIS, handleRunAnalysis);
   messageService.registerHandler(ACTIONS.ANALYZE_REPO, handleAnalyzeRepo);
-  messageService.registerHandler(ACTIONS.ANALYSIS_COMPLETE, handleAnalysisComplete);
   messageService.registerHandler(ACTIONS.GET_STATE, handleGetState);
 
   debugLog('messaging', 'Message handlers registered in background script');

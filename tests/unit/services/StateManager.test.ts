@@ -143,6 +143,19 @@ describe('StateManager', () => {
       expect(StorageService.saveAnalysisResult).toHaveBeenCalledWith(mockResult);
     });
 
+    it('should update the state and notify listeners when an analysis is saved', async () => {
+      const handler = vi.fn();
+      stateManager.on('analysis:completed', handler);
+      const mockResult = { repoName: 'o/r', score: '50.00' } as unknown as AnalysisResult;
+
+      await stateManager.saveAnalysisResult(mockResult);
+
+      // Immediately, without waiting for the storage watcher
+      expect(stateManager.getState().repoAnalysis).toBe(mockResult);
+      expect(stateManager.getState().hasAnalysisData).toBe(true);
+      expect(handler).toHaveBeenCalledWith(mockResult);
+    });
+
     it('should handle save analysis error', async () => {
       vi.mocked(StorageService.saveAnalysisResult).mockRejectedValueOnce(new Error('Save error'));
 
