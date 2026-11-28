@@ -18,7 +18,7 @@ import {
   snapshotFromGraphql,
 } from './graphql-snapshot';
 import { RECENT_COMMITS_WINDOW_DAYS } from './repository-metrics';
-import { snapshotFromRest } from './rest-snapshot';
+import { ExactIssueCounts, snapshotFromRest } from './rest-snapshot';
 import { ScoreCalculator } from './score-calculator';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -141,6 +141,7 @@ export class RepositoryAnalyzer {
         stars: s.repo.stars,
         watchers: s.repo.watchers,
       },
+      metricsExact: s.issues.exact && s.pullRequests.exact,
       metricsSource: s.source,
       readmeLength: m.readmeLength,
       recommendations,
@@ -150,8 +151,30 @@ export class RepositoryAnalyzer {
     };
   }
 
+  /**
+   * Exact repository-wide counts through the Search API (no token needed).
+   * Searches do not follow renames, so the canonical name is used.
+   * @returns null when any search fails (e.g. search rate limit: 10/minute)
+   */
+  private async fetchExactCounts(fullName: string): Promise<ExactIssueCounts | null> {
+    const count = (qualifiers: string) => this.api.searchIssueCount(fullName, qualifiers);
+    try {
+      const [openIssues, closedIssues, openPRs, closedPRs, mergedPRs] = await Promise.all([
+        count('is:issue is:open'),
+        count('is:issue is:closed'),
+        count('is:pr is:open'),
+        count('is:pr is:closed'),
+        count('is:pr is:merged'),
+      ]);
+      return { closedIssues, closedPRs, mergedPRs, openIssues, openPRs };
+    } catch (error) {
+      debugLog('analysis', 'Exact counts unavailable, using recent items instead:', error);
+      return null;
+    }
+  }
+
   private async fetchGraphqlSnapshot(token: string, now: Date): Promise<RepositorySnapshot> {
-    const since = new Date(now.getTime() - RECENT_COMMITS_WINDOW_DAYS * MS_PER_DAY);
+    const since = recentWindowStart(now);
     const missing: MissingData[] = [];
     const [repository, contributors, readme] = await Promise.all([
       fetchGraphqlRepository(this.username, this.repoName, token, since, this.fetchFn),
@@ -168,35 +191,50 @@ export class RepositoryAnalyzer {
     };
   }
 
+  /**
+   * Without a token: repository data plus exact counts (Search API and Link
+   * headers), so figures match the GraphQL path. If searches are unavailable,
+   * issue and pull request figures fall back to the latest 100 items.
+   */
   private async fetchRestSnapshot(now: Date): Promise<RepositorySnapshot> {
     // Only the repository itself is essential: on very large repositories GitHub
     // may refuse some lists (404, 429 "heavy load"), which then count as missing
     const missing: MissingData[] = [];
-    const [repoData, issues, pullRequests, contributors, commits, releases, languages, readme] =
+    const [repoData, contributors, releases, languages, readme, recentCommitCount] =
       await Promise.all([
         this.api.getRepositoryData(),
-        optional(this.api.getIssues(), [], 'issues', missing),
-        optional(this.api.getPullRequests(), [], 'pull requests', missing),
         optional(this.api.getContributors(), [], 'contributors', missing),
-        optional(this.api.getCommits(), [], 'recent commits', missing),
         optional(this.api.getReleases(), [], 'releases', missing),
         optional(this.api.getLanguages(), {}, 'languages', missing),
         optional(this.api.getReadme(), null, 'README', missing),
+        optional<null | number>(
+          this.api.countCommitsSince(recentWindowStart(now)),
+          null,
+          'recent commits',
+          missing
+        ),
       ]);
 
-    const snapshot = snapshotFromRest(
-      {
-        commits: commits ?? [],
-        contributors,
-        issues: issues ?? [],
-        languages: languages ?? {},
-        pullRequests: pullRequests ?? [],
-        readme,
-        releases: releases ?? [],
-        repoData,
-      },
-      now
-    );
+    const fullName = repoData.full_name || `${this.username}/${this.repoName}`;
+    const exactCounts = await this.fetchExactCounts(fullName);
+    const [issues, pullRequests] = exactCounts
+      ? [[], []]
+      : await Promise.all([
+          optional(this.api.getIssues(), [], 'issues', missing),
+          optional(this.api.getPullRequests(), [], 'pull requests', missing),
+        ]);
+
+    const snapshot = snapshotFromRest({
+      contributors,
+      exactCounts: exactCounts ?? undefined,
+      issues: issues ?? [],
+      languages: languages ?? {},
+      pullRequests: pullRequests ?? [],
+      readme,
+      recentCommitCount: recentCommitCount ?? 0,
+      releases: releases ?? [],
+      repoData,
+    });
     return { ...snapshot, missingData: missing };
   }
 
@@ -246,4 +284,9 @@ async function optional<T>(
     missing.push(name);
     return fallback;
   }
+}
+
+/** Start of the recent-activity window */
+function recentWindowStart(now: Date): Date {
+  return new Date(now.getTime() - RECENT_COMMITS_WINDOW_DAYS * MS_PER_DAY);
 }

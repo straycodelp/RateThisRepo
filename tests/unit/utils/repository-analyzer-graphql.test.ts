@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const NOW = new Date('2023-01-10T00:00:00Z');
 
 const rest = vi.hoisted(() => ({
-  getCommits: vi.fn(),
+  countCommitsSince: vi.fn(),
   getContributors: vi.fn(),
   getIssues: vi.fn(),
   getLanguages: vi.fn(),
@@ -12,6 +12,7 @@ const rest = vi.hoisted(() => ({
   getReadme: vi.fn(),
   getReleases: vi.fn(),
   getRepositoryData: vi.fn(),
+  searchIssueCount: vi.fn(),
 }));
 
 // Keep the real GitHubApiError (needed by the GraphQL client), mock REST calls
@@ -20,7 +21,7 @@ vi.mock('@/utils/github-api', async importOriginal => {
   return {
     ...original,
     GitHubAPI: class {
-      getCommits = rest.getCommits;
+      countCommitsSince = rest.countCommitsSince;
       getContributors = rest.getContributors;
       getIssues = rest.getIssues;
       getLanguages = rest.getLanguages;
@@ -28,6 +29,7 @@ vi.mock('@/utils/github-api', async importOriginal => {
       getReadme = rest.getReadme;
       getReleases = rest.getReleases;
       getRepositoryData = rest.getRepositoryData;
+      searchIssueCount = rest.searchIssueCount;
     },
   };
 });
@@ -54,6 +56,22 @@ const graphqlRepository = {
   watchers: { totalCount: 400 },
 };
 
+const defaultRestRepo = () => ({
+  archived: false,
+  created_at: '2020-01-01T00:00:00Z',
+  description: 'From REST',
+  fork: false,
+  forks_count: 1,
+  has_pages: false,
+  has_wiki: false,
+  homepage: null,
+  license: null,
+  open_issues_count: 0,
+  pushed_at: '2023-01-08T00:00:00Z',
+  stargazers_count: 1,
+  watchers_count: 1,
+});
+
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 describe('RepositoryAnalyzer with a token', () => {
@@ -64,25 +82,14 @@ describe('RepositoryAnalyzer with a token', () => {
       { contributions: 50, id: 2, login: 'b' },
     ]);
     rest.getReadme.mockResolvedValue({ name: 'README.md', path: 'README.md', size: 4000 });
-    rest.getRepositoryData.mockResolvedValue({
-      archived: false,
-      created_at: '2020-01-01T00:00:00Z',
-      description: 'From REST',
-      fork: false,
-      forks_count: 1,
-      has_pages: false,
-      has_wiki: false,
-      homepage: null,
-      license: null,
-      open_issues_count: 0,
-      pushed_at: '2023-01-08T00:00:00Z',
-      stargazers_count: 1,
-      watchers_count: 1,
-    });
-    for (const fn of [rest.getCommits, rest.getIssues, rest.getPullRequests, rest.getReleases]) {
+    rest.getRepositoryData.mockResolvedValue(defaultRestRepo());
+    for (const fn of [rest.getIssues, rest.getPullRequests, rest.getReleases]) {
       fn.mockResolvedValue([]);
     }
     rest.getLanguages.mockResolvedValue({});
+    // Defaults: exact commit count available, search unavailable (sampled figures)
+    rest.countCommitsSince.mockResolvedValue(0);
+    rest.searchIssueCount.mockRejectedValue(new Error('search unavailable'));
   });
 
   it('uses GraphQL plus two REST calls and reports exact metrics', async () => {
@@ -162,7 +169,7 @@ describe('RepositoryAnalyzer with a token', () => {
   it('degrades gracefully when secondary endpoints fail (e.g. huge repositories)', async () => {
     const { GitHubApiError } = await import('@/utils/github-api');
     rest.getPullRequests.mockRejectedValue(new GitHubApiError(404, 'Not Found'));
-    rest.getCommits.mockRejectedValue(new GitHubApiError(429, 'heavy server load'));
+    rest.countCommitsSince.mockRejectedValue(new GitHubApiError(429, 'heavy server load'));
 
     const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
 
@@ -175,12 +182,12 @@ describe('RepositoryAnalyzer with a token', () => {
 
   it('still fails when the rate limit is exhausted or the token is rejected', async () => {
     const { GitHubApiError } = await import('@/utils/github-api');
-    rest.getCommits.mockRejectedValue(new GitHubApiError(403, 'rate limit', true));
+    rest.countCommitsSince.mockRejectedValue(new GitHubApiError(403, 'rate limit', true));
     await expect(
       new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW)
     ).rejects.toMatchObject({ isRateLimit: true });
 
-    rest.getCommits.mockRejectedValue(new GitHubApiError(401, 'bad token'));
+    rest.countCommitsSince.mockRejectedValue(new GitHubApiError(401, 'bad token'));
     await expect(
       new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW)
     ).rejects.toMatchObject({ status: 401 });
@@ -192,6 +199,72 @@ describe('RepositoryAnalyzer with a token', () => {
     await expect(
       new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW)
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  describe('without a token: exact counts from Search and Link headers', () => {
+    const counts: Record<string, number> = {
+      'is:issue is:closed': 900,
+      'is:issue is:open': 100,
+      'is:pr is:closed': 200,
+      'is:pr is:merged': 180,
+      'is:pr is:open': 12,
+    };
+
+    beforeEach(() => {
+      rest.getRepositoryData.mockResolvedValue({
+        ...defaultRestRepo(),
+        full_name: 'new-owner/renamed',
+      });
+      rest.searchIssueCount.mockImplementation(async (_name: string, q: string) => counts[q]);
+      rest.countCommitsSince.mockResolvedValue(150);
+    });
+
+    it('matches the GraphQL figures without listing issues or pull requests', async () => {
+      const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+      expect(result.metricsSource).toBe('rest');
+      expect(result.metricsExact).toBe(true);
+      expect(result.metrics.issueResolutionRate).toBe('90.00%');
+      expect(result.metrics.prMergeRate).toBe('90.00%');
+      expect(result.metrics.openIssues).toBe(100);
+      expect(result.metrics.openPRs).toBe(12);
+      expect(result.metrics.recentCommits).toBe(150);
+      expect(rest.getIssues).not.toHaveBeenCalled();
+      expect(rest.getPullRequests).not.toHaveBeenCalled();
+    });
+
+    it('searches the canonical repository name (repositories can be renamed)', async () => {
+      await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+      expect(rest.searchIssueCount).toHaveBeenCalledTimes(5);
+      for (const call of rest.searchIssueCount.mock.calls) {
+        expect(call[0]).toBe('new-owner/renamed');
+      }
+    });
+
+    it('counts commits since the start of the recent window', async () => {
+      await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+      expect(rest.countCommitsSince).toHaveBeenCalledWith(new Date('2022-12-11T00:00:00Z'));
+    });
+
+    it('falls back to sampled lists when any search fails (e.g. search rate limit)', async () => {
+      const { GitHubApiError } = await import('@/utils/github-api');
+      rest.searchIssueCount.mockImplementation(async (_name: string, q: string) => {
+        if (q === 'is:pr is:merged') throw new GitHubApiError(403, 'rate limit', true);
+        return counts[q];
+      });
+
+      const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+      expect(result.metricsExact).toBe(false);
+      expect(rest.getIssues).toHaveBeenCalled();
+      expect(rest.getPullRequests).toHaveBeenCalled();
+    });
+  });
+
+  it('marks GraphQL metrics as exact', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(json({ data: { repository: graphqlRepository } }));
+    const result = await new RepositoryAnalyzer('o', 'r', 'ghp_token', fetchFn).analyze(NOW);
+    expect(result.metricsExact).toBe(true);
   });
 
   it('uses REST only, without calling GraphQL, when there is no token', async () => {

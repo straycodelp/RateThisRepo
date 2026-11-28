@@ -20,6 +20,11 @@ export interface AnalysisResult {
   isWellMaintained: boolean;
   metrics: RepositoryMetrics;
   /**
+   * True when issue and pull request figures are repository-wide totals,
+   * false when estimated from recent items. Optional for older analyses.
+   */
+  metricsExact?: boolean;
+  /**
    * Where the metrics come from: 'graphql' (token, exact totals) or 'rest'
    * (no token, issue/PR figures estimated from recent items).
    * Optional: analyses stored by older versions do not include it.

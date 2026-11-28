@@ -2,6 +2,7 @@ import { ContributorData } from '@/interfaces/repository.interface';
 import { RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { errorFromResponse, GITHUB_API_BASE, GitHubApiError } from './github-api';
+import { formatPercentage } from './repository-metrics';
 
 /**
  * GraphQL access to repository data. Requires a token: the GraphQL API does
@@ -148,13 +149,13 @@ export function snapshotFromGraphql(
       closed: closedIssues,
       exact: true,
       open: openIssues,
-      resolutionRate: percentage(closedIssues, openIssues + closedIssues),
+      resolutionRate: formatPercentage(closedIssues, openIssues + closedIssues),
     },
     languages: Object.fromEntries(repo.languages.edges.map(e => [e.node.name, e.size])),
     pullRequests: {
       closed: closedPRs,
       exact: true,
-      mergeRate: percentage(merged, closedPRs),
+      mergeRate: formatPercentage(merged, closedPRs),
       open: repo.openPRs.totalCount,
     },
     readme: extras.readme,
@@ -201,8 +202,4 @@ function isGraphqlRepository(value: unknown): value is GraphqlRepository {
     Array.isArray((repo.releases as { nodes?: unknown }).nodes) &&
     Array.isArray((repo.languages as undefined | { edges?: unknown })?.edges)
   );
-}
-
-function percentage(part: number, total: number): string {
-  return total > 0 ? ((part / total) * 100).toFixed(2) : 'N/A';
 }

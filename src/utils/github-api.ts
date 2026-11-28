@@ -1,5 +1,4 @@
 import {
-  CommitData,
   ContributorData,
   IssueData,
   LanguageData,
@@ -8,6 +7,8 @@ import {
   ReleaseData,
   RepositoryData,
 } from '@/interfaces/repository.interface';
+
+import { countFromPagedResponse } from './github-pagination';
 
 export const GITHUB_API_BASE = 'https://api.github.com';
 
@@ -26,44 +27,33 @@ export class GitHubAPI {
   }
 
   /**
+   * Exact number of commits on the default branch since a date.
+   * One request: with one commit per page, the last page number is the count.
+   */
+  public async countCommitsSince(since: Date): Promise<number> {
+    const params = new URLSearchParams({ per_page: '1', since: since.toISOString() });
+    try {
+      const response = await this.request(`${this.repoUrl()}/commits?${params}`);
+      const page = (await response.json()) as unknown[];
+      return countFromPagedResponse(response.headers.get('Link'), page.length);
+    } catch (error) {
+      // 409 Conflict: the repository is empty
+      if (error instanceof GitHubApiError && error.status === 409) return 0;
+      throw error;
+    }
+  }
+
+  /**
    * Fetch data from GitHub API
    * @param endpoint API endpoint path
    * @returns Promise with the response data (null for 204 No Content)
    * @throws GitHubApiError with the HTTP status on non-2xx responses
    */
   public async fetchEndpoint<T>(endpoint: string): Promise<T> {
-    const headers = new Headers({ Accept: 'application/vnd.github+json' });
-
-    // Add authorization if token is provided
-    if (this.personalAccessToken) {
-      headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
-    }
-
-    const response = await fetch(
-      `${GITHUB_API_BASE}/repos/${encodeURIComponent(this.username)}/${encodeURIComponent(this.repoName)}${endpoint}`,
-      { headers }
-    );
-
-    if (!response.ok) {
-      throw errorFromResponse(response, Boolean(this.personalAccessToken));
-    }
+    const response = await this.request(`${this.repoUrl()}${endpoint}`);
     // e.g. /contributors of an empty repository
     if (response.status === 204) return null as T;
     return (await response.json()) as T;
-  }
-
-  /**
-   * Fetch repository commits
-   * @returns Promise with commits data
-   */
-  public async getCommits(): Promise<CommitData[]> {
-    try {
-      return (await this.fetchEndpoint<CommitData[] | null>('/commits?per_page=100')) ?? [];
-    } catch (error) {
-      // 409 Conflict: the repository is empty
-      if (error instanceof GitHubApiError && error.status === 409) return [];
-      throw error;
-    }
   }
 
   /**
@@ -139,6 +129,42 @@ export class GitHubAPI {
    */
   public async getRepositoryData(): Promise<RepositoryData> {
     return this.fetchEndpoint<RepositoryData>('');
+  }
+
+  /**
+   * Exact number of issues or pull requests matching a search
+   * (works without a token, within the separate search rate limit)
+   * @param fullName Canonical "owner/repo" (searches do not follow renames)
+   * @param qualifiers e.g. "is:issue is:closed"
+   * @throws GitHubApiError when the search fails or returns incomplete results
+   */
+  public async searchIssueCount(fullName: string, qualifiers: string): Promise<number> {
+    const params = new URLSearchParams({ per_page: '1', q: `repo:${fullName} ${qualifiers}` });
+    const response = await this.request(`${GITHUB_API_BASE}/search/issues?${params}`);
+    const body = (await response.json()) as { incomplete_results?: boolean; total_count?: number };
+
+    if (body.incomplete_results || typeof body.total_count !== 'number') {
+      throw new GitHubApiError(response.status, 'Search results were incomplete');
+    }
+    return body.total_count;
+  }
+
+  private repoUrl(): string {
+    return `${GITHUB_API_BASE}/repos/${encodeURIComponent(this.username)}/${encodeURIComponent(this.repoName)}`;
+  }
+
+  /** GET a GitHub API URL with the standard headers; throws on non-2xx responses */
+  private async request(url: string): Promise<Response> {
+    const headers = new Headers({ Accept: 'application/vnd.github+json' });
+    if (this.personalAccessToken) {
+      headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
+    }
+
+    const response = await fetch(url, { headers });
+    if (!response.ok) {
+      throw errorFromResponse(response, Boolean(this.personalAccessToken));
+    }
+    return response;
   }
 }
 

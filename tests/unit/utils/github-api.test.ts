@@ -68,7 +68,7 @@ describe('GitHubAPI', () => {
 
   it('exposes the status code for generic errors', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 500));
-    const error = await new GitHubAPI('o', 'r').getCommits().catch(e => e);
+    const error = await new GitHubAPI('o', 'r').getLanguages().catch(e => e);
     expect(error).toBeInstanceOf(GitHubApiError);
     expect(error.status).toBe(500);
   });
@@ -90,11 +90,6 @@ describe('GitHubAPI', () => {
   });
 
   describe('empty and very large repositories', () => {
-    it('returns no commits for an empty repository (409)', async () => {
-      fetchMock.mockResolvedValue(jsonResponse({ message: 'Git Repository is empty.' }, 409));
-      await expect(new GitHubAPI('o', 'r').getCommits()).resolves.toEqual([]);
-    });
-
     it('returns no contributors for an empty repository (204)', async () => {
       fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
       await expect(new GitHubAPI('o', 'r').getContributors()).resolves.toEqual([]);
@@ -114,6 +109,65 @@ describe('GitHubAPI', () => {
       await expect(new GitHubAPI('o', 'r').getContributors()).rejects.toMatchObject({
         isRateLimit: true,
       });
+    });
+  });
+
+  describe('countCommitsSince', () => {
+    const since = new Date('2026-10-29T00:00:00Z');
+
+    it('counts commits from the Link header with one item per page', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse([{}], 200, {
+          Link: '<https://api.github.com/repositories/1/commits?per_page=1&page=68>; rel="last"',
+        })
+      );
+
+      await expect(new GitHubAPI('o', 'r').countCommitsSince(since)).resolves.toBe(68);
+      const url = new URL(fetchMock.mock.calls[0][0]);
+      expect(url.pathname).toBe('/repos/o/r/commits');
+      expect(url.searchParams.get('since')).toBe('2026-10-29T00:00:00.000Z');
+      expect(url.searchParams.get('per_page')).toBe('1');
+    });
+
+    it('counts the single page when there is no Link header', async () => {
+      fetchMock.mockResolvedValue(jsonResponse([{}]));
+      await expect(new GitHubAPI('o', 'r').countCommitsSince(since)).resolves.toBe(1);
+    });
+
+    it('returns 0 for an empty repository (409)', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({}, 409));
+      await expect(new GitHubAPI('o', 'r').countCommitsSince(since)).resolves.toBe(0);
+    });
+  });
+
+  describe('searchIssueCount', () => {
+    it('returns the exact total of a search', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ incomplete_results: false, total_count: 13983 }));
+
+      const count = await new GitHubAPI('o', 'r').searchIssueCount(
+        'react/react',
+        'is:issue is:closed'
+      );
+
+      expect(count).toBe(13983);
+      const url = new URL(fetchMock.mock.calls[0][0]);
+      expect(url.pathname).toBe('/search/issues');
+      expect(url.searchParams.get('q')).toBe('repo:react/react is:issue is:closed');
+      expect(url.searchParams.get('per_page')).toBe('1');
+    });
+
+    it('rejects incomplete results, which may undercount', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ incomplete_results: true, total_count: 10 }));
+      await expect(
+        new GitHubAPI('o', 'r').searchIssueCount('o/r', 'is:issue')
+      ).rejects.toBeInstanceOf(GitHubApiError);
+    });
+
+    it('reports the search rate limit', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
+      await expect(
+        new GitHubAPI('o', 'r').searchIssueCount('o/r', 'is:issue')
+      ).rejects.toMatchObject({ isRateLimit: true });
     });
   });
 

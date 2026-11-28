@@ -1,15 +1,9 @@
-import {
-  CommitData,
-  IssueData,
-  PullRequestData,
-  ReleaseData,
-} from '@/interfaces/repository.interface';
+import { IssueData, PullRequestData, ReleaseData } from '@/interfaces/repository.interface';
 import {
   calculateAvgIssuesPerMonth,
   calculateAvgReleaseInterval,
   calculateIssueResolutionRate,
   calculatePrMergeRate,
-  countRecentCommits,
   daysBetween,
   excludePullRequests,
 } from '@/utils/repository-metrics';
@@ -45,11 +39,6 @@ const release = (publishedAt: null | string): ReleaseData => ({
   name: 'r',
   published_at: publishedAt,
   tag_name: 'v',
-});
-
-const commit = (date: string): CommitData => ({
-  commit: { author: { date, email: 'a@b.c', name: 'a' }, message: 'm' },
-  sha: 'x',
 });
 
 describe('daysBetween', () => {
@@ -126,16 +115,5 @@ describe('calculateAvgIssuesPerMonth', () => {
 
   it('returns 0 without issues', () => {
     expect(calculateAvgIssuesPerMonth(0, 100)).toBe('0');
-  });
-});
-
-describe('countRecentCommits', () => {
-  it('counts commits within the last 30 days', () => {
-    const commits = [
-      commit('2025-05-31T00:00:00Z'),
-      commit('2025-05-02T00:00:00Z'),
-      commit('2025-04-01T00:00:00Z'),
-    ];
-    expect(countRecentCommits(commits, NOW)).toBe(2);
   });
 });

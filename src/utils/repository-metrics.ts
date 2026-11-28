@@ -1,9 +1,4 @@
-import {
-  CommitData,
-  IssueData,
-  PullRequestData,
-  ReleaseData,
-} from '@/interfaces/repository.interface';
+import { IssueData, PullRequestData, ReleaseData } from '@/interfaces/repository.interface';
 
 /**
  * Pure helpers that derive repository metrics from raw GitHub API data.
@@ -68,18 +63,6 @@ export function calculatePrMergeRate(pullRequests: PullRequestData[]): string {
   return ((merged / closed.length) * 100).toFixed(2);
 }
 
-/** Commits authored within the recent window */
-export function countRecentCommits(
-  commits: CommitData[],
-  now: Date,
-  windowDays: number = RECENT_COMMITS_WINDOW_DAYS
-): number {
-  return commits.filter(c => {
-    const date = new Date(c.commit.author.date);
-    return Number.isFinite(date.getTime()) && daysBetween(date, now) <= windowDays;
-  }).length;
-}
-
 /** Whole days elapsed between two dates (never negative) */
 export function daysBetween(from: Date, to: Date): number {
   return Math.max(0, Math.floor((to.getTime() - from.getTime()) / MS_PER_DAY));
@@ -88,4 +71,9 @@ export function daysBetween(from: Date, to: Date): number {
 /** The /issues endpoint also returns pull requests: keep only real issues */
 export function excludePullRequests(items: IssueData[]): IssueData[] {
   return items.filter(item => item.pull_request === undefined || item.pull_request === null);
+}
+
+/** Percentage with two decimals ("72.50"), or 'N/A' when the total is 0 */
+export function formatPercentage(part: number, total: number): string {
+  return total > 0 ? ((part / total) * 100).toFixed(2) : 'N/A';
 }

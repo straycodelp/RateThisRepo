@@ -35,11 +35,8 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock('@/utils/github-api', () => ({
   GitHubAPI: class {
-    getCommits() {
-      return Promise.resolve([
-        { commit: { author: { date: '2023-01-05T00:00:00Z' } } },
-        { commit: { author: { date: '2022-10-01T00:00:00Z' } } },
-      ]);
+    countCommitsSince() {
+      return Promise.resolve(1);
     }
     getContributors() {
       return Promise.resolve([
@@ -65,6 +62,10 @@ vi.mock('@/utils/github-api', () => ({
     }
     getRepositoryData() {
       return Promise.resolve(fixture.repoData);
+    }
+    // Search unavailable: these tests exercise the sampled-list figures
+    searchIssueCount() {
+      return Promise.reject(new Error('search unavailable'));
     }
   },
 }));

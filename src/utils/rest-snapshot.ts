@@ -1,5 +1,4 @@
 import {
-  CommitData,
   ContributorData,
   IssueData,
   LanguageData,
@@ -13,52 +12,52 @@ import { RepositorySnapshot } from '@/interfaces/snapshot.interface';
 import {
   calculateIssueResolutionRate,
   calculatePrMergeRate,
-  countRecentCommits,
   excludePullRequests,
+  formatPercentage,
 } from './repository-metrics';
+
+/** Repository-wide totals obtained without a token through the Search API */
+export interface ExactIssueCounts {
+  closedIssues: number;
+  /** Closed pull requests, merged ones included */
+  closedPRs: number;
+  mergedPRs: number;
+  openIssues: number;
+  openPRs: number;
+}
 
 /** Raw responses of the REST endpoints used without a token */
 export interface RestRawData {
-  commits: CommitData[];
   /** null when GitHub refuses to list them */
   contributors: ContributorData[] | null;
+  /** Exact repository-wide totals from the Search API, when available */
+  exactCounts?: ExactIssueCounts;
   issues: IssueData[];
   languages: LanguageData;
   pullRequests: PullRequestData[];
   readme: null | ReadmeData;
+  /** Commits in the recent window, counted exactly through the Link header */
+  recentCommitCount: number;
   releases: ReleaseData[];
   repoData: RepositoryData;
 }
 
+type IssueFigures = Pick<RepositorySnapshot, 'issues' | 'pullRequests'>;
+
 /**
  * Build a snapshot from REST data.
- * List endpoints return at most 100 recent items, so issue and pull request
- * figures are estimates computed on that sample (`exact: false`).
+ * With exact counts (Search API, Link header) figures match the GraphQL path;
+ * otherwise they are estimates on the latest 100 items (`exact: false`).
  */
-export function snapshotFromRest(raw: RestRawData, now: Date): RepositorySnapshot {
-  const { repoData } = raw;
-
-  const realIssues = excludePullRequests(raw.issues);
-  const openPRs = raw.pullRequests.filter(pr => pr.state === 'open').length;
+export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
+  const { exactCounts, repoData } = raw;
 
   return {
     contributors: raw.contributors,
-    issues: {
-      closed: realIssues.filter(i => i.state === 'closed').length,
-      exact: false,
-      // open_issues_count includes open PRs: subtract the ones we know about
-      open: Math.max(0, repoData.open_issues_count - openPRs),
-      resolutionRate: calculateIssueResolutionRate(realIssues),
-    },
+    ...(exactCounts ? exactIssueFigures(exactCounts) : sampledIssueFigures(raw)),
     languages: raw.languages,
-    pullRequests: {
-      closed: raw.pullRequests.filter(pr => pr.state === 'closed').length,
-      exact: false,
-      mergeRate: calculatePrMergeRate(raw.pullRequests),
-      open: openPRs,
-    },
     readme: raw.readme ? { size: raw.readme.size } : null,
-    recentCommits: countRecentCommits(raw.commits, now),
+    recentCommits: raw.recentCommitCount,
     releases: {
       publishedDates: raw.releases
         .map(r => r.published_at)
@@ -80,5 +79,45 @@ export function snapshotFromRest(raw: RestRawData, now: Date): RepositorySnapsho
       watchers: repoData.subscribers_count || repoData.watchers_count,
     },
     source: 'rest',
+  };
+}
+
+function exactIssueFigures(counts: ExactIssueCounts): IssueFigures {
+  return {
+    issues: {
+      closed: counts.closedIssues,
+      exact: true,
+      open: counts.openIssues,
+      resolutionRate: formatPercentage(
+        counts.closedIssues,
+        counts.openIssues + counts.closedIssues
+      ),
+    },
+    pullRequests: {
+      closed: counts.closedPRs,
+      exact: true,
+      mergeRate: formatPercentage(counts.mergedPRs, counts.closedPRs),
+      open: counts.openPRs,
+    },
+  };
+}
+
+function sampledIssueFigures(raw: RestRawData): IssueFigures {
+  const realIssues = excludePullRequests(raw.issues);
+  const openPRs = raw.pullRequests.filter(pr => pr.state === 'open').length;
+  return {
+    issues: {
+      closed: realIssues.filter(i => i.state === 'closed').length,
+      exact: false,
+      // open_issues_count includes open PRs: subtract the ones we know about
+      open: Math.max(0, raw.repoData.open_issues_count - openPRs),
+      resolutionRate: calculateIssueResolutionRate(realIssues),
+    },
+    pullRequests: {
+      closed: raw.pullRequests.filter(pr => pr.state === 'closed').length,
+      exact: false,
+      mergeRate: calculatePrMergeRate(raw.pullRequests),
+      open: openPRs,
+    },
   };
 }
