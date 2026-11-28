@@ -1,4 +1,4 @@
-import { ScoreWeighting } from '@/interfaces/analysis.interface';
+import { type ScoreWeighting } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 
 /**

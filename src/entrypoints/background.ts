@@ -1,4 +1,4 @@
-import { ExtensionMessage, MessageHandler } from '@/interfaces/messaging.interface';
+import { type ExtensionMessage, type MessageHandler } from '@/interfaces/messaging.interface';
 import { AnalysisService, parseRunAnalysisRequest } from '@/services/AnalysisService';
 import { MessageService } from '@/services/MessageService';
 import { StateManager } from '@/services/StateManager';
@@ -84,8 +84,9 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
     browser.tabs
       .query({ active: true, currentWindow: true })
       .then(tabs => {
-        if (tabs[0].id) {
-          messageService.sendTabMessage(tabs[0].id, { action: ACTIONS.ANALYZE_REPO }).catch(err => {
+        const tabId = tabs[0]?.id;
+        if (tabId) {
+          messageService.sendTabMessage(tabId, { action: ACTIONS.ANALYZE_REPO }).catch(err => {
             errorLog('messaging', 'Error sending analyze request to tab:', err);
             sendResponse({ error: (err as Error).message, success: false });
           });

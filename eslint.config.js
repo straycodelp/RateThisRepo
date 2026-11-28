@@ -24,6 +24,11 @@ export default [
     },
     rules: {
       // TypeScript specific rules
+      // Required by verbatimModuleSyntax (WXT's tsconfig): type-only imports must say so
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { disallowTypeAnnotations: false, fixStyle: 'inline-type-imports', prefer: 'type-imports' },
+      ],
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-non-null-assertion': 'warn',

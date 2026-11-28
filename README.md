@@ -63,8 +63,8 @@ ratethisrepo/
 
 ### Prerequisites
 
-- Node.js 16+
-- pnpm 8+ (we use pnpm as our package manager for faster, more reliable builds)
+- Node.js 22.12+ (required by WXT 0.21 and Vitest 5)
+- pnpm 10+ (we use pnpm as our package manager for faster, more reliable builds)
 
 ### Setup
 

@@ -1,5 +1,5 @@
-import { ContributorData } from '@/interfaces/repository.interface';
-import { RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type ContributorData } from '@/interfaces/repository.interface';
+import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { errorFromResponse, GITHUB_API_BASE, GitHubApiError } from './github-api';
 import { formatPercentage } from './repository-metrics';

@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 import { CATEGORY_MAX } from './score-calculator';
 

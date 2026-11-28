@@ -2,9 +2,9 @@ import { debugLog } from '@/utils/debug';
 import {
   DARK_THEME_CLASS,
   readGithubColorMode,
-  ResolvedTheme,
+  type ResolvedTheme,
   resolveTheme,
-  ThemePreference,
+  type ThemePreference,
 } from '@/utils/theme';
 
 interface ThemeServiceDeps {

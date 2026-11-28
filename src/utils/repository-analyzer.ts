@@ -1,13 +1,13 @@
 import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
-import { AnalysisResult, ScoreDetails } from '@/interfaces/analysis.interface';
-import { MissingData, RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type AnalysisResult, type ScoreDetails } from '@/interfaces/analysis.interface';
+import { type MissingData, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import {
   buildActivityMessage,
   buildInsightInputs,
   buildScoreCategories,
   buildScoreInputs,
-  DerivedMetrics,
+  type DerivedMetrics,
   deriveMetrics,
   formatRate,
 } from './analysis-builders';
@@ -18,7 +18,7 @@ import {
   snapshotFromGraphql,
 } from './graphql-snapshot';
 import { RECENT_COMMITS_WINDOW_DAYS } from './repository-metrics';
-import { ExactIssueCounts, snapshotFromRest } from './rest-snapshot';
+import { type ExactIssueCounts, snapshotFromRest } from './rest-snapshot';
 import { ScoreCalculator } from './score-calculator';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;

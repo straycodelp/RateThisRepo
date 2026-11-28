@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 /**
  * Per-repository analysis cache.

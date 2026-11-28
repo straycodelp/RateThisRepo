@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { repoCacheKey } from '@/utils/analysis-cache';
 import { ACTIONS } from '@/utils/constants';
 import { debugLog, errorLog } from '@/utils/debug';

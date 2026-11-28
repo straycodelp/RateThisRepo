@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import {
-  AnalysisCache,
+  type AnalysisCache,
   CACHE_MAX_ENTRIES,
   CACHE_TTL_MS,
   getFreshResult,
@@ -58,7 +58,7 @@ describe('withCachedResult', () => {
     const updated = withCachedResult(original, 'a/b', result('a/b'), NOW);
 
     expect(original).toEqual({});
-    expect(updated['a/b'].analyzedAt).toBe(NOW);
+    expect(updated['a/b']?.analyzedAt).toBe(NOW);
   });
 
   it('drops expired entries', () => {
@@ -87,6 +87,6 @@ describe('withCachedResult', () => {
       { ...result('a/b'), analyzedAt: '2000-01-01T00:00:00.000Z' },
       NOW
     );
-    expect(updated['a/b'].result.analyzedAt).toBeUndefined();
+    expect(updated['a/b']?.result.analyzedAt).toBeUndefined();
   });
 });

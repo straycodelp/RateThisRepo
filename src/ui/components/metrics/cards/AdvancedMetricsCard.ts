@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
@@ -47,7 +47,7 @@ export class AdvancedMetricsCard {
     table.className = 'w-full border-collapse';
 
     // Define metrics with fallbacks for missing data
-    const advancedMetrics = [
+    const advancedMetrics: Array<[label: string, value: string]> = [
       ['Issue Resolution Rate', data.metrics.issueResolutionRate || 'N/A'],
       ['PR Merge Rate', data.metrics.prMergeRate || 'N/A'],
       [

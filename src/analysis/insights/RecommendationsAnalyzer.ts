@@ -1,4 +1,4 @@
-import { evaluateRules, InsightEntry, InsightInputs, rateBelow } from './insight-rules';
+import { evaluateRules, type InsightEntry, type InsightInputs, rateBelow } from './insight-rules';
 
 /** Recommendations in display order; arrays are tiers where only the first match applies */
 const RECOMMENDATION_RULES: InsightEntry[] = [

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GitHubApiError } from '@/utils/github-api';
 import {
   fetchGraphqlRepository,
-  GraphqlRepository,
+  type GraphqlRepository,
   GraphqlResponseError,
   REPOSITORY_QUERY,
   snapshotFromGraphql,
@@ -137,7 +137,7 @@ describe('fetchGraphqlRepository', () => {
     const result = await fetchGraphqlRepository('owner', 'repo', 'tok', since, fetchFn);
 
     expect(result.stargazerCount).toBe(42000);
-    const [url, init] = fetchFn.mock.calls[0];
+    const [url, init] = fetchFn.mock.calls[0] ?? [];
     expect(url).toBe('https://api.github.com/graphql');
     expect(init.method).toBe('POST');
     expect((init.headers as Headers).get('Authorization')).toBe('Bearer tok');

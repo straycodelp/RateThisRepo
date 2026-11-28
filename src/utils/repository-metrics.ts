@@ -1,4 +1,8 @@
-import { IssueData, PullRequestData, ReleaseData } from '@/interfaces/repository.interface';
+import {
+  type IssueData,
+  type PullRequestData,
+  type ReleaseData,
+} from '@/interfaces/repository.interface';
 
 /**
  * Pure helpers that derive repository metrics from raw GitHub API data.
@@ -40,10 +44,12 @@ export function calculateAvgReleaseIntervalFromDates(publishedDates: string[], n
     .filter(t => Number.isFinite(t))
     .sort((a, b) => a - b);
 
-  if (dates.length === 0) return 'N/A';
-  if (dates.length === 1) return `${daysBetween(new Date(dates[0]), now)}`;
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  if (first === undefined || last === undefined) return 'N/A';
+  if (dates.length === 1) return `${daysBetween(new Date(first), now)}`;
 
-  const spanDays = (dates[dates.length - 1] - dates[0]) / MS_PER_DAY;
+  const spanDays = (last - first) / MS_PER_DAY;
   return (spanDays / (dates.length - 1)).toFixed(0);
 }
 

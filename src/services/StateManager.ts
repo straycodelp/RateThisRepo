@@ -5,12 +5,16 @@
  * Provides reactive state across service worker lifecycle and components.
  */
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { StateEventHandler, StateEventMap, StateEventType } from '@/interfaces/events.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import {
+  type StateEventHandler,
+  type StateEventMap,
+  type StateEventType,
+} from '@/interfaces/events.interface';
 import { MessageService } from '@/services/MessageService';
 import { debugLog, errorLog } from '@/utils/debug';
 
-import { AppState, StorageService } from './StorageService';
+import { type AppState, StorageService } from './StorageService';
 
 /**
  * Batched update options for setState

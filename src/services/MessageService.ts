@@ -1,12 +1,12 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import {
-  AnalysisCompleteMessage,
-  ExtensionMessage,
-  GenericResponse,
-  IMessageService,
+  type AnalysisCompleteMessage,
+  type ExtensionMessage,
+  type GenericResponse,
+  type IMessageService,
   isExtensionMessage,
-  MessageHandler,
-  MessageResponse,
+  type MessageHandler,
+  type MessageResponse,
 } from '@/interfaces/messaging.interface';
 import { ACTIONS } from '@/utils/constants';
 import { debugLog, errorLog } from '@/utils/debug';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 
 import { DEFAULT_OPTIONS, StorageService } from '@/services/StorageService';
 import { DEFAULT_WEIGHTS, WEIGHT_PRESETS } from '@/utils/score-weights';

@@ -1,4 +1,4 @@
-import { AnalysisResult } from './analysis.interface';
+import { type AnalysisResult } from './analysis.interface';
 
 // Event handler type with proper typing for event data
 export type StateEventHandler<T = unknown> = (data?: T) => void;

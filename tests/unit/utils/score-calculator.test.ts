@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ScoreInputs } from '@/interfaces/analysis.interface';
+import { type ScoreInputs } from '@/interfaces/analysis.interface';
 import { ScoreCalculator } from '@/utils/score-calculator';
 
 const baseData: ScoreInputs = {
@@ -116,7 +116,7 @@ describe('ScoreCalculator', () => {
       const days = [0, 6, 7, 29, 30, 89, 90, 179, 180, 364, 365];
       const scores = days.map(d => calc({ daysSinceLastUpdate: d }).details.activity);
       for (let i = 1; i < scores.length; i++) {
-        expect(scores[i]).toBeLessThanOrEqual(scores[i - 1]);
+        expect(scores[i]).toBeLessThanOrEqual(scores[i - 1] ?? Infinity);
       }
       expect(scores[scores.length - 1]).toBe(0);
     });

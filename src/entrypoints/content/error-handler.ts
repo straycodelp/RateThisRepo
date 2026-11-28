@@ -1,10 +1,10 @@
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 
-import { ErrorPanelMountData } from '@/ui/interfaces/ui-interfaces';
+import { type ErrorPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
-import { DEBUG_CONFIG } from '@/utils/config';
+import { type DEBUG_CONFIG } from '@/utils/config';
 import { errorLog, logUIState } from '@/utils/debug';
 
 export interface ErrorOptions {

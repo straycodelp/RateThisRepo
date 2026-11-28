@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
@@ -42,7 +42,7 @@ export class RepositoryMetricsCard {
     table.className = 'w-full border-collapse';
 
     // Define metrics with fallbacks for missing data
-    const repoMetrics = [
+    const repoMetrics: Array<[label: string, value: string]> = [
       ['Creation Date', data.metrics.creationDate || '[Not available]'],
       [
         'Last Update',

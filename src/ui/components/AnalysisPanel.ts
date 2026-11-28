@@ -1,13 +1,13 @@
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 import {
   createShadowRootUi,
-  ShadowRootContentScriptUi,
+  type ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
 import { IconHelper } from '@/ui/helpers/IconHelper';
-import { AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
+import { type AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
 import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';

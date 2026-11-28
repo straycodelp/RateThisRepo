@@ -1,6 +1,6 @@
 import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
 import { AnalysisPanel } from '@/ui/components/AnalysisPanel';
 import { debugLog, errorLog, logUIState } from '@/utils/debug';

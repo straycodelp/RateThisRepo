@@ -1,7 +1,11 @@
-import { InsightInputs } from '@/analysis/insights';
-import { ScoreCategory, ScoreDetails, ScoreInputs } from '@/interfaces/analysis.interface';
-import { LanguageData } from '@/interfaces/repository.interface';
-import { RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type InsightInputs } from '@/analysis/insights';
+import {
+  type ScoreCategory,
+  type ScoreDetails,
+  type ScoreInputs,
+} from '@/interfaces/analysis.interface';
+import { type LanguageData } from '@/interfaces/repository.interface';
+import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { BusFactorCalculator } from './bus-factor';
 import {

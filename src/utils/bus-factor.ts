@@ -1,4 +1,4 @@
-import { ContributorData } from '@/interfaces/repository.interface';
+import { type ContributorData } from '@/interfaces/repository.interface';
 import { errorLog } from '@/utils/debug';
 
 /**

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { IssueData, PullRequestData, ReleaseData } from '@/interfaces/repository.interface';
+import {
+  type IssueData,
+  type PullRequestData,
+  type ReleaseData,
+} from '@/interfaces/repository.interface';
 import {
   calculateAvgIssuesPerMonth,
   calculateAvgReleaseInterval,

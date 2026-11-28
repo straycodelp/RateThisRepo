@@ -1,9 +1,9 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { AnalysisResponse, ErrorResponse } from '@/interfaces/messaging.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResponse, type ErrorResponse } from '@/interfaces/messaging.interface';
 import { MessageService } from '@/services/MessageService';
 import { ACTIONS } from '@/utils/constants';
 import { debugLog } from '@/utils/debug';
-import { parseRepoFromUrl, RepoInfo } from '@/utils/github-url';
+import { parseRepoFromUrl, type RepoInfo } from '@/utils/github-url';
 
 import { errorHandler } from './error-handler';
 

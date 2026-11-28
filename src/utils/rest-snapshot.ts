@@ -1,13 +1,13 @@
 import {
-  ContributorData,
-  IssueData,
-  LanguageData,
-  PullRequestData,
-  ReadmeData,
-  ReleaseData,
-  RepositoryData,
+  type ContributorData,
+  type IssueData,
+  type LanguageData,
+  type PullRequestData,
+  type ReadmeData,
+  type ReleaseData,
+  type RepositoryData,
 } from '@/interfaces/repository.interface';
-import { RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import {
   calculateIssueResolutionRate,

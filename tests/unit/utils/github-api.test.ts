@@ -22,13 +22,13 @@ describe('GitHubAPI', () => {
   it('requests the repository endpoint', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ name: 'repo' }));
     await new GitHubAPI('owner', 'repo').getRepositoryData();
-    expect(fetchMock.mock.calls[0][0]).toBe('https://api.github.com/repos/owner/repo');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/owner/repo');
   });
 
   it('sends the token as a Bearer authorization header', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}));
     await new GitHubAPI('owner', 'repo', 'secret').getRepositoryData();
-    const headers = fetchMock.mock.calls[0][1].headers as Headers;
+    const headers = fetchMock.mock.calls[0]?.[1].headers as Headers;
     expect(headers.get('Authorization')).toBe('Bearer secret');
   });
 
@@ -124,7 +124,7 @@ describe('GitHubAPI', () => {
       );
 
       await expect(new GitHubAPI('o', 'r').countCommitsSince(since)).resolves.toBe(68);
-      const url = new URL(fetchMock.mock.calls[0][0]);
+      const url = new URL(fetchMock.mock.calls[0]?.[0]);
       expect(url.pathname).toBe('/repos/o/r/commits');
       expect(url.searchParams.get('since')).toBe('2026-10-29T00:00:00.000Z');
       expect(url.searchParams.get('per_page')).toBe('1');
@@ -151,7 +151,7 @@ describe('GitHubAPI', () => {
       );
 
       expect(count).toBe(13983);
-      const url = new URL(fetchMock.mock.calls[0][0]);
+      const url = new URL(fetchMock.mock.calls[0]?.[0]);
       expect(url.pathname).toBe('/search/issues');
       expect(url.searchParams.get('q')).toBe('repo:react/react is:issue is:closed');
       expect(url.searchParams.get('per_page')).toBe('1');
@@ -177,7 +177,7 @@ describe('GitHubAPI', () => {
       fetchMock.mockResolvedValue(jsonResponse({ name: 'README.md', path: 'README.md', size: 42 }));
       const readme = await new GitHubAPI('o', 'r').getReadme();
       expect(readme?.size).toBe(42);
-      expect(fetchMock.mock.calls[0][0]).toBe('https://api.github.com/repos/o/r/readme');
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/o/r/readme');
     });
 
     it('returns null when the repository has no README', async () => {

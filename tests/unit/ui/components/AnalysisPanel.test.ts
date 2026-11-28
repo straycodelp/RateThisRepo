@@ -1,12 +1,12 @@
 // tests/unit/ui/components/AnalysisPanel.test.ts
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 // Need to import these interfaces to match the expected types
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 // Import the AnalysisPanel type to avoid "any" type issues
-import { AnalysisPanel as AnalysisPanelType } from '@/ui/components/AnalysisPanel';
+import { type AnalysisPanel as AnalysisPanelType } from '@/ui/components/AnalysisPanel';
 
 import {
   createShadowUiMock,
@@ -20,12 +20,16 @@ import {
 } from '../../utils/test-utils';
 
 // IMPORTANT: First define the mocks that need to be hoisted
-vi.mock('@/utils/debug', () => ({
-  debugLog: mockDebugLog,
-  errorLog: mockErrorLog,
-  logPerformance: vi.fn(),
-  logUIState: vi.fn(),
-}));
+// The factory is hoisted above the imports: load the shared mocks lazily
+vi.mock('@/utils/debug', async () => {
+  const shared = await import('../../utils/test-utils');
+  return {
+    debugLog: shared.mockDebugLog,
+    errorLog: shared.mockErrorLog,
+    logPerformance: vi.fn(),
+    logUIState: vi.fn(),
+  };
+});
 
 vi.mock('@/utils/config', () => ({
   DEBUG_CONFIG: {
@@ -72,7 +76,8 @@ vi.mock('@/ui/helpers/IconHelper', () => ({
 // Mock StateManager
 vi.mock('@/services/StateManager', () => ({
   StateManager: {
-    getInstance: vi.fn().mockReturnValue(mockStateManager),
+    // Lazy: the factory is hoisted above mockStateManager's declaration
+    getInstance: vi.fn(() => mockStateManager),
   },
 }));
 
@@ -404,11 +409,11 @@ describe('AnalysisPanel Instance Methods', () => {
   // New section for event handling tests
   describe('Event handling', () => {
     // Properly type the closeCallback
-    let closeCallback: ReturnType<typeof vi.fn>;
+    let closeCallback: Mock<() => void>;
 
     beforeEach(() => {
       // Create a mock close callback
-      closeCallback = vi.fn();
+      closeCallback = vi.fn<() => void>();
 
       // Reset StateManager mock
       mockStateManager.setPanelVisibility.mockClear();

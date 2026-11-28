@@ -1,4 +1,4 @@
-import { ScoreCategory } from '@/interfaces/analysis.interface';
+import { type ScoreCategory } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { combineClasses } from '@/ui/styles/button-animations';
 import { debugLog } from '@/utils/debug';

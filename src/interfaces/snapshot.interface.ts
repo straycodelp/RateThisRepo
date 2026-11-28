@@ -1,4 +1,4 @@
-import { ContributorData, LanguageData } from './repository.interface';
+import { type ContributorData, type LanguageData } from './repository.interface';
 
 /** Secondary data that may be missing; values double as user-facing labels */
 export type MissingData =

@@ -1,4 +1,4 @@
-import { ScoreDetails, ScoreInputs } from '@/interfaces/analysis.interface';
+import { type ScoreDetails, type ScoreInputs } from '@/interfaces/analysis.interface';
 
 /** Maximum points for each category; the total score is out of 100 */
 export const CATEGORY_MAX = 20;
@@ -100,8 +100,11 @@ export class ScoreCalculator {
 
     let base = 0;
     for (let i = 1; i < decay.length; i++) {
-      const [fromDay, fromScore] = decay[i - 1];
-      const [toDay, toScore] = decay[i];
+      const from = decay[i - 1];
+      const to = decay[i];
+      if (!from || !to) break;
+      const [fromDay, fromScore] = from;
+      const [toDay, toScore] = to;
       if (days < toDay) {
         base = fromScore + ((toScore - fromScore) * (days - fromDay)) / (toDay - fromDay);
         break;

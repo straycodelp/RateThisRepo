@@ -1,4 +1,9 @@
-import { ResolvedTheme, resolveTheme, systemPrefersDark, ThemePreference } from '@/utils/theme';
+import {
+  type ResolvedTheme,
+  resolveTheme,
+  systemPrefersDark,
+  type ThemePreference,
+} from '@/utils/theme';
 
 /**
  * Theme for extension pages (popup, options): sets `data-theme` on <html>,

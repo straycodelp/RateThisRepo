@@ -118,7 +118,7 @@ describe('RepositoryAnalyzer with a token', () => {
     const fetchFn = vi.fn().mockResolvedValue(json({ data: { repository: graphqlRepository } }));
     await new RepositoryAnalyzer('o', 'r', 'ghp_token', fetchFn).analyze(NOW);
 
-    const { variables } = JSON.parse(fetchFn.mock.calls[0][1].body);
+    const { variables } = JSON.parse(fetchFn.mock.calls[0]?.[1].body);
     expect(variables.since).toBe('2022-12-11T00:00:00.000Z');
   });
 

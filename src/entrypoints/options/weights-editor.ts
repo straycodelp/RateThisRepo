@@ -1,12 +1,12 @@
 import {
   CATEGORY_KEYS,
-  CategoryKey,
+  type CategoryKey,
   findPresetId,
   MAX_WEIGHT,
   MIN_WEIGHT,
   normalizeWeights,
-  PresetId,
-  ScoreWeights,
+  type PresetId,
+  type ScoreWeights,
   WEIGHT_PRESETS,
   weightShares,
 } from '@/utils/score-weights';

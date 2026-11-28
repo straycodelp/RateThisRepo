@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
-import { AppState, ExtensionOptions, StorageService, StoredState } from '@/services/StorageService';
+import {
+  type AppState,
+  type ExtensionOptions,
+  StorageService,
+  type StoredState,
+} from '@/services/StorageService';
 import { DEFAULT_WEIGHTS } from '@/utils/score-weights';
 
 // Mock the StorageService

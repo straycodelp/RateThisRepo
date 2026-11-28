@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
 import { applyPageTheme } from '@/ui/helpers/page-theme';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
@@ -152,12 +152,13 @@ document.addEventListener('DOMContentLoaded', function () {
    */
   function toggleAnalysisPanel(): void {
     browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      if (tabs[0].id) {
+      const tabId = tabs[0]?.id;
+      if (tabId) {
         // Determine action based on current state
         const action = isPanelVisible ? ACTIONS.HIDE_PANEL : ACTIONS.SHOW_PANEL;
 
         // Send message to content script
-        browser.tabs.sendMessage(tabs[0].id, { action }, function (response) {
+        browser.tabs.sendMessage(tabId, { action }, function (response) {
           if (response && response.success) {
             // Update local state
             isPanelVisible = response.isPanelVisible;

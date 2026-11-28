@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 
 import { storage } from '#imports';
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { repoAnalysisItem, StorageService } from '@/services/StorageService';
 
 // Mock the browser storage API items
@@ -79,8 +79,10 @@ describe('StorageService Lifecycle Management', () => {
     fakeBrowser.reset();
 
     // Set up fake browser.runtime events
-    fakeBrowser.runtime.onStartup = mockRuntimeEvents.onStartup;
-    fakeBrowser.runtime.onSuspend = mockRuntimeEvents.onSuspend;
+    fakeBrowser.runtime.onStartup =
+      mockRuntimeEvents.onStartup as unknown as typeof fakeBrowser.runtime.onStartup;
+    fakeBrowser.runtime.onSuspend =
+      mockRuntimeEvents.onSuspend as unknown as typeof fakeBrowser.runtime.onSuspend;
 
     // Clear storage before each test
     fakeBrowser.storage.local.clear();

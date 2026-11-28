@@ -1,6 +1,6 @@
 import { JSDOM } from 'jsdom';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 
 // tests/unit/ui/components/ToggleButton.test.ts
@@ -49,7 +49,7 @@ const mockContext = {
 
 describe('ToggleButton', () => {
   let toggleButton: ToggleButton;
-  let toggleCallback: ReturnType<typeof vi.fn>;
+  let toggleCallback: Mock<() => void>;
 
   // The default test environment is node: provide a real DOM for this suite only
   beforeAll(() => {
@@ -66,7 +66,7 @@ describe('ToggleButton', () => {
     vi.clearAllMocks();
     mountTarget.container = null;
     mountTarget.host = null;
-    toggleCallback = vi.fn();
+    toggleCallback = vi.fn<() => void>();
     toggleButton = new ToggleButton(toggleCallback, mockContext);
   });
 

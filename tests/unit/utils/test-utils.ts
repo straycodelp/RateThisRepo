@@ -3,7 +3,7 @@
  * Helps ensure consistent mocking approaches across all tests
  */
 import { expect, vi } from 'vitest';
-import { ShadowRootContentScriptUi } from 'wxt/utils/content-script-ui/shadow-root';
+import { type ShadowRootContentScriptUi } from 'wxt/utils/content-script-ui/shadow-root';
 
 // Export mock functions that tests can use directly
 export const mockDebugLog = vi.fn();
@@ -227,28 +227,4 @@ export const expectErrorLogged = (
   message: string
 ) => {
   expect(mockErrorLog).toHaveBeenCalledWith(component, message);
-};
-
-/**
- * Mock common utility classes consistently across tests
- */
-export const mockCommonDependencies = () => {
-  // Mock button styles
-  vi.mock('@/ui/styles/button-animations', () => ({
-    BUTTON_CLASSES: {
-      ACTIVE: 'rtr-button-active',
-      COMPONENT: 'rtr-component',
-      CONTAINER: 'rtr-button-container',
-      DEFAULT: 'rtr-button-default',
-      TOOLTIP: 'rtr-tooltip',
-      TOOLTIP_VISIBLE: 'visible',
-    },
-  }));
-
-  // Mock IconHelper
-  vi.mock('@/ui/helpers/IconHelper', () => ({
-    IconHelper: {
-      getSvgIconString: vi.fn().mockReturnValue('<svg></svg>'),
-    },
-  }));
 };

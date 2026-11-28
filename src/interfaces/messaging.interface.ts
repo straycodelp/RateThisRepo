@@ -2,9 +2,9 @@
  * Messaging interfaces for type-safe communication between extension contexts
  */
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { AppState } from '@/services/StorageService';
-import { ACTIONS } from '@/utils/constants';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AppState } from '@/services/StorageService';
+import { type ACTIONS } from '@/utils/constants';
 
 /**
  * Base structure for generic messages

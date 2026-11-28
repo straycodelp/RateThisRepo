@@ -1,7 +1,7 @@
 import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { StateEventHandler } from '@/interfaces/events.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type StateEventHandler } from '@/interfaces/events.interface';
 import { StateManager } from '@/services/StateManager';
 import { StorageService } from '@/services/StorageService';
 import { ThemeService } from '@/ui/services/ThemeService';

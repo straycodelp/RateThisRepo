@@ -1,4 +1,4 @@
-import { ExtensionMessage, GenericResponse } from '@/interfaces/messaging.interface';
+import { type ExtensionMessage, type GenericResponse } from '@/interfaces/messaging.interface';
 import { MessageService } from '@/services/MessageService';
 import { StateManager } from '@/services/StateManager';
 import { StorageService } from '@/services/StorageService';

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { ACTIONS } from '@/utils/constants';
 
 const mocks = vi.hoisted(() => ({
@@ -58,7 +58,7 @@ describe('RepoAnalyzer (content script)', () => {
     });
 
     await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
-    const [error, context] = mocks.handleError.mock.calls[0];
+    const [error, context] = mocks.handleError.mock.calls[0] ?? [];
     expect(error.message).toBe('GitHub API rate limit exceeded.');
     expect(context).toBe('analysis');
   });
@@ -66,7 +66,7 @@ describe('RepoAnalyzer (content script)', () => {
   it('handles a missing or malformed response', async () => {
     mocks.sendMessage.mockResolvedValue(undefined);
     await expect(repoAnalyzer.analyzeRepository()).resolves.toBeNull();
-    expect(mocks.handleError.mock.calls[0][0].message).toBe('Analysis failed');
+    expect(mocks.handleError.mock.calls[0]?.[0]?.message).toBe('Analysis failed');
   });
 
   it('handles messaging failures (e.g. extension reloaded)', async () => {

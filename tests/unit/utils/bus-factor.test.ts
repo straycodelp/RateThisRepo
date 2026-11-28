@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ContributorData } from '@/interfaces/repository.interface';
+import { type ContributorData } from '@/interfaces/repository.interface';
 import { BusFactorCalculator } from '@/utils/bus-factor';
 
 const contributors = (...counts: number[]): ContributorData[] =>

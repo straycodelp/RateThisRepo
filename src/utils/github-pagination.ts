@@ -19,9 +19,9 @@ export function parseLastPage(linkHeader: null | string): null | number {
   if (!linkHeader) return null;
 
   for (const part of linkHeader.split(',')) {
-    const match = part.match(/<([^>]+)>\s*;\s*rel="last"/);
-    if (!match) continue;
-    const page = new URL(match[1]).searchParams.get('page');
+    const url = part.match(/<([^>]+)>\s*;\s*rel="last"/)?.[1];
+    if (!url) continue;
+    const page = new URL(url).searchParams.get('page');
     const parsed = page === null ? NaN : parseInt(page, 10);
     return Number.isFinite(parsed) ? parsed : null;
   }

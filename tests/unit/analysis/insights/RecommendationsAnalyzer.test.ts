@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { InsightInputs, RecommendationsAnalyzer } from '@/analysis/insights';
+import { type InsightInputs, RecommendationsAnalyzer } from '@/analysis/insights';
 
 /** A healthy repository with nothing to recommend */
 const healthy: InsightInputs = {

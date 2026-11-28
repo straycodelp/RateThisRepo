@@ -1,4 +1,4 @@
-import { SnapshotSource } from './snapshot.interface';
+import { type SnapshotSource } from './snapshot.interface';
 
 export interface AnalysisResult {
   activityMessage: string;

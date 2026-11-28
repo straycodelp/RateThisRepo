@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { AnalysisService, parseRunAnalysisRequest } from '@/services/AnalysisService';
 import { ACTIONS } from '@/utils/constants';
 

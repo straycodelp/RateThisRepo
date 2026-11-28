@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AnalysisResult, ScoreCategory } from '@/interfaces/analysis.interface';
+import { type AnalysisResult, type ScoreCategory } from '@/interfaces/analysis.interface';
 import {
   applyWeights,
   DEFAULT_WEIGHTS,
@@ -116,7 +116,7 @@ describe('applyWeights', () => {
     expect(weighted.categories.find(c => c.name === 'Activity')?.weight).toBe(25);
     expect(weighted.weighting).toEqual({ isDefault: false, label: 'Custom weights' });
 
-    expect(analysis.categories[0].weight).toBeUndefined();
+    expect(analysis.categories[0]?.weight).toBeUndefined();
     expect(analysis.score).toBe('50.00');
   });
 

@@ -1,4 +1,4 @@
-import { evaluateRules, InsightEntry, InsightInputs, rateAbove } from './insight-rules';
+import { evaluateRules, type InsightEntry, type InsightInputs, rateAbove } from './insight-rules';
 
 /** Strengths in display order; arrays are tiers where only the first match applies */
 const STRENGTH_RULES: InsightEntry[] = [

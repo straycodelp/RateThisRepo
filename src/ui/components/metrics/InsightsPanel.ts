@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { debugLog } from '@/utils/debug';
 
@@ -350,8 +350,8 @@ export class InsightsPanel {
       .sort((a, b) => parseFloat(a.score) - parseFloat(b.score));
 
     // Add insight for the lowest category
-    if (sortedCategories.length > 0) {
-      const lowestCategory = sortedCategories[0];
+    const lowestCategory = sortedCategories[0];
+    if (lowestCategory) {
       // Category scores are out of 20: compare as a percentage
       const score = (parseFloat(lowestCategory.score) / 20) * 100;
 

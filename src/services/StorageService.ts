@@ -6,16 +6,16 @@
  */
 
 import { storage } from '#imports';
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import {
-  AnalysisCache,
+  type AnalysisCache,
   getFreshResult,
   repoCacheKey,
   withCachedResult,
 } from '@/utils/analysis-cache';
 import { debugLog, errorLog } from '@/utils/debug';
-import { DEFAULT_WEIGHTS, normalizeWeights, ScoreWeights } from '@/utils/score-weights';
-import { normalizeThemePreference, ThemePreference } from '@/utils/theme';
+import { DEFAULT_WEIGHTS, normalizeWeights, type ScoreWeights } from '@/utils/score-weights';
+import { normalizeThemePreference, type ThemePreference } from '@/utils/theme';
 
 /**
  * Define the app state structure

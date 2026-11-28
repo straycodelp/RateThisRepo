@@ -1,4 +1,4 @@
-import { ScoreCategory, ScoreWeighting } from '@/interfaces/analysis.interface';
+import { type ScoreCategory, type ScoreWeighting } from '@/interfaces/analysis.interface';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 

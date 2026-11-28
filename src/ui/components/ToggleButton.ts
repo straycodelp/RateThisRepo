@@ -1,10 +1,10 @@
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 import {
   createShadowRootUi,
-  ShadowRootContentScriptUi,
+  type ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
 
-import { ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
+import { type ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
 import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES, combineClasses } from '@/ui/styles/button-animations';
 import { debugLog, errorLog, logUIState } from '@/utils/debug';
