@@ -1,5 +1,5 @@
 import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
-import { type AnalysisResult, type ScoreDetails } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { type MissingData, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import {
@@ -19,7 +19,7 @@ import {
 } from './graphql-snapshot';
 import { RECENT_COMMITS_WINDOW_DAYS } from './repository-metrics';
 import { type ExactIssueCounts, snapshotFromRest } from './rest-snapshot';
-import { ScoreCalculator } from './score-calculator';
+import { ScoreCalculator, type ScoreResult } from './score-calculator';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -99,7 +99,7 @@ export class RepositoryAnalyzer {
   private buildResult(
     s: RepositorySnapshot,
     m: DerivedMetrics,
-    score: { details: ScoreDetails; total: string }
+    score: ScoreResult
   ): AnalysisResult {
     const { recommendations, strengths } = this.buildInsights(s, m);
     const commitsUnavailable = s.missingData?.includes('recent commits') ?? false;
@@ -117,6 +117,7 @@ export class RepositoryAnalyzer {
       hasReadme: m.hasReadme,
       hasWebsite: s.repo.hasWebsite,
       hasWiki: s.repo.hasWiki,
+      inactivityFactor: score.inactivityFactor,
       // Without the commit count, judge on push recency alone
       isActive: commitsUnavailable
         ? m.daysSinceLastPush < 30

@@ -30,6 +30,15 @@ describe('ScoreDisplay', () => {
     expect(text(display)).not.toMatch(/\d+%/);
   });
 
+  it('explains an inactivity adjustment, and hides it when there is none', () => {
+    const display = new ScoreDisplay();
+    display.setInactivityNote('Adjusted for inactivity (×0.50): the repository is archived');
+    expect(text(display)).toContain('the repository is archived');
+
+    display.setInactivityNote(null);
+    expect(text(display)).not.toContain('Adjusted for inactivity');
+  });
+
   it('shows the weights in use only when they are not the default', () => {
     const display = new ScoreDisplay();
     display.setWeighting({ isDefault: false, label: 'Trend watch' });

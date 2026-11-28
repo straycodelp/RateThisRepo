@@ -29,6 +29,12 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 ### Changed
 - Unknown is not bad: a category without data is shown as "Not measurable" and left out of the
   total (also with custom weights) instead of scoring zero
+- Inactivity adjustment: community and maintenance describe a project's whole history, so a
+  repository abandoned for years kept a high score. The total is now scaled down progressively
+  after one year without pushes (down to half after two years) and halved for archived
+  repositories, and the panel says why. Calibrated on 16 real repositories: abandoned and archived
+  projects now score ~34-38 instead of 68-75, while active, slowly maintained and stable
+  "finished" libraries are unchanged
 - Popularity scales up to ~100k stars (previously saturated at ~1.2k); contributor score scales
   up to ~100 contributors (previously saturated at 7)
 - Maintenance is based on issue closure rate, pull request merge rate and licensing; recent
@@ -69,6 +75,7 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 - Empty repositories analyzed with a token reported a last update in 1970
 - Stars were counted as watchers for repositories without subscribers
 - Analyze in the popup failed silently when the page could not be reached
+- The options page overflowed in Chrome's narrow embedded options dialog
 
 ## [0.3.1] - 2025-05-12
 

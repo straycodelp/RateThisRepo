@@ -125,6 +125,7 @@ function overviewText(categories: ScoreCategory[], weighting?: ScoreWeighting): 
       ? 'Categories without data are left out and the total is computed on the others.'
       : '',
     'Weights can be changed in the extension options.',
+    'Projects without pushes for over a year are scaled down progressively (down to half the score after two years, or immediately when archived): their history no longer reflects their current state.',
   ]
     .filter(Boolean)
     .join(' ');

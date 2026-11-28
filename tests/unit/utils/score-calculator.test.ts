@@ -56,6 +56,44 @@ describe('ScoreCalculator', () => {
     expect(parseFloat(total)).toBeCloseTo(sum, 2);
   });
 
+  describe('inactivity adjustment', () => {
+    const lively = {
+      busFactor: 3,
+      contributorsCount: 50,
+      description: 'A reasonably long description of what the project does',
+      forks: 3000,
+      hasReadme: true,
+      issueResolutionRate: '90.00',
+      license: true,
+      prMergeRate: '60.00',
+      readmeLength: 5000,
+      stars: 25_000,
+    };
+
+    it('does not change the total during the first year', () => {
+      const result = calc({ ...lively, daysSinceLastUpdate: 300 });
+      const sum = Object.values(result.details).reduce<number>((a, b) => a + (b ?? 0), 0);
+      expect(result.inactivityFactor).toBe(1);
+      expect(parseFloat(result.total)).toBeCloseTo(sum, 2);
+    });
+
+    it('halves the total after two years without pushes, keeping category scores', () => {
+      const fresh = calc({ ...lively, daysSinceLastUpdate: 800 });
+      const sum = Object.values(fresh.details).reduce<number>((a, b) => a + (b ?? 0), 0);
+      expect(fresh.inactivityFactor).toBe(0.5);
+      expect(parseFloat(fresh.total)).toBeCloseTo(sum * 0.5, 2);
+      // Category scores are unchanged: only the total is adjusted
+      expect(fresh.details.community).toBe(
+        calc({ ...lively, daysSinceLastUpdate: 10 }).details.community
+      );
+    });
+
+    it('halves the total of archived repositories', () => {
+      const result = calc({ ...lively, archived: true, daysSinceLastUpdate: 10 });
+      expect(result.inactivityFactor).toBe(0.5);
+    });
+  });
+
   it('scales the total over measurable categories only', () => {
     const { details, total } = calc({
       daysSinceLastUpdate: 0,

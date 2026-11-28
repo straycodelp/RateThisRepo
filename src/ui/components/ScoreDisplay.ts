@@ -8,6 +8,7 @@ export class ScoreDisplay {
   private bar: HTMLElement;
   private barContainer: HTMLElement;
   private container: HTMLElement;
+  private inactivityLabel: HTMLElement;
   private scoreElement: HTMLElement;
   private scoreLabel: HTMLElement;
   private scorePercentLabel: HTMLElement;
@@ -59,6 +60,11 @@ export class ScoreDisplay {
     this.weightingLabel.className = 'mt-1 text-xs text-gray-600 hidden';
     this.scoreElement.appendChild(this.weightingLabel);
 
+    // Shown only when the total was reduced for inactivity
+    this.inactivityLabel = document.createElement('div');
+    this.inactivityLabel.className = 'mt-1 text-xs font-medium rtr-warning hidden';
+    this.scoreElement.appendChild(this.inactivityLabel);
+
     this.container.appendChild(this.scoreElement);
   }
 
@@ -68,6 +74,15 @@ export class ScoreDisplay {
    */
   public getElement(): HTMLElement {
     return this.container;
+  }
+
+  /**
+   * Explain why the total was reduced for inactivity
+   * @param note The explanation, or null when the score is not adjusted
+   */
+  public setInactivityNote(note: null | string): void {
+    this.inactivityLabel.textContent = note ? `⚠️ ${note}` : '';
+    this.inactivityLabel.classList.toggle('hidden', note === null);
   }
 
   /**

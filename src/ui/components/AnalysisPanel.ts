@@ -12,6 +12,7 @@ import { DragService } from '@/ui/services/DragService';
 import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 import { debugLog, errorLog } from '@/utils/debug';
+import { describeInactivity } from '@/utils/inactivity';
 import { formatRelativeTime } from '@/utils/relative-time';
 
 import { DetailedMetricsPanel } from './DetailedMetricsPanel';
@@ -275,6 +276,13 @@ export class AnalysisPanel {
     // Add score display
     this.scoreDisplay.setScore(parseFloat(resultData.score));
     this.scoreDisplay.setWeighting(resultData.weighting);
+    this.scoreDisplay.setInactivityNote(
+      describeInactivity(
+        resultData.inactivityFactor ?? 1,
+        resultData.metrics.daysSinceLastUpdate,
+        resultData.isArchived ?? false
+      )
+    );
     this.contentContainer.appendChild(this.scoreDisplay.getElement());
 
     // Add health indicators

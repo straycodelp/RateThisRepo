@@ -10,6 +10,11 @@ export interface AnalysisResult {
   hasReadme: boolean;
   hasWebsite: boolean;
   hasWiki: boolean;
+  /**
+   * Factor (0.5-1) applied to the total score for long inactivity or archiving.
+   * Optional: analyses stored by older versions do not include it.
+   */
+  inactivityFactor?: number;
   isActive: boolean;
   /** Optional: analyses stored by older versions do not include it */
   isArchived?: boolean;
@@ -88,6 +93,8 @@ export interface ScoreDetails {
 
 /** Raw metrics the score is computed from */
 export interface ScoreInputs {
+  /** Archived (read-only) repositories get the full inactivity adjustment */
+  archived?: boolean;
   busFactor: number;
   contributorsCount: number;
   /** Days since the last push to the repository (not metadata updates) */

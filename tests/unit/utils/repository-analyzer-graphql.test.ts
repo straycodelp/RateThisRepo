@@ -284,6 +284,14 @@ describe('RepositoryAnalyzer with a token', () => {
     expect(result.metricsExact).toBe(true);
   });
 
+  it('records the inactivity adjustment for archived repositories', async () => {
+    rest.getRepositoryData.mockResolvedValue({ ...defaultRestRepo(), archived: true });
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+    expect(result.inactivityFactor).toBe(0.5);
+    expect(result.scoreInputs?.archived).toBe(true);
+  });
+
   it('uses REST only, without calling GraphQL, when there is no token', async () => {
     const fetchFn = vi.fn();
     const result = await new RepositoryAnalyzer('o', 'r', null, fetchFn).analyze(NOW);

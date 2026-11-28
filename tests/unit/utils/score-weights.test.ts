@@ -164,6 +164,11 @@ describe('applyWeights', () => {
     expect(applyWeights(withUnknown, onlyMaintenance).score).toBe('N/A');
   });
 
+  it('keeps the inactivity adjustment when weights change', () => {
+    const inactive = { ...analysis, inactivityFactor: 0.5 } as AnalysisResult;
+    expect(applyWeights(inactive, DEFAULT_WEIGHTS).score).toBe('25.00');
+  });
+
   it('treats unknown categories as zero rather than failing', () => {
     const partial = {
       ...analysis,

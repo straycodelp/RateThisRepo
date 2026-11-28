@@ -114,6 +114,7 @@ const { mockShadowHost, mockShadowUi } = createShadowUiMock();
 // Create mocks for the UI components
 const mockScoreDisplay = {
   getElement: vi.fn(() => createElement()),
+  setInactivityNote: vi.fn(),
   setScore: vi.fn(),
   setWeighting: vi.fn(),
 };

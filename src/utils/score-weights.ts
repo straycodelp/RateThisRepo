@@ -90,8 +90,11 @@ export function applyWeights(analysis: AnalysisResult, weights: ScoreWeights): A
       }
       return { ...category, weight: round(shares[key]) };
     }),
+    // The inactivity adjustment applies to the total whatever the weights
     score:
-      totalWeight(effective) === 0 ? 'N/A' : weightedTotal(measuredScores, effective).toFixed(2),
+      totalWeight(effective) === 0
+        ? 'N/A'
+        : (weightedTotal(measuredScores, effective) * (analysis.inactivityFactor ?? 1)).toFixed(2),
     weighting: {
       isDefault: presetId === 'balanced',
       label: presetId === 'custom' ? CUSTOM_LABEL : WEIGHT_PRESETS[presetId].label,

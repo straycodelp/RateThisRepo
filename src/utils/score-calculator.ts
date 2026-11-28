@@ -1,5 +1,14 @@
 import { type ScoreDetails, type ScoreInputs } from '@/interfaces/analysis.interface';
 
+import { inactivityFactor } from './inactivity';
+
+export interface ScoreResult {
+  details: ScoreDetails;
+  /** Factor applied to the total for inactivity (1 = none) */
+  inactivityFactor: number;
+  total: string;
+}
+
 /** Maximum points for each category; the total score is out of 100 */
 export const CATEGORY_MAX = 20;
 
@@ -73,7 +82,7 @@ export class ScoreCalculator {
    * Calculate the overall score and detailed category scores
    * @returns Object with total score and category details
    */
-  public calculate(): { details: ScoreDetails; total: string } {
+  public calculate(): ScoreResult {
     const details: ScoreDetails = {
       activity: this.activityScore(),
       community: this.communityScore(),
@@ -85,13 +94,21 @@ export class ScoreCalculator {
     // Unknown is not bad: unmeasurable categories are left out and the
     // total is scaled over the measurable ones (identical when all are measurable)
     const measured = Object.values(details).filter((score): score is number => score !== null);
-    const total =
+    const categoriesTotal =
       measured.length === 0
         ? 0
         : (measured.reduce((sum, score) => sum + score, 0) / (measured.length * CATEGORY_MAX)) *
           100;
 
-    return { details, total: total.toFixed(2) };
+    // Community and maintenance describe the whole history: scale the total
+    // down for projects without pushes for a long time, or archived
+    const factor = inactivityFactor(this.data.daysSinceLastUpdate, this.data.archived ?? false);
+
+    return {
+      details,
+      inactivityFactor: factor,
+      total: (categoriesTotal * factor).toFixed(2),
+    };
   }
 
   private activityScore(): number {

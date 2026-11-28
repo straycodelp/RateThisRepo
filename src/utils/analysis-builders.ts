@@ -129,6 +129,7 @@ export function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
 
 export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): ScoreInputs {
   return {
+    archived: s.repo.archived,
     busFactor: m.busFactor,
     contributorsCount: m.contributorsCount,
     daysSinceLastUpdate: m.daysSinceLastPush,

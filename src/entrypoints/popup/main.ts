@@ -221,6 +221,9 @@ document.addEventListener('DOMContentLoaded', function () {
         analysis.weighting && !analysis.weighting.isDefault
           ? `Weights: ${analysis.weighting.label}`
           : null,
+        (analysis.inactivityFactor ?? 1) < 1
+          ? `Adjusted for inactivity (×${(analysis.inactivityFactor ?? 1).toFixed(2)})`
+          : null,
       ].filter(Boolean);
       analyzedAtElement.textContent = parts.join(' · ');
     }
