@@ -2,7 +2,34 @@ import { type ScoreCategory, type ScoreWeighting } from '@/interfaces/analysis.i
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
+/** Share of each category with the default weights when nothing else is known */
 const EQUAL_SHARE = 20;
+
+/** What each category is computed from (keep in sync with ScoreCalculator) */
+const CATEGORY_METHODOLOGY: Array<{ description: string; name: string }> = [
+  {
+    description: 'Stars, on a logarithmic scale (full marks around 100,000).',
+    name: 'Popularity',
+  },
+  {
+    description: 'How recently code was pushed, plus the number of commits in the last 30 days.',
+    name: 'Activity',
+  },
+  {
+    description:
+      'Number of contributors, forks, and bus factor (how many people do most of the work).',
+    name: 'Community',
+  },
+  {
+    description:
+      'Share of issues that were closed, share of closed pull requests that were merged, and whether the project has a license.',
+    name: 'Maintenance',
+  },
+  {
+    description: 'README presence and length, a wiki or website, and the repository description.',
+    name: 'Documentation',
+  },
+];
 
 /**
  * Card for displaying the scoring methodology
@@ -12,12 +39,12 @@ export class MethodologyCard {
 
   /**
    * Create a new methodology card
+   * @param categories Category scores of the displayed analysis (with their weights)
+   * @param weighting The weights the score was computed with
    */
   constructor(categories: ScoreCategory[] = [], weighting?: ScoreWeighting) {
-    // Create methodology content
     const contentElement = this.createMethodologyContent(categories, weighting);
 
-    // Create the collapsible card
     this.card = new CollapsibleCard(
       'Scoring Methodology',
       contentElement,
@@ -34,91 +61,78 @@ export class MethodologyCard {
     return this.card.getElement();
   }
 
-  /**
-   * Create the methodology content element
-   * @returns Content element with methodology description
-   */
-  private createMethodologyContent(
-    scoredCategories: ScoreCategory[],
-    weighting?: ScoreWeighting
-  ): HTMLElement {
-    const shareOf = (name: string): number =>
-      scoredCategories.find(c => c.name === name)?.weight ?? EQUAL_SHARE;
-    const isWeighted = weighting !== undefined && !weighting.isDefault;
+  private createCategoryList(scoredCategories: ScoreCategory[]): HTMLElement {
+    const list = document.createElement('ul');
+    list.className = 'space-y-2 pl-5 list-disc';
 
-    // Create container with Tailwind classes
-    const content = document.createElement('div');
-    content.className = 'space-y-4 text-black';
-
-    // Add methodology description with Tailwind classes
-    const overview = document.createElement('p');
-    overview.className = 'text-gray-800';
-    overview.textContent = isWeighted
-      ? `RateThisRepo scores each of five dimensions from 0 to 20. The total is out of 100 and uses your category weights ("${weighting.label}"), which you can change in the extension options.`
-      : 'RateThisRepo scores each of five dimensions from 0 to 20; with the default weights each category contributes equally to the total out of 100. Weights can be changed in the extension options.';
-    content.appendChild(overview);
-
-    // Create categories list with Tailwind classes
-    const categoriesList = document.createElement('ul');
-    categoriesList.className = 'space-y-2 pl-5 list-disc';
-
-    // Define the methodology for each category
-    const categories = [
-      {
-        description: 'Based on stars and fork counts, measuring community adoption and interest.',
-        name: 'Popularity',
-      },
-      {
-        description:
-          'Evaluates recency of updates, commit frequency, and ongoing development pace.',
-        name: 'Activity',
-      },
-      {
-        description:
-          'Assesses contributor count, fork usage, and bus factor (knowledge distribution).',
-        name: 'Community',
-      },
-      {
-        description: 'Measures issue resolution rate, PR handling efficiency, and project health.',
-        name: 'Maintenance',
-      },
-      {
-        description:
-          'Evaluates README quality, Wiki presence, website availability, and description completeness.',
-        name: 'Documentation',
-      },
-    ];
-
-    // Add each category to the list with Tailwind classes
-    categories.forEach(category => {
+    for (const category of CATEGORY_METHODOLOGY) {
       const item = document.createElement('li');
       item.className = 'text-gray-800';
 
       const title = document.createElement('strong');
       title.className = 'font-medium';
-      title.textContent = `${category.name} (${shareOf(category.name)}%)`;
+      title.textContent = `${category.name} (${shareLabel(scoredCategories, category.name)})`;
       item.appendChild(title);
 
       const description = document.createElement('span');
       description.textContent = ` - ${category.description}`;
       item.appendChild(description);
 
-      categoriesList.appendChild(item);
-    });
+      list.appendChild(item);
+    }
 
-    content.appendChild(categoriesList);
+    return list;
+  }
 
-    // Add disclaimer with Tailwind classes
+  private createMethodologyContent(
+    scoredCategories: ScoreCategory[],
+    weighting?: ScoreWeighting
+  ): HTMLElement {
+    const content = document.createElement('div');
+    content.className = 'space-y-4 text-black';
+
+    const overview = document.createElement('p');
+    overview.className = 'text-gray-800';
+    overview.textContent = overviewText(scoredCategories, weighting);
+    content.appendChild(overview);
+
+    content.appendChild(this.createCategoryList(scoredCategories));
+
     const disclaimer = document.createElement('p');
     disclaimer.className = 'italic text-gray-600 mt-4';
-    disclaimer.innerHTML = `
-      Note: This scoring system provides a quantitative assessment based on publicly available
-      repository metrics. While it offers valuable insights into a repository's quality, it
-      should be considered alongside qualitative factors like code quality, test coverage,
-      and specific project goals.
-    `;
+    disclaimer.textContent =
+      "Note: This scoring system provides a quantitative assessment based on publicly available repository metrics. While it offers valuable insights into a repository's quality, it should be considered alongside qualitative factors like code quality, test coverage, and specific project goals.";
     content.appendChild(disclaimer);
 
     return content;
   }
+}
+
+function isMeasurable(category: ScoreCategory): boolean {
+  return Number.isFinite(parseFloat(category.score));
+}
+
+function overviewText(categories: ScoreCategory[], weighting?: ScoreWeighting): string {
+  const isWeighted = weighting !== undefined && !weighting.isDefault;
+  const hasUnmeasurable = categories.some(category => !isMeasurable(category));
+
+  return [
+    'RateThisRepo scores five dimensions from 0 to 20 each; the total is out of 100.',
+    isWeighted
+      ? `It uses your category weights ("${weighting.label}").`
+      : 'With the default weights, every measurable category counts equally.',
+    hasUnmeasurable
+      ? 'Categories without data are left out and the total is computed on the others.'
+      : '',
+    'Weights can be changed in the extension options.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** "25%", or "not measurable" for a category without data */
+function shareLabel(categories: ScoreCategory[], name: string): string {
+  const category = categories.find(c => c.name === name);
+  if (category && !isMeasurable(category)) return 'not measurable';
+  return `${category?.weight ?? EQUAL_SHARE}%`;
 }

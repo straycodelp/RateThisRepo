@@ -146,7 +146,7 @@ export class CategoryScoresPanel {
       Community: 'Based on contributor count, forks, and bus factor',
       Documentation:
         'Based on README quality, website/wiki presence, and overall project documentation',
-      Maintenance: 'Based on issue resolution, PR handling, and project structure',
+      Maintenance: 'Based on issue resolution, PR handling, and licensing',
       Popularity: 'Based on star count and community adoption',
     };
 
