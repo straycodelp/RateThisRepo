@@ -17,9 +17,9 @@ import { DetailedMetricsPanel } from './DetailedMetricsPanel';
 import { HealthIndicators } from './HealthIndicators';
 import { ScoreDisplay } from './ScoreDisplay';
 
-/** Shown when metrics come from the REST API (no token) */
+/** Shown when issue/PR figures are estimates rather than repository-wide totals */
 const ESTIMATED_METRICS_NOTE =
-  'Issue and pull request figures are estimated from the latest 100 items. Add a GitHub token in the options for exact numbers.';
+  "Issue and pull request figures are estimated from the latest 100 items because GitHub's search limit (10 per minute without a token) was reached. Analyze again in a minute, or add a GitHub token in the options.";
 
 /**
  * AnalysisPanel component responsible for showing analysis results
@@ -251,7 +251,7 @@ export class AnalysisPanel {
     // When the analysis was run (results may come from the cache) and how precise it is
     const metaLines = [
       formatRelativeTime(resultData.analyzedAt),
-      resultData.metricsSource === 'rest' ? ESTIMATED_METRICS_NOTE : null,
+      isEstimated(resultData) ? ESTIMATED_METRICS_NOTE : null,
     ];
     const [analyzedAt, precisionNote] = metaLines;
     if (analyzedAt || precisionNote) {
@@ -381,4 +381,12 @@ export class AnalysisPanel {
     this.healthIndicators = new HealthIndicators();
     this.detailedMetricsPanel = new DetailedMetricsPanel();
   }
+}
+
+/** Older cached analyses have no metricsExact: REST ones were always estimated */
+function isEstimated(result: AnalysisResult): boolean {
+  return (
+    result.metricsExact === false ||
+    (result.metricsExact === undefined && result.metricsSource === 'rest')
+  );
 }

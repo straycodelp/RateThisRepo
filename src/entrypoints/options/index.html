@@ -339,8 +339,10 @@
       <div>
         <div class="option-label">Personal Access Token (optional)</div>
         <div class="option-description">
-          Without a token GitHub allows 60 API requests per hour (about 7 analyses).
-          A token raises the limit to 5,000. No scopes are needed for public repositories:
+          Results are the same with or without a token. Without one, GitHub's public limits allow
+          about 10 analyses per hour and at most 2 per minute (beyond that, issue and pull request
+          figures are estimated). A token raises the limits to thousands of analyses.
+          No scopes are needed for public repositories:
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">create a fine-grained token</a>
           with public read-only access. The token is stored only on this device and sent only to api.github.com.
         </div>

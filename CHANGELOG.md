@@ -5,6 +5,10 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 ## [Unreleased]
 
 ### Added
+- Exact metrics without a token: issue and pull request totals come from the Search API and the
+  recent-commit count from the Link header, so results match the token (GraphQL) path; figures
+  fall back to estimates only when the search limit (10 per minute) is reached, and the panel
+  says so
 - With a token, data comes from the GitHub GraphQL API: exact repository-wide issue, pull request
   and recent-commit counts in 3 requests instead of 8; falls back to REST on unexpected responses
 - Without a token, the panel notes that issue and pull request figures are estimates
@@ -47,6 +51,8 @@ All notable changes to the RateThisRepo extension will be documented in this fil
   (settings, orgs, marketplace, ...) are no longer treated as repositories
 
 ### Fixed
+- Searches use the repository's canonical name, so renamed or transferred repositories
+  (e.g. facebook/react → react/react) are counted correctly
 - An invalid or missing score was displayed as 50/100; it now reads "not enough data"
 - Insights compared category scores (out of 20) with percentage thresholds
 - Empty repositories no longer fail the analysis (409 on commits, 204 on contributors)
