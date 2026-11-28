@@ -81,11 +81,18 @@ describe('snapshotFromRest', () => {
     expect(snapshot.repo.pushedAt).toBe('2023-01-09T00:00:00Z');
   });
 
-  it('detects a website from GitHub Pages or the homepage', () => {
+  it('detects a website from the homepage only, like the GraphQL path', () => {
     const pages = snapshotFromRest(raw({ repoData: repoData({ has_pages: true }) }));
     const homepage = snapshotFromRest(raw({ repoData: repoData({ homepage: 'https://x.dev' }) }));
-    expect(pages.repo.hasWebsite).toBe(true);
+    expect(pages.repo.hasWebsite).toBe(false);
     expect(homepage.repo.hasWebsite).toBe(true);
+  });
+
+  it('counts watchers as subscribers, never as stars', () => {
+    const none = snapshotFromRest(
+      raw({ repoData: repoData({ subscribers_count: 0, watchers_count: 100 }) })
+    );
+    expect(none.repo.watchers).toBe(0);
   });
 
   it('computes issue figures without pull requests', () => {

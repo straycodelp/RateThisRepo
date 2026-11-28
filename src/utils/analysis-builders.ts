@@ -43,8 +43,14 @@ export interface DerivedMetrics {
  */
 export const UNLISTABLE_CONTRIBUTORS = { busFactor: 4, count: 100 };
 
-export function buildActivityMessage(daysSinceLastPush: number, recentCommits: number): string {
+export function buildActivityMessage(
+  daysSinceLastPush: number,
+  recentCommits: number,
+  commitsUnavailable = false
+): string {
   const base = `Last updated ${daysSinceLastPush} days ago`;
+  // Unknown is not "no activity"
+  if (commitsUnavailable) return `${base} (recent commit count unavailable)`;
   if (recentCommits > 0) return `${base}, ${recentCommits} recent commits`;
   if (daysSinceLastPush < 30) return `${base}, but no recent commits`;
   return `${base}, no recent activity`;

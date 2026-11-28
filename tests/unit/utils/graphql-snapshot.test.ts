@@ -115,6 +115,11 @@ describe('snapshotFromGraphql', () => {
     expect(snapshot.readme).toEqual({ size: 3000 });
   });
 
+  it('uses the creation date when an empty repository was never pushed', () => {
+    const snapshot = snapshotFromGraphql(repository({ pushedAt: null }), extras);
+    expect(snapshot.repo.pushedAt).toBe('2020-01-01T00:00:00Z');
+  });
+
   it('handles empty repositories without a default branch', () => {
     const snapshot = snapshotFromGraphql(
       repository({ defaultBranchRef: null, homepageUrl: null, licenseInfo: null }),

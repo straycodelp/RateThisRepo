@@ -102,17 +102,25 @@ export class RepositoryAnalyzer {
     score: { details: ScoreDetails; total: string }
   ): AnalysisResult {
     const { recommendations, strengths } = this.buildInsights(s, m);
+    const commitsUnavailable = s.missingData?.includes('recent commits') ?? false;
     const resolutionRate = s.issues.resolutionRate;
 
     return {
-      activityMessage: buildActivityMessage(m.daysSinceLastPush, s.recentCommits),
+      activityMessage: buildActivityMessage(
+        m.daysSinceLastPush,
+        s.recentCommits,
+        commitsUnavailable
+      ),
       categories: buildScoreCategories(score.details),
       description: s.repo.description,
       hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
       hasReadme: m.hasReadme,
       hasWebsite: s.repo.hasWebsite,
       hasWiki: s.repo.hasWiki,
-      isActive: (m.daysSinceLastPush < 30 && s.recentCommits > 0) || s.recentCommits > 5,
+      // Without the commit count, judge on push recency alone
+      isActive: commitsUnavailable
+        ? m.daysSinceLastPush < 30
+        : (m.daysSinceLastPush < 30 && s.recentCommits > 0) || s.recentCommits > 5,
       isArchived: s.repo.archived,
       isFork: s.repo.fork,
       isPopular: s.repo.stars > 100,

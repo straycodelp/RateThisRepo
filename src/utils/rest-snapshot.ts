@@ -70,13 +70,15 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
       description: repoData.description,
       fork: Boolean(repoData.fork),
       forks: repoData.forks_count,
-      hasWebsite: Boolean(repoData.has_pages || (repoData.homepage ?? '').length > 0),
+      // Homepage only: GraphQL cannot tell whether Pages is enabled, and both paths must agree
+      hasWebsite: (repoData.homepage ?? '').length > 0,
       hasWiki: Boolean(repoData.has_wiki),
       licenseName: repoData.license?.name ?? null,
       // pushed_at reflects code changes; updated_at also changes on stars/metadata edits
       pushedAt: repoData.pushed_at || repoData.updated_at,
       stars: repoData.stargazers_count,
-      watchers: repoData.subscribers_count || repoData.watchers_count,
+      // watchers_count is the star count for historical reasons: never use it as watchers
+      watchers: repoData.subscribers_count ?? 0,
     },
     source: 'rest',
   };

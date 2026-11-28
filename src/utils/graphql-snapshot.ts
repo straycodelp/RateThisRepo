@@ -67,7 +67,8 @@ export interface GraphqlRepository {
   mergedPRs: Count;
   openIssues: Count;
   openPRs: Count;
-  pushedAt: string;
+  /** null for repositories that were never pushed to */
+  pushedAt: null | string;
   releases: Count & { nodes: Array<{ isDraft: boolean; publishedAt: null | string }> };
   stargazerCount: number;
   watchers: Count;
@@ -176,7 +177,8 @@ export function snapshotFromGraphql(
       hasWebsite: (repo.homepageUrl ?? '').length > 0,
       hasWiki: repo.hasWikiEnabled,
       licenseName: repo.licenseInfo?.name ?? null,
-      pushedAt: repo.pushedAt,
+      // Never pushed (empty repository): fall back to the creation date
+      pushedAt: repo.pushedAt ?? repo.createdAt,
       stars: repo.stargazerCount,
       watchers: repo.watchers.totalCount,
     },

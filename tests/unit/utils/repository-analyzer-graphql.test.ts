@@ -181,6 +181,22 @@ describe('RepositoryAnalyzer with a token', () => {
     expect(notice).toMatch(/recent commits/);
   });
 
+  it('does not report unknown recent commits as inactivity', async () => {
+    const { GitHubApiError } = await import('@/utils/github-api');
+    rest.countCommitsSince.mockRejectedValue(new GitHubApiError(500, 'server error'));
+    // Pushed 2 days before NOW
+    rest.getRepositoryData.mockResolvedValue({
+      ...defaultRestRepo(),
+      pushed_at: '2023-01-08T00:00:00Z',
+    });
+
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+    expect(result.activityMessage).not.toMatch(/no recent (activity|commits)/);
+    expect(result.activityMessage).toMatch(/unavailable/);
+    expect(result.isActive).toBe(true);
+  });
+
   it('still fails when the rate limit is exhausted or the token is rejected', async () => {
     const { GitHubApiError } = await import('@/utils/github-api');
     rest.countCommitsSince.mockRejectedValue(new GitHubApiError(403, 'rate limit', true));
