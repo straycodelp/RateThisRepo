@@ -86,10 +86,13 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
       .then(tabs => {
         const tabId = tabs[0]?.id;
         if (tabId) {
-          messageService.sendTabMessage(tabId, { action: ACTIONS.ANALYZE_REPO }).catch(err => {
-            errorLog('messaging', 'Error sending analyze request to tab:', err);
-            sendResponse({ error: (err as Error).message, success: false });
-          });
+          messageService
+            .sendTabMessage(tabId, { action: ACTIONS.ANALYZE_REPO })
+            .then(response => sendResponse(response ?? { success: true }))
+            .catch(err => {
+              errorLog('messaging', 'Error sending analyze request to tab:', err);
+              sendResponse({ error: (err as Error).message, success: false });
+            });
         } else {
           sendResponse({ error: 'No active tab found', success: false });
         }

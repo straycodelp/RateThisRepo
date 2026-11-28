@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const notGithubMessage = document.getElementById('not-github') as HTMLElement;
   const githubContent = document.getElementById('github-content') as HTMLElement;
   const analyzeBtn = document.getElementById('analyze-btn') as HTMLButtonElement;
+  const analyzeError = document.getElementById('analyze-error') as HTMLElement;
   const showPanelBtn = document.getElementById('show-panel-btn') as HTMLButtonElement;
   const recentSummary = document.getElementById('recent-summary') as HTMLElement;
   const optionsBtn = document.getElementById('options-btn') as HTMLButtonElement;
@@ -128,6 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       analyzeBtn.textContent = 'Analyzing...';
       analyzeBtn.disabled = true;
+      showAnalyzeError(null);
 
       const resetButton = () => {
         analyzeBtn.textContent = 'Analyze Repository';
@@ -137,14 +139,31 @@ document.addEventListener('DOMContentLoaded', function () {
       // The content script responds once the analysis is saved
       browser.tabs
         .sendMessage(tabId, { action: ACTIONS.ANALYZE_REPO, forceRefresh: true })
+        .then(response => {
+          const result = response as undefined | { error?: string; success?: boolean };
+          if (result && result.success === false) {
+            showAnalyzeError(result.error || 'The analysis failed. Please try again.');
+          }
+        })
         .catch(error => {
+          // No content script in the tab: opened before the extension was installed
+          // or updated, or still loading
           errorLog('popup', 'Error requesting analysis:', error);
+          showAnalyzeError('Could not reach the page. Reload the GitHub tab and try again.');
         })
         .finally(() => {
           resetButton();
           loadStateFromStorage();
         });
     });
+  }
+
+  /**
+   * Show (or clear, with null) an error below the Analyze button
+   */
+  function showAnalyzeError(message: null | string): void {
+    analyzeError.textContent = message ?? '';
+    analyzeError.classList.toggle('hidden', message === null);
   }
 
   /**

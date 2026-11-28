@@ -145,6 +145,16 @@ h2 {
   text-decoration: underline;
 }
 
+.analyze-error {
+  background-color: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: 6px;
+  color: var(--error-fg);
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 8px 10px;
+}
+
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
