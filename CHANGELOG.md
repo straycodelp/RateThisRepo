@@ -4,7 +4,7 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-11-28
+## [0.4.0] - 2026-11-29
 
 ### Added
 - Exact issue, pull request and commit counts without a token (GitHub Search API and Link
