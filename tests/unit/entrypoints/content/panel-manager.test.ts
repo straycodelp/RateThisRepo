@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 // Mock dependencies before importing the module being tested
 vi.mock('@/ui/components/AnalysisPanel', () => ({

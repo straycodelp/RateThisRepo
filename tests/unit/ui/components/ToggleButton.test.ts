@@ -1,276 +1,146 @@
+import { JSDOM } from 'jsdom';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
+import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
+
 // tests/unit/ui/components/ToggleButton.test.ts
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { ToggleButton } from '@/ui/components/ToggleButton';
+import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
 
-import {
-  createShadowUiMock,
-  getPrivateMember,
-  mockDebugLog,
-  mockErrorLog,
-  setPrivateMember,
-  setupDomMocks,
-  setupSilentLogMocks,
-} from '../../utils/test-utils';
+import { getPrivateMember } from '../../utils/test-utils';
 
-// Define BUTTON_CLASSES directly here for mocking
-const BUTTON_CLASSES = {
-  ACTIVE: 'rtr-button-active',
-  COMPONENT: 'rtr-component',
-  CONTAINER: 'rtr-button-container',
-  DEFAULT: 'rtr-button-default',
-  TOOLTIP: 'rtr-tooltip',
-  TOOLTIP_VISIBLE: 'visible',
-};
-
-// IMPORTANT: First define the mocks that need to be hoisted
 vi.mock('@/utils/debug', () => ({
-  debugLog: mockDebugLog,
-  errorLog: mockErrorLog,
+  debugLog: vi.fn(),
+  errorLog: vi.fn(),
   logPerformance: vi.fn(),
   logUIState: vi.fn(),
 }));
 
-vi.mock('@/utils/config', () => ({
-  DEBUG_CONFIG: {
-    ui: false,
-  },
-  DEBUG_MODE: false,
+const mockShadowUi = vi.hoisted(() => ({
+  mount: vi.fn(),
+  remove: vi.fn(),
 }));
 
-// Mock button classes
-vi.mock('@/ui/styles/button-animations', () => {
-  return {
-    BUTTON_CLASSES,
-  };
-});
+// Run onMount against real jsdom elements so we test the actual DOM structure
+const mountTarget = vi.hoisted(() => ({
+  container: null as HTMLElement | null,
+  host: null as HTMLElement | null,
+}));
 
-// Reset mock functions
-setupSilentLogMocks();
-
-// Get standard shadow UI mocks
-const { mockShadowHost, mockShadowUi } = createShadowUiMock();
-
-// Create standard button UI mocks - adding all necessary properties
-const mockButton = {
-  addEventListener: vi.fn(),
-  classList: {
-    add: vi.fn(),
-    contains: vi.fn().mockReturnValue(false),
-    remove: vi.fn(),
-    toggle: vi.fn(),
-  },
-  innerHTML: '',
-  setAttribute: vi.fn(),
-  style: {},
-};
-
-const mockTooltip = {
-  classList: {
-    add: vi.fn(),
-    contains: vi.fn().mockReturnValue(false),
-    remove: vi.fn(),
-    toggle: vi.fn(),
-  },
-  style: {},
-  textContent: '',
-};
-
-const mockButtonContainer = {
-  addEventListener: vi.fn(),
-  appendChild: vi.fn(),
-  classList: {
-    add: vi.fn(),
-    contains: vi.fn().mockReturnValue(false),
-    remove: vi.fn(),
-    toggle: vi.fn(),
-  },
-  className: '',
-  style: {},
-};
-
-// Mock WXT's shadow DOM API - must be defined after the mock elements
 vi.mock('wxt/utils/content-script-ui/shadow-root', () => ({
-  createShadowRootUi: vi.fn(async (ctx, options) => {
-    // Create container element
-    const container = {
-      appendChild: vi.fn(),
-      classList: { add: vi.fn() },
-    };
-
-    // Call the onMount function with our mocks if provided
-    if (options && options.onMount) {
-      options.onMount(container, { host: mockShadowHost }, mockShadowHost);
+  createShadowRootUi: vi.fn(
+    async (
+      _ctx: unknown,
+      options: { onMount: (c: HTMLElement, s: unknown, h: HTMLElement) => unknown }
+    ) => {
+      mountTarget.container = document.createElement('div');
+      mountTarget.host = document.createElement('div');
+      options.onMount(mountTarget.container, {}, mountTarget.host);
+      return mockShadowUi;
     }
-
-    return mockShadowUi;
-  }),
+  ),
 }));
 
-// Set up standard DOM mocks - must be after defining all mock elements
-const { mockCreateElement } = setupDomMocks();
-
-// Custom mock implementation for document.createElement
-document.createElement = vi.fn(tagName => {
-  if (tagName === 'button') {
-    return mockButton;
-  } else if (tagName === 'div') {
-    // Return different divs based on creation order
-    const divCalls = document.createElement.mock.calls.filter(call => call[0] === 'div').length;
-    if (divCalls === 1) {
-      return mockButtonContainer;
-    } else {
-      return mockTooltip;
-    }
-  }
-  // Default element with basic properties
-  return {
-    addEventListener: vi.fn(),
-    appendChild: vi.fn(),
-    classList: {
-      add: vi.fn(),
-      contains: vi.fn(),
-      remove: vi.fn(),
-      toggle: vi.fn(),
-    },
-    className: '',
-    innerHTML: '',
-    style: {},
-  };
-});
+const mockContext = {
+  addEventListener: vi.fn(),
+  isInvalid: false,
+  isValid: true,
+} as unknown as ContentScriptContext;
 
 describe('ToggleButton', () => {
-  let ToggleButton;
-  let toggleButton;
-  let toggleCallback;
+  let toggleButton: ToggleButton;
+  let toggleCallback: Mock<() => void>;
 
-  beforeEach(async () => {
-    // Clear all mocks
-    vi.clearAllMocks();
-
-    // Create toggle callback
-    toggleCallback = vi.fn();
-
-    // Reset mock elements
-    mockButton.addEventListener.mockClear();
-    mockButton.setAttribute.mockClear();
-    mockButtonContainer.appendChild.mockClear();
-    mockButtonContainer.addEventListener.mockClear();
-
-    // Reset shadow host display
-    mockShadowHost.style.display = 'block';
-
-    // Import ToggleButton class
-    const module = await import('@/ui/components/ToggleButton');
-    ToggleButton = module.ToggleButton;
-
-    // Create mock context
-    const mockContext = {
-      addEventListener: vi.fn(),
-      isInvalid: false,
-      isValid: true,
-    };
-
-    // Create ToggleButton instance
-    toggleButton = new ToggleButton(toggleCallback, mockContext as ContentScriptContext);
+  // The default test environment is node: provide a real DOM for this suite only
+  beforeAll(() => {
+    const { window } = new JSDOM('<!doctype html><html><body></body></html>');
+    vi.stubGlobal('document', window.document);
+    vi.stubGlobal('WheelEvent', window.WheelEvent);
   });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mountTarget.container = null;
+    mountTarget.host = null;
+    toggleCallback = vi.fn<() => void>();
+    toggleButton = new ToggleButton(toggleCallback, mockContext);
+  });
+
+  const getButton = (): HTMLButtonElement => {
+    const button = mountTarget.container?.querySelector('button');
+    if (!button) throw new Error('Button not rendered');
+    return button;
+  };
 
   it('should instantiate correctly', () => {
     expect(toggleButton).toBeDefined();
+    expect(createShadowRootUi).not.toHaveBeenCalled();
   });
 
-  // Skip the problematic test that uses combineClasses
-  it.skip('should create button elements on initialization', async () => {
-    // Initialize the button
+  it('should create button elements on initialization', async () => {
     await toggleButton.initialize();
 
-    // Verify document.createElement was called with correct arguments
-    expect(document.createElement).toHaveBeenCalledWith('div');
-    expect(document.createElement).toHaveBeenCalledWith('button');
+    expect(createShadowRootUi).toHaveBeenCalledTimes(1);
 
-    // Verify button was set up correctly
-    expect(mockButton.setAttribute).toHaveBeenCalledWith('aria-label', 'Analyze Repository');
-    expect(mockButton.innerHTML).toBe('📊');
-    expect(mockButton.addEventListener).toHaveBeenCalledWith('click', expect.any(Function));
+    const button = getButton();
+    expect(button.getAttribute('aria-label')).toBe('Analyze Repository');
+    expect(button.textContent).toBe('📊');
+    expect(button.classList.contains(BUTTON_CLASSES.DEFAULT)).toBe(true);
 
-    // Verify the button container has proper structure
-    expect(mockButtonContainer.addEventListener).toHaveBeenCalledWith(
-      'wheel',
-      expect.any(Function),
-      { passive: false }
+    const buttonContainer = button.parentElement;
+    expect(buttonContainer?.classList.contains(BUTTON_CLASSES.CONTAINER)).toBe(true);
+    expect(buttonContainer?.querySelector(`.${BUTTON_CLASSES.TOOLTIP}`)?.textContent).toBe(
+      'Analyze Repository'
     );
+
+    expect(mountTarget.container?.classList.contains(BUTTON_CLASSES.COMPONENT)).toBe(true);
+    // Positioned by the :host([data-rtr-ui='button']) stylesheet rule
+    expect(mountTarget.host?.dataset.rtrUi).toBe('button');
   });
 
-  it('should mount button to the DOM', async () => {
-    // Set UI property using our new utility
-    setPrivateMember(toggleButton, 'ui', mockShadowUi);
+  it('should prevent page scroll when using the wheel over the button', async () => {
+    await toggleButton.initialize();
 
-    // Mount the button
+    const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true });
+    getButton().parentElement?.dispatchEvent(wheel);
+
+    expect(wheel.defaultPrevented).toBe(true);
+  });
+
+  it('should call toggle callback when clicked', async () => {
+    await toggleButton.initialize();
+    getButton().click();
+    expect(toggleCallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('should mount button to the DOM, initializing if needed', async () => {
     await toggleButton.mount();
-
-    // Verify mount was called
+    expect(createShadowRootUi).toHaveBeenCalledTimes(1);
     expect(mockShadowUi.mount).toHaveBeenCalled();
   });
 
-  it('should remove button from the DOM', () => {
-    // Set UI property using our new utility
-    setPrivateMember(toggleButton, 'ui', mockShadowUi);
-
-    // Remove the button
+  it('should remove button from the DOM', async () => {
+    await toggleButton.initialize();
     toggleButton.remove();
 
-    // Verify remove was called
     expect(mockShadowUi.remove).toHaveBeenCalled();
-
-    // Verify UI reference was cleared using our new utility
     expect(getPrivateMember(toggleButton, 'ui')).toBeNull();
   });
 
-  it('should set active state correctly', () => {
-    // Set button property using our new utility
-    setPrivateMember(toggleButton, 'button', mockButton);
+  it('should set active state correctly', async () => {
+    await toggleButton.initialize();
+    const button = getButton();
 
-    // Set to active
     toggleButton.setActive(true);
-    expect(mockButton.classList.remove).toHaveBeenCalledWith('rtr-button-default');
-    expect(mockButton.classList.add).toHaveBeenCalledWith('rtr-button-active');
+    expect(button.classList.contains(BUTTON_CLASSES.ACTIVE)).toBe(true);
+    expect(button.classList.contains(BUTTON_CLASSES.DEFAULT)).toBe(false);
 
-    // Clear mocks
-    mockButton.classList.remove.mockClear();
-    mockButton.classList.add.mockClear();
-
-    // Set to inactive
     toggleButton.setActive(false);
-    expect(mockButton.classList.remove).toHaveBeenCalledWith('rtr-button-active');
-    expect(mockButton.classList.add).toHaveBeenCalledWith('rtr-button-default');
-  });
-
-  it('should call toggle callback when clicked', () => {
-    // Access the private method using our new utility
-    const handleClick = getPrivateMember(toggleButton, 'handleClick');
-
-    if (handleClick) {
-      // Create a bound version of the function
-      const boundHandleClick = handleClick.bind(toggleButton);
-
-      // Call the handler
-      boundHandleClick();
-
-      // Verify callback was called
-      expect(toggleCallback).toHaveBeenCalled();
-    } else {
-      throw new Error('handleClick method not found on ToggleButton');
-    }
-  });
-
-  it('should handle tooltips via CSS classes', () => {
-    // Set tooltip property using our new utility
-    setPrivateMember(toggleButton, 'tooltip', mockTooltip);
-
-    // The component now uses CSS group-hover instead of explicit methods
-    // So just verify the tooltip exists and has the right class structure
-    expect(mockTooltip).toBeDefined();
-
-    // In the real component, the tooltip is shown/hidden using CSS classes
-    // that are applied via the 'group-hover' Tailwind utility
+    expect(button.classList.contains(BUTTON_CLASSES.ACTIVE)).toBe(false);
+    expect(button.classList.contains(BUTTON_CLASSES.DEFAULT)).toBe(true);
   });
 });

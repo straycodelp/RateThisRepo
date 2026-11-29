@@ -3,49 +3,39 @@
  * Centralized location for all styling constants and helpers
  */
 
-// Main component classes - organized by type
 export const COMPONENT_CLASSES = {
-  // Animation
   ANIMATE_PULSE: 'rtr-animate-pulse',
-  // Custom elements
   BAR: 'rtr-bar',
 
   BG_ERROR: 'rtr-bg-error',
   BG_ERROR_LIGHT: 'rtr-bg-error-light',
 
-  // Background variants
   BG_SUCCESS: 'rtr-bg-success',
-  // Light background variants
   BG_SUCCESS_LIGHT: 'rtr-bg-success-light',
 
   BG_WARNING: 'rtr-bg-warning',
   BG_WARNING_LIGHT: 'rtr-bg-warning-light',
   BORDER_ERROR: 'rtr-border-error',
 
-  // Border variants
   BORDER_SUCCESS: 'rtr-border-success',
   BORDER_WARNING: 'rtr-border-warning',
-  // Button states
   BUTTON_ACTIVE: 'rtr-button-active',
 
   BUTTON_CONTAINER: 'rtr-button-container',
   BUTTON_DEFAULT: 'rtr-button-default',
-  // Base classes
   CONTAINER: 'rtr-component',
 
   ERROR: 'rtr-error',
   INDICATOR: 'rtr-indicator',
   SCORE_CIRCLE: 'rtr-score-circle',
 
-  // Status classes for text
   SUCCESS: 'rtr-success',
-  // Tooltip
   TOOLTIP: 'rtr-tooltip',
 
   WARNING: 'rtr-warning',
 };
 
-// For backward compatibility with existing code
+/** Classes used by the injected UI roots and the toggle button */
 export const BUTTON_CLASSES = {
   ACTIVE: COMPONENT_CLASSES.BUTTON_ACTIVE,
   COMPONENT: COMPONENT_CLASSES.CONTAINER,

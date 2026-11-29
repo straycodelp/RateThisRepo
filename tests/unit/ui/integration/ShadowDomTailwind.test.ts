@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
 
 // Mock for the Shadow DOM API from WXT
 vi.mock('wxt/utils/content-script-ui/shadow-root', () => {
@@ -62,7 +63,7 @@ describe('Shadow DOM with Tailwind CSS Integration', () => {
     const ctx = { addEventListener: vi.fn() };
 
     // Create a shadow root UI
-    const shadowUi = await createShadowRootUi(ctx as unknown, {
+    const shadowUi = await createShadowRootUi(ctx as unknown as ContentScriptContext, {
       anchor: 'body',
       mode: 'open',
       name: 'test-component',
@@ -129,13 +130,7 @@ describe('Shadow DOM with Tailwind CSS Integration', () => {
 
     // Create a mock shadowHost with style isolation
     const shadowHost = {
-      style: {
-        overflow: undefined,
-        position: undefined,
-        right: undefined,
-        top: undefined,
-        zIndex: undefined,
-      },
+      style: {} as Partial<CSSStyleDeclaration>,
     };
 
     // Apply styles to the host as done in our components

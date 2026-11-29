@@ -1,0 +1,226 @@
+import { type InsightInputs } from '@/analysis/insights';
+import {
+  type ScoreCategory,
+  type ScoreDetails,
+  type ScoreInputs,
+} from '@/interfaces/analysis.interface';
+import { type LanguageData } from '@/interfaces/repository.interface';
+import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
+
+import { BusFactorCalculator } from './bus-factor';
+import {
+  calculateAvgIssuesPerMonth,
+  calculateAvgReleaseIntervalFromDates,
+  daysBetween,
+} from './repository-metrics';
+
+/**
+ * Pure functions that turn a repository snapshot into the values used by
+ * scoring, insights and display. Kept separate from RepositoryAnalyzer,
+ * which only orchestrates fetching and assembling the result.
+ */
+
+/** Metrics derived from a snapshot, shared by scoring, insights and display */
+export interface DerivedMetrics {
+  avgIssuesPerMonth: string;
+  avgReleaseFrequency: string;
+  busFactor: number;
+  contributorsCount: number;
+  creationDate: Date;
+  daysSinceCreation: number;
+  daysSinceLastPush: number;
+  hasLicense: boolean;
+  hasReadme: boolean;
+  languageDistribution: Record<string, string>;
+  lastPushDate: Date;
+  readmeLength: number;
+  totalIssues: number;
+}
+
+/**
+ * GitHub refuses to list contributors only for repositories whose history is
+ * too large: treat them as a very large community (the score caps anyway)
+ */
+export const UNLISTABLE_CONTRIBUTORS = { busFactor: 4, count: 100 };
+
+export function buildActivityMessage(
+  daysSinceLastPush: number,
+  recentCommits: number,
+  commitsUnavailable = false
+): string {
+  const base = `Last updated ${daysSinceLastPush} days ago`;
+  // Unknown is not "no activity"
+  if (commitsUnavailable) return `${base} (recent commit count unavailable)`;
+  if (recentCommits > 0) return `${base}, ${recentCommits} recent commits`;
+  if (daysSinceLastPush < 30) return `${base}, but no recent commits`;
+  return `${base}, no recent activity`;
+}
+
+export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): InsightInputs {
+  return {
+    avgReleaseFrequency: m.avgReleaseFrequency,
+    busFactor: m.busFactor,
+    closedPRs: s.pullRequests.closed,
+    contributorsCount: m.contributorsCount,
+    contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
+    daysSinceCreation: m.daysSinceCreation,
+    daysSinceLastUpdate: m.daysSinceLastPush,
+    description: s.repo.description,
+    forks: s.repo.forks,
+    hasLicense: m.hasLicense,
+    hasReadme: m.hasReadme,
+    hasWebsite: s.repo.hasWebsite,
+    hasWiki: s.repo.hasWiki,
+    issueResolutionRate: s.issues.resolutionRate,
+    openIssues: s.issues.open,
+    openPRs: s.pullRequests.open,
+    prMergeRate: s.pullRequests.mergeRate,
+    readmeLength: m.readmeLength,
+    recentCommits: s.recentCommits,
+    releaseCount: s.releases.total,
+    stars: s.repo.stars,
+    totalIssues: m.totalIssues,
+  };
+}
+
+export function buildLanguageDistribution(languages: LanguageData): Record<string, string> {
+  const totalBytes = Object.values(languages).reduce((sum, bytes) => sum + bytes, 0);
+  if (totalBytes === 0) return {};
+  return Object.fromEntries(
+    Object.entries(languages).map(([lang, bytes]) => [
+      lang,
+      `${((bytes / totalBytes) * 100).toFixed(2)}%`,
+    ])
+  );
+}
+
+export function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
+  return [
+    {
+      description: 'Based on star count and community adoption',
+      name: 'Popularity',
+      score: details.popularity.toFixed(2),
+    },
+    {
+      description: 'Based on recency of commits and development pace',
+      name: 'Activity',
+      score: details.activity.toFixed(2),
+    },
+    {
+      description:
+        details.community === null
+          ? 'Not measurable: GitHub did not return the contributors list'
+          : 'Based on contributor count, forks, and bus factor',
+      name: 'Community',
+      score: details.community === null ? 'N/A' : details.community.toFixed(2),
+    },
+    {
+      description:
+        details.maintenance === null
+          ? 'Not measurable: GitHub returned no issue or pull request data for this repository'
+          : 'Based on issue resolution, PR handling, and licensing',
+      name: 'Maintenance',
+      score: details.maintenance === null ? 'N/A' : details.maintenance.toFixed(2),
+    },
+    {
+      description:
+        'Based on README quality, website/wiki presence, and overall project documentation',
+      name: 'Documentation',
+      score: details.documentation.toFixed(2),
+    },
+  ];
+}
+
+export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): ScoreInputs {
+  return {
+    archived: s.repo.archived,
+    busFactor: m.busFactor,
+    contributorsCount: m.contributorsCount,
+    contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
+    daysSinceLastUpdate: m.daysSinceLastPush,
+    description: s.repo.description,
+    forks: s.repo.forks,
+    hasReadme: m.hasReadme,
+    hasWebsite: s.repo.hasWebsite,
+    hasWiki: s.repo.hasWiki,
+    issueResolutionRate: s.issues.resolutionRate,
+    issuesCount: s.issues.open + s.issues.closed,
+    license: m.hasLicense,
+    prMergeRate: s.pullRequests.mergeRate,
+    prsClosedCount: s.pullRequests.closed,
+    readmeLength: m.readmeLength,
+    recentCommits: s.recentCommits,
+    recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
+    stars: s.repo.stars,
+  };
+}
+
+/** Share (%) above which the measured maintenance rates count as good */
+const WELL_MAINTAINED_MIN_RATE = 50;
+
+/**
+ * Same inputs as the Maintenance category: the average of the rates that
+ * could be measured (issues closed, pull requests merged)
+ */
+export function isWellMaintained(resolutionRate: string, mergeRate: string): boolean {
+  const rates = [resolutionRate, mergeRate].map(parseFloat).filter(Number.isFinite);
+  if (rates.length === 0) return false;
+  return rates.reduce((sum, rate) => sum + rate, 0) / rates.length > WELL_MAINTAINED_MIN_RATE;
+}
+
+/** Below this share of merged pull requests, a project with issues disabled is a mirror */
+const OUTSIDE_GITHUB_MAX_MERGE_RATE = 5;
+
+/** Derive the metrics that are not directly part of the snapshot */
+export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
+  const creationDate = new Date(s.repo.createdAt);
+  // The default branch's latest commit: pushedAt also moves on bot/CI pushes to other branches
+  const lastPushDate = new Date(s.repo.lastCommitAt ?? s.repo.pushedAt);
+  const daysSinceCreation = daysBetween(creationDate, now);
+  const totalIssues = s.issues.open + s.issues.closed;
+
+  return {
+    avgIssuesPerMonth: calculateAvgIssuesPerMonth(totalIssues, daysSinceCreation),
+    avgReleaseFrequency: calculateAvgReleaseIntervalFromDates(s.releases.publishedDates, now),
+    busFactor:
+      s.contributors === null
+        ? UNLISTABLE_CONTRIBUTORS.busFactor
+        : BusFactorCalculator.calculate(s.contributors),
+    contributorsCount:
+      s.contributors === null ? UNLISTABLE_CONTRIBUTORS.count : s.contributors.length,
+    creationDate,
+    daysSinceCreation,
+    daysSinceLastPush: daysBetween(lastPushDate, now),
+    hasLicense: s.repo.licenseName !== null,
+    hasReadme: s.readme !== null,
+    languageDistribution: buildLanguageDistribution(s.languages),
+    lastPushDate,
+    readmeLength: s.readme?.size ?? 0,
+    totalIssues,
+  };
+}
+
+export function formatRate(rate: string): string {
+  return rate !== 'N/A' ? `${rate}%` : 'N/A';
+}
+
+/**
+ * Projects with issues disabled that close pull requests without merging them
+ * (e.g. gcc-mirror/gcc: 0 of 76, git/git: 4 of 1758) take contributions
+ * elsewhere: their merge rate says nothing about maintenance, so it becomes unknown
+ */
+export function withExternalContributionWorkflow(s: RepositorySnapshot): RepositorySnapshot {
+  const mergeRate = parseFloat(s.pullRequests.mergeRate);
+  const outside =
+    !s.repo.hasIssues &&
+    s.pullRequests.closed > 0 &&
+    Number.isFinite(mergeRate) &&
+    mergeRate < OUTSIDE_GITHUB_MAX_MERGE_RATE;
+  if (!outside) return s;
+
+  return {
+    ...s,
+    contributionsOutsideGitHub: true,
+    pullRequests: { ...s.pullRequests, mergeRate: 'N/A' },
+  };
+}

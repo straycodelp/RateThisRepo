@@ -5,12 +5,16 @@
  * Provides reactive state across service worker lifecycle and components.
  */
 
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { StateEventHandler, StateEventMap, StateEventType } from '@/interfaces/events.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import {
+  type StateEventHandler,
+  type StateEventMap,
+  type StateEventType,
+} from '@/interfaces/events.interface';
 import { MessageService } from '@/services/MessageService';
 import { debugLog, errorLog } from '@/utils/debug';
 
-import { AppState, StorageService } from './StorageService';
+import { type AppState, StorageService } from './StorageService';
 
 /**
  * Batched update options for setState
@@ -43,7 +47,6 @@ export class StateManager {
    * Private constructor to enforce singleton pattern
    */
   private constructor() {
-    // Initialize with default state
     this.state = {
       hasAnalysisData: false,
       isPanelVisible: false,
@@ -53,7 +56,6 @@ export class StateManager {
     this.eventListeners = new Map();
     this.messageService = MessageService.getInstance();
 
-    // Set up storage watching
     this.setupStorageWatching();
   }
 
@@ -69,7 +71,7 @@ export class StateManager {
 
   /**
    * Begin a batch update
-   * This allows multiple state changes to be combined into a single storage operation
+   * Changes made until commitBatch() are written in a single storage operation
    */
   public beginBatch(): void {
     if (this.isBatching) {
@@ -89,8 +91,7 @@ export class StateManager {
     try {
       await StorageService.clearAnalysisData();
       debugLog('state', 'Analysis data cleared');
-      // Note: We don't update the local state directly because
-      // the storage watcher will do that and emit events
+      // Local state and events are updated by the storage watcher
     } catch (error) {
       errorLog('state', 'Error clearing analysis data:', error);
       throw error;
@@ -127,7 +128,6 @@ export class StateManager {
    * Clean up resources
    */
   public destroy(): void {
-    // Clean up any in-progress batch
     if (this.isBatching) {
       this.isBatching = false;
       this.batchedUpdates = null;
@@ -171,7 +171,6 @@ export class StateManager {
    * Get the current state
    */
   public getState(): AppState {
-    // If batching, combine with any pending updates
     if (this.isBatching && this.batchedUpdates) {
       return { ...this.state, ...this.batchedUpdates };
     }
@@ -184,11 +183,12 @@ export class StateManager {
   public async initialize(): Promise<void> {
     try {
       // Load initial state from storage
-      this.state = await StorageService.getState();
+      // Panel visibility is per tab: every page starts with the panel hidden
+      this.state = { ...(await StorageService.getState()), isPanelVisible: false };
       debugLog('state', 'StateManager initialized with state:', this.state);
     } catch (error) {
       errorLog('state', 'Error initializing StateManager:', error);
-      // We're still continuing with default state in this case
+      // Continue with the default state
     }
   }
 
@@ -268,13 +268,9 @@ export class StateManager {
       await StorageService.saveAnalysisResult(result);
       debugLog('state', 'Analysis result saved');
 
-      // Notify other contexts
-      try {
-        await this.messageService.sendAnalysisComplete(result);
-      } catch (error) {
-        // Don't fail the operation if notification fails
-        errorLog('state', 'Error notifying contexts of analysis completion:', error);
-      }
+      // Update and notify right away: listeners must not depend on the storage watcher
+      this.state = { ...this.state, hasAnalysisData: true, repoAnalysis: result };
+      this.emit('analysis:completed', result);
     } catch (error) {
       errorLog('state', 'Error saving analysis result:', error);
       throw error;
@@ -290,20 +286,13 @@ export class StateManager {
       return;
     }
 
-    try {
-      await StorageService.updateUiState(isVisible);
-      debugLog('state', `Panel visibility set to: ${isVisible}`);
+    // Visibility belongs to this tab only: it is kept in memory, not in shared storage
+    const changed = this.state.isPanelVisible !== isVisible;
+    this.state = { ...this.state, isPanelVisible: isVisible };
+    debugLog('state', `Panel visibility set to: ${isVisible}`);
 
-      // Notify other contexts about the visibility change
-      try {
-        await this.messageService.updateState({ isPanelVisible: isVisible });
-      } catch (error) {
-        // Don't fail the operation if notification fails
-        errorLog('state', 'Error notifying contexts of panel visibility change:', error);
-      }
-    } catch (error) {
-      errorLog('state', 'Error updating panel visibility:', error);
-      throw error;
+    if (changed) {
+      this.emit('panel:visibility-changed', isVisible);
     }
   }
 
@@ -311,7 +300,6 @@ export class StateManager {
    * Set multiple state properties at once
    */
   public async setState(updates: Partial<AppState>, options: BatchOptions = {}): Promise<void> {
-    // If in batch mode, add to batched updates
     if (this.isBatching && !options.batch) {
       this.batchedUpdates = { ...this.batchedUpdates, ...updates };
       return;
@@ -334,19 +322,12 @@ export class StateManager {
   ): Promise<void> {
     const oldState = { ...this.state };
 
-    // Apply updates directly to storage
     if ('repoAnalysis' in updates && updates.repoAnalysis) {
       await StorageService.saveAnalysisResult(updates.repoAnalysis);
     }
 
-    if ('isPanelVisible' in updates && updates.isPanelVisible !== undefined) {
-      await StorageService.updateUiState(updates.isPanelVisible);
-    }
-
-    // Apply updates to local state
     this.state = { ...this.state, ...updates };
 
-    // Notify other contexts if needed
     if (!options.skipNotification) {
       try {
         await this.messageService.updateState(updates);
@@ -355,14 +336,11 @@ export class StateManager {
       }
     }
 
-    // Emit events if needed
     if (!options.skipEvents) {
-      // Handle visibility change event
       if ('isPanelVisible' in updates && oldState.isPanelVisible !== updates.isPanelVisible) {
         this.emit('panel:visibility-changed', updates.isPanelVisible);
       }
 
-      // Handle analysis completed event
       if (
         'hasAnalysisData' in updates &&
         'repoAnalysis' in updates &&
@@ -378,7 +356,6 @@ export class StateManager {
    * Setup watchers for storage changes
    */
   private setupStorageWatching(): void {
-    // Clean up any existing watchers
     if (this.unwatchStateCallback) {
       this.unwatchStateCallback();
     }
@@ -387,24 +364,17 @@ export class StateManager {
       this.unwatchOptionsCallback();
     }
 
-    // Watch for state changes in storage
     this.unwatchStateCallback = StorageService.watchState(newState => {
       const oldState = { ...this.state };
-      this.state = newState;
-
-      // Fire events for changed properties
-      if (oldState.isPanelVisible !== newState.isPanelVisible) {
-        this.emit('panel:visibility-changed', newState.isPanelVisible);
-      }
+      // Shared storage only carries analysis data; visibility stays per tab
+      this.state = { ...newState, isPanelVisible: oldState.isPanelVisible };
 
       if (!oldState.hasAnalysisData && newState.hasAnalysisData) {
         this.emit('analysis:completed', newState.repoAnalysis as AnalysisResult);
       }
     });
 
-    // Watch for options changes
     this.unwatchOptionsCallback = StorageService.watchOptions(newOptions => {
-      // Cast to Record<string, unknown> with a proper type assertion to avoid TypeScript error
       this.emit('options:changed', newOptions as unknown as Record<string, unknown>);
     });
   }

@@ -1,5 +1,5 @@
 import { beforeEach, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 
 // Reset the fake browser before each test
 beforeEach(() => {

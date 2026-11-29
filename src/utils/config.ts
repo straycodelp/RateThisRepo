@@ -5,7 +5,6 @@
 // Debug mode flag - can be overridden by environment
 export const DEBUG_MODE = import.meta.env.DEV;
 
-// Individual component debug settings
 export const DEBUG_CONFIG = {
   analysis: DEBUG_MODE, // Analysis debug logs
   background: DEBUG_MODE, // Background script general logs

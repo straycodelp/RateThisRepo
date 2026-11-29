@@ -80,7 +80,6 @@ export class DragService {
     document.addEventListener('mousemove', this.onMouseMove.bind(this));
     document.addEventListener('mouseup', this.onMouseUp.bind(this));
 
-    // Add visual cue for draggable element
     this.handle.style.cursor = 'move';
     this.handle.style.userSelect = 'none';
   }

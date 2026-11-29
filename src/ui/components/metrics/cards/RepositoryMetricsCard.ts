@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
@@ -13,10 +13,8 @@ export class RepositoryMetricsCard {
    * @param data Analysis result data
    */
   constructor(data: AnalysisResult) {
-    // Create table with repository metrics
     const tableElement = this.createMetricsTable(data);
 
-    // Create the collapsible card
     this.card = new CollapsibleCard('Repository Metrics', tableElement, 'repo');
   }
 
@@ -34,15 +32,13 @@ export class RepositoryMetricsCard {
    * @returns Table element with all metrics
    */
   private createMetricsTable(data: AnalysisResult): HTMLElement {
-    // Create table container with Tailwind classes
     const tableContainer = document.createElement('div');
     tableContainer.className = 'w-full text-black';
 
     const table = document.createElement('table');
     table.className = 'w-full border-collapse';
 
-    // Define metrics with fallbacks for missing data
-    const repoMetrics = [
+    const repoMetrics: Array<[label: string, value: string]> = [
       ['Creation Date', data.metrics.creationDate || '[Not available]'],
       [
         'Last Update',
@@ -95,7 +91,6 @@ export class RepositoryMetricsCard {
       ],
     ];
 
-    // Add all metrics to the table with Tailwind classes
     repoMetrics.forEach(([key, value], index) => {
       const row = document.createElement('tr');
       row.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';

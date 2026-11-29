@@ -1,11 +1,12 @@
-// Need to import these interfaces to match the expected types
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-// Import the AnalysisPanel type to avoid "any" type issues
-import { AnalysisPanel as AnalysisPanelType } from '@/ui/components/AnalysisPanel';
 // tests/unit/ui/components/AnalysisPanel.test.ts
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
-import { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { type ContentScriptContext } from 'wxt/utils/content-script-context';
+
+// Need to import these interfaces to match the expected types
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+// Import the AnalysisPanel type to avoid "any" type issues
+import { type AnalysisPanel as AnalysisPanelType } from '@/ui/components/AnalysisPanel';
 
 import {
   createShadowUiMock,
@@ -19,12 +20,16 @@ import {
 } from '../../utils/test-utils';
 
 // IMPORTANT: First define the mocks that need to be hoisted
-vi.mock('@/utils/debug', () => ({
-  debugLog: mockDebugLog,
-  errorLog: mockErrorLog,
-  logPerformance: vi.fn(),
-  logUIState: vi.fn(),
-}));
+// The factory is hoisted above the imports: load the shared mocks lazily
+vi.mock('@/utils/debug', async () => {
+  const shared = await import('../../utils/test-utils');
+  return {
+    debugLog: shared.mockDebugLog,
+    errorLog: shared.mockErrorLog,
+    logPerformance: vi.fn(),
+    logUIState: vi.fn(),
+  };
+});
 
 vi.mock('@/utils/config', () => ({
   DEBUG_CONFIG: {
@@ -71,7 +76,8 @@ vi.mock('@/ui/helpers/IconHelper', () => ({
 // Mock StateManager
 vi.mock('@/services/StateManager', () => ({
   StateManager: {
-    getInstance: vi.fn().mockReturnValue(mockStateManager),
+    // Lazy: the factory is hoisted above mockStateManager's declaration
+    getInstance: vi.fn(() => mockStateManager),
   },
 }));
 
@@ -108,7 +114,9 @@ const { mockShadowHost, mockShadowUi } = createShadowUiMock();
 // Create mocks for the UI components
 const mockScoreDisplay = {
   getElement: vi.fn(() => createElement()),
+  setInactivityNote: vi.fn(),
   setScore: vi.fn(),
+  setWeighting: vi.fn(),
 };
 
 const mockHealthIndicators = {
@@ -247,27 +255,29 @@ describe('AnalysisPanel Instance Methods', () => {
       setPrivateMember(panel, 'ui', mockShadowUi);
     });
 
-    it('should show the panel correctly', () => {
-      panel.show();
-      expect(mockShadowHost.style.display).toBe('block');
-    });
+    // Visibility uses an attribute: WXT's `:host { all: initial !important }`
+    // overrides inline host styles such as style.display
+    const isHidden = () => mockShadowHost.hasAttribute('data-rtr-hidden');
 
     it('should hide the panel correctly', () => {
       panel.hide();
-      expect(mockShadowHost.style.display).toBe('none');
+      expect(isHidden()).toBe(true);
+    });
+
+    it('should show the panel correctly', () => {
+      panel.hide();
+      panel.show();
+      expect(isHidden()).toBe(false);
     });
 
     it('should toggle the panel visibility', () => {
-      // Start with display block
-      mockShadowHost.style.display = 'block';
+      panel.show();
 
-      // Toggle should hide
       panel.toggle();
-      expect(mockShadowHost.style.display).toBe('none');
+      expect(isHidden()).toBe(true);
 
-      // Toggle again should show
       panel.toggle();
-      expect(mockShadowHost.style.display).toBe('block');
+      expect(isHidden()).toBe(false);
     });
   });
 
@@ -402,11 +412,11 @@ describe('AnalysisPanel Instance Methods', () => {
   // New section for event handling tests
   describe('Event handling', () => {
     // Properly type the closeCallback
-    let closeCallback: ReturnType<typeof vi.fn>;
+    let closeCallback: Mock<() => void>;
 
     beforeEach(() => {
       // Create a mock close callback
-      closeCallback = vi.fn();
+      closeCallback = vi.fn<() => void>();
 
       // Reset StateManager mock
       mockStateManager.setPanelVisibility.mockClear();
@@ -449,11 +459,11 @@ describe('AnalysisPanel Instance Methods', () => {
 
     it('should call the close callback when panel is closed', () => {
       // Trigger the close button click (simulated)
-      const closeButton = getPrivateMember(panel, 'closeButton');
+      const closeButton = getPrivateMember(panel, 'closeButton') as HTMLButtonElement | undefined;
 
       if (closeButton && closeButton.onclick) {
         // Call the onclick handler directly
-        closeButton.onclick();
+        closeButton.onclick.call(closeButton, {} as PointerEvent);
 
         // Verify StateManager was called to update visibility
         expect(mockStateManager.setPanelVisibility).toHaveBeenCalledWith(false);

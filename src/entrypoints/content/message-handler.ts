@@ -1,4 +1,4 @@
-import { ExtensionMessage, GenericResponse } from '@/interfaces/messaging.interface';
+import { type ExtensionMessage, type GenericResponse } from '@/interfaces/messaging.interface';
 import { MessageService } from '@/services/MessageService';
 import { StateManager } from '@/services/StateManager';
 import { StorageService } from '@/services/StorageService';
@@ -18,7 +18,6 @@ export class MessageHandler {
   private stateManager: StateManager;
 
   private constructor() {
-    // Private constructor to enforce singleton
     this.stateManager = StateManager.getInstance();
     this.messageService = MessageService.getInstance();
   }
@@ -49,7 +48,6 @@ export class MessageHandler {
    * Register message handlers with the MessageService
    */
   public registerMessageHandlers(): void {
-    // Register handlers for each action type
     this.messageService.registerHandler(ACTIONS.ANALYZE_REPO, this.handleAnalyzeRepo.bind(this));
     this.messageService.registerHandler(ACTIONS.GET_STATE, this.handleGetState.bind(this));
     this.messageService.registerHandler(ACTIONS.HIDE_PANEL, this.handleHidePanel.bind(this));
@@ -79,15 +77,16 @@ export class MessageHandler {
     sender: Browser.runtime.MessageSender,
     sendResponse: (response?: GenericResponse) => void
   ): boolean {
+    // Explicit requests (e.g. from the popup) can bypass the cache
+    const forceRefresh = 'forceRefresh' in message && message.forceRefresh === true;
+
     repoAnalyzer
-      .analyzeRepository()
+      .analyzeRepository({ forceRefresh })
       .then(result => {
         if (result) {
           this.stateManager
             .saveAnalysisResult(result)
             .then(() => {
-              // Notify background script
-              this.messageService.sendAnalysisComplete(result);
               sendResponse({ success: true });
             })
             .catch(error => {
@@ -225,7 +224,6 @@ export class MessageHandler {
     const state = this.stateManager.getState();
 
     if (state.isPanelVisible) {
-      // Hide panel if visible
       this.stateManager
         .setPanelVisibility(false)
         .then(() => {
@@ -236,7 +234,6 @@ export class MessageHandler {
           sendResponse({ error: (error as Error).message, success: false });
         });
     } else if (state.repoAnalysis) {
-      // Show panel if analysis data exists
       this.stateManager
         .setPanelVisibility(true)
         .then(() => {
@@ -247,7 +244,6 @@ export class MessageHandler {
           sendResponse({ error: (error as Error).message, success: false });
         });
     } else {
-      // No analysis data
       debugLog('ui', 'Cannot toggle panel: No analysis data');
       sendResponse({
         isPanelVisible: false,
@@ -260,5 +256,4 @@ export class MessageHandler {
   }
 }
 
-// Export the singleton instance
 export const messageHandler = MessageHandler.getInstance();

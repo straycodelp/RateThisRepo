@@ -1,25 +1,32 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import {
+  communityStatus,
+  formatCount,
+  type IndicatorStatus,
+  maintenanceStatus,
+  popularityStatus,
+} from '@/ui/helpers/indicator-status';
 import { combineClasses, COMPONENT_CLASSES } from '@/ui/styles/button-animations';
+
+/** The contributors list holds at most one page */
+const MAX_LISTED_CONTRIBUTORS = 100;
 
 /**
  * Component for displaying health indicators
  */
 export class HealthIndicators {
-  // Tooltip content for different metrics
   private static readonly TOOLTIPS = {
     activity:
       'Measure of recent updates and development pace based on commits and last update time.',
     busFactor:
       "The 'bus factor' measures project risk if key contributors leave. A higher number is better, meaning knowledge is well distributed among team members. A lower number indicates high dependency on few contributors.",
-    documentation: 'Quality and completeness of documentation including README, Wiki, and website.',
+    documentation:
+      'README presence and length, plus a wiki (enabled on GitHub) or a project website.',
     forks:
       'Copies of the repository made by other users. Suggests reuse and adaptation of the code.',
-    issueResolution:
-      'The percentage of all issues that have been resolved. A higher rate indicates better project maintenance.',
-    maintenance: 'Assessment of issue handling, PR management, and project health.',
-    prMerge:
-      'The percentage of pull requests that were accepted and merged. Shows how open the project is to contributions.',
+    maintenance:
+      'Share of all issues that were closed and share of closed pull requests that were merged (including those of the maintainers).',
     stars:
       "GitHub's way for users to bookmark or show appreciation for a repository. Indicates popularity.",
   };
@@ -31,27 +38,22 @@ export class HealthIndicators {
    * Create a new health indicators component
    */
   constructor() {
-    // Create main container
     this.container = document.createElement('div');
     this.container.className = 'mt-8';
 
-    // Create section header with Tailwind classes
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-4 text-gray-900';
 
-    // Fix SVG rendering in header
     const svgIcon = IconHelper.getSvgIconString('calendar');
     const headerContent = document.createElement('span');
     headerContent.className = 'ml-2';
     headerContent.textContent = 'Health Indicators';
 
-    // Add SVG and text to header
     header.innerHTML = svgIcon;
     header.appendChild(headerContent);
 
     this.container.appendChild(header);
 
-    // Create indicators container
     this.indicatorsContainer = document.createElement('div');
     this.indicatorsContainer.className = 'space-y-3';
     this.container.appendChild(this.indicatorsContainer);
@@ -70,14 +72,20 @@ export class HealthIndicators {
    * @param data Analysis result data
    */
   public setData(data: AnalysisResult): void {
-    // Clear previous indicators
     this.indicatorsContainer.innerHTML = '';
 
-    // Create indicators with fallbacks for missing data
-    const indicators = [
+    // A category without data is unknown (null), not a failure
+    const maintenance = maintenanceStatus(data);
+
+    const indicators: Array<{
+      name: string;
+      status: IndicatorStatus;
+      tooltip: string;
+      value: string;
+    }> = [
       {
         name: 'Popularity',
-        status: data.isPopular,
+        status: popularityStatus(data),
         tooltip: HealthIndicators.TOOLTIPS.stars + ' ' + HealthIndicators.TOOLTIPS.forks,
         value: this.getPopularityMessage(data),
       },
@@ -89,30 +97,33 @@ export class HealthIndicators {
       },
       {
         name: 'Community',
-        status: data.hasCommunity,
+        status: communityStatus(data),
         tooltip: HealthIndicators.TOOLTIPS.busFactor,
-        value: this.getCommunityMessage(data),
+        value:
+          communityStatus(data) === null
+            ? 'Not measurable: GitHub did not return the contributors list'
+            : this.getCommunityMessage(data),
       },
       {
         name: 'Maintenance',
-        status: data.isWellMaintained,
-        tooltip: HealthIndicators.TOOLTIPS.issueResolution,
-        value: this.getMaintenanceMessage(data),
+        status: maintenance,
+        tooltip: HealthIndicators.TOOLTIPS.maintenance,
+        value:
+          maintenance === null
+            ? 'Not measurable from GitHub issues and pull requests'
+            : this.getMaintenanceMessage(data),
       },
       {
         name: 'Documentation',
-        status: data.hasReadme && (data.hasWiki || data.hasWebsite) ? true : data.isWellDocumented,
+        status: data.isWellDocumented,
         tooltip: HealthIndicators.TOOLTIPS.documentation,
         value: this.getDocumentationMessage(data),
       },
     ];
 
-    // Add each indicator
     indicators.forEach(indicator => {
-      // Create indicator container with Tailwind classes
       const indicatorElement = document.createElement('div');
 
-      // Set base classes using combineClasses utility
       indicatorElement.className = combineClasses(
         [
           'flex',
@@ -123,16 +134,25 @@ export class HealthIndicators {
           'border-l-4',
           'border-solid',
           'text-gray-900',
-          indicator.status ? 'bg-[#34d39933] border-green-400' : 'bg-[#ef44441a] border-red-500',
+          indicator.status === null
+            ? 'bg-gray-100 border-gray-400'
+            : indicator.status
+              ? 'bg-[#34d39933] border-green-400'
+              : 'bg-[#ef44441a] border-red-500',
         ],
         []
       );
 
-      // Add icon
       const iconSpan = document.createElement('span');
       iconSpan.className = 'flex-shrink-0 text-current';
 
-      if (indicator.status) {
+      if (indicator.status === null) {
+        // Neutral icon: unknown, neither good nor bad
+        iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#8b949e" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 10H13" stroke="#8b949e" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      } else if (indicator.status) {
         // Success icon
         iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#2ea44f" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -149,49 +169,37 @@ export class HealthIndicators {
 
       indicatorElement.appendChild(iconSpan);
 
-      // Create value container with improved spacing
       const valueContainer = document.createElement('div');
       valueContainer.className = 'ml-4 flex-1';
 
-      // Create name element with tooltip
       let nameElement;
 
       if (indicator.tooltip) {
-        // Create a tooltip container with group for CSS-only hover effects
         const tooltipContainer = document.createElement('div');
         tooltipContainer.className = 'relative inline-block group';
 
+        // Focusable, so the explanation is also available from the keyboard
+        const tooltipId = `rtr-tooltip-${indicator.name.toLowerCase()}`;
         const nameSpan = document.createElement('span');
-        nameSpan.className = 'font-semibold text-gray-900';
+        nameSpan.className = 'font-semibold text-gray-900 cursor-help rounded-sm';
+        nameSpan.tabIndex = 0;
+        nameSpan.setAttribute('aria-describedby', tooltipId);
         nameSpan.textContent = `${indicator.name}:`;
 
         tooltipContainer.appendChild(nameSpan);
 
-        // Create tooltip using our standardized tooltip class and CSS-only hover approach
+        // Long explanation: wraps within a fixed width (rtr-tooltip-wrap)
         const tooltipText = document.createElement('div');
-        // Combine Tailwind positioning classes with our custom tooltip class
+        tooltipText.id = tooltipId;
+        tooltipText.setAttribute('role', 'tooltip');
         tooltipText.className = combineClasses(
-          [
-            'absolute',
-            'bottom-full',
-            'left-0',
-            'w-64',
-            'p-2',
-            'mb-1',
-            'rounded',
-            'z-10',
-            'bg-gray-800',
-            'text-white',
-            'text-sm',
-          ],
-          [COMPONENT_CLASSES.TOOLTIP] // Use our standardized tooltip class
+          ['bottom-full', 'left-0', 'mb-1', 'text-sm'],
+          [COMPONENT_CLASSES.TOOLTIP, 'rtr-tooltip-wrap']
         );
-        tooltipText.innerHTML = indicator.tooltip;
+        tooltipText.textContent = indicator.tooltip;
 
-        // Add a tooltip arrow
         const tooltipArrow = document.createElement('div');
-        tooltipArrow.className =
-          'absolute top-full left-4 border-4 border-solid border-transparent border-t-gray-800';
+        tooltipArrow.className = 'rtr-tooltip-arrow';
         tooltipText.appendChild(tooltipArrow);
 
         tooltipContainer.appendChild(tooltipText);
@@ -206,7 +214,6 @@ export class HealthIndicators {
       valueText.className = 'ml-1 text-gray-700';
       valueText.textContent = indicator.value;
 
-      // Assemble everything
       valueContainer.appendChild(nameElement);
       valueContainer.appendChild(valueText);
       indicatorElement.appendChild(valueContainer);
@@ -243,8 +250,10 @@ export class HealthIndicators {
   private getCommunityMessage(data: AnalysisResult): string {
     const contributors = data.metrics.contributors || 1;
     const busFactor = data.metrics.busFactor || 1;
+    // The contributors list is limited to one page of 100
+    const count = contributors >= MAX_LISTED_CONTRIBUTORS ? '100+' : formatCount(contributors);
 
-    return `${contributors} ${contributors === 1 ? 'contributor' : 'contributors'}, bus factor of ${busFactor}`;
+    return `${count} ${contributors === 1 ? 'contributor' : 'contributors'}, bus factor of ${busFactor}`;
   }
 
   /**
@@ -257,9 +266,12 @@ export class HealthIndicators {
       ? `Has README${data.readmeLength > 300 ? ' (comprehensive)' : ''}`
       : 'No README';
 
-    const extendedDocs = data.hasWebsite ? 'Has Website' : 'No Wiki/Website';
+    const extras = [
+      data.hasWiki ? 'wiki enabled' : null,
+      data.hasWebsite ? 'website' : null,
+    ].filter(Boolean);
 
-    return `${readmeStatus}, ${extendedDocs}`;
+    return `${readmeStatus}, ${extras.length > 0 ? extras.join(', ') : 'no wiki or website'}`;
   }
 
   /**
@@ -268,17 +280,19 @@ export class HealthIndicators {
    * @returns Formatted maintenance message
    */
   private getMaintenanceMessage(data: AnalysisResult): string {
-    // Default to a readable message if issueResolutionRate is missing
-    const issueRate = data.metrics.issueResolutionRate || 'N/A';
+    const known = (rate: string | undefined): rate is string =>
+      rate !== undefined && Number.isFinite(parseFloat(rate));
+    const { closedIssues = 0, issueResolutionRate, openIssues = 0, prMergeRate } = data.metrics;
+    const total = formatCount(closedIssues + openIssues);
 
-    // Add more context if we have open/closed issues
-    if (data.metrics.openIssues !== undefined && data.metrics.closedIssues !== undefined) {
-      const openIssues = data.metrics.openIssues || 0;
-      const closedIssues = data.metrics.closedIssues || 0;
-      return `${issueRate} issue resolution rate (${closedIssues}/${closedIssues + openIssues})`;
-    }
+    const parts = [
+      known(issueResolutionRate)
+        ? `${issueResolutionRate} of issues closed (${formatCount(closedIssues)}/${total})`
+        : 'issues not measured',
+      known(prMergeRate) ? `${prMergeRate} of pull requests merged` : null,
+    ].filter(Boolean);
 
-    return `${issueRate} issue resolution rate`;
+    return parts.join(', ');
   }
 
   /**
@@ -289,6 +303,8 @@ export class HealthIndicators {
   private getPopularityMessage(data: AnalysisResult): string {
     const stars = data.metrics.stars || 0;
     const forks = data.metrics.forks || 0;
-    return `${stars} ${stars === 1 ? 'star' : 'stars'}, ${forks} ${forks === 1 ? 'fork' : 'forks'}`;
+    const starLabel = stars === 1 ? 'star' : 'stars';
+    const forkLabel = forks === 1 ? 'fork' : 'forks';
+    return `${formatCount(stars)} ${starLabel}, ${formatCount(forks)} ${forkLabel}`;
   }
 }

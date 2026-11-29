@@ -10,18 +10,107 @@
   overflow: visible !important;
 }
 
+/*
+ * Host positioning and visibility.
+ * WXT's shadow root UI adds `:host { all: initial !important }`, which wins over
+ * inline styles set on the host element. These rules are more specific
+ * (`:host([attr])` beats `:host`), so they apply. Components only set the
+ * data-rtr-ui / data-rtr-hidden attributes and CSS custom properties, which
+ * `all: initial` does not reset.
+ */
+:host([data-rtr-ui]) {
+  display: block !important;
+  position: fixed !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+:host([data-rtr-ui='button']) {
+  bottom: 0 !important;
+  right: 0 !important;
+  width: 100px !important;
+  height: 100px !important;
+  z-index: 9999 !important;
+  /* The host covers a corner: let clicks reach the page except on the button */
+  pointer-events: none !important;
+}
+
+:host([data-rtr-ui='panel']) {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 10000 !important;
+  pointer-events: none !important;
+}
+
+:host([data-rtr-ui='error']) {
+  top: var(--rtr-host-top, 20px) !important;
+  right: var(--rtr-host-right, 20px) !important;
+  z-index: 10000 !important;
+}
+
+:host([data-rtr-hidden]) {
+  display: none !important;
+}
+
+/* Semantic colors for custom (non-Tailwind) styles */
+.rtr-component {
+  --rtr-fg: #24292e;
+  --rtr-tooltip-bg: #24292e;
+  --rtr-tooltip-fg: #ffffff;
+}
+
+/*
+ * Dark theme: Tailwind v4 utilities read colors from CSS variables, so
+ * redefining the palette here switches every component without per-class
+ * overrides. The gray scale is inverted (gray-50 = darkest surface) and
+ * "white"/"black" become the dark surface / light text.
+ */
+.rtr-component.rtr-dark {
+  color-scheme: dark;
+  --rtr-fg: #e6edf3;
+  /* Light gray, not near-white: readable without glaring on dark pages */
+  --rtr-tooltip-bg: #b1bac4;
+  --rtr-tooltip-fg: #0d1117;
+
+  --color-white: #161b22;
+  --color-black: #e6edf3;
+  --color-gray-50: #1c2128;
+  --color-gray-100: #21262d;
+  --color-gray-200: #30363d;
+  --color-gray-300: #484f58;
+  --color-gray-400: #6e7681;
+  --color-gray-500: #8b949e;
+  --color-gray-600: #9ea7b3;
+  --color-gray-700: #b7bfc8;
+  --color-gray-800: #d1d7e0;
+  --color-gray-900: #e6edf3;
+
+  --color-green-50: rgba(46, 160, 67, 0.15);
+  --color-yellow-50: rgba(187, 128, 9, 0.15);
+  --color-blue-50: rgba(56, 139, 253, 0.15);
+  --color-green-600: #3fb950;
+  --color-yellow-600: #d29922;
+  --color-blue-600: #58a6ff;
+}
+
 /* Base component containment for shadow DOM elements */
 .rtr-component {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  color: #24292e;
+  color: var(--rtr-fg);
   box-sizing: border-box;
   overflow: visible;
 }
 
-/* Status color utilities - for consistent usage across components */
-.rtr-success { color: #2ea44f; }
-.rtr-warning { color: #f5a623; }
-.rtr-error { color: #d73a49; }
+/* Status text colors: darker in the light theme for readable contrast (4.5:1) */
+.rtr-success { color: #1a7f37; }
+.rtr-warning { color: #9a6700; }
+.rtr-error { color: #cf222e; }
+
+.rtr-dark .rtr-success { color: #3fb950; }
+.rtr-dark .rtr-warning { color: #d29922; }
+.rtr-dark .rtr-error { color: #f85149; }
 
 .rtr-bg-success { background-color: #2ea44f; }
 .rtr-bg-warning { background-color: #f5a623; }
@@ -35,7 +124,7 @@
 .rtr-border-warning { border-color: #f5a623; }
 .rtr-border-error { border-color: #d73a49; }
 
-/* Custom animations compatible with Tailwind approach */
+/* Animations */
 @keyframes rtr-pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(46, 164, 79, 0.7);
@@ -69,19 +158,15 @@
 }
 
 .rtr-button-default {
-  background-color: #2ea44f;
+  background-color: #1a7f37;
   animation: rtr-pulse 2s infinite;
 }
 
-/* 
- * CSS-only tooltip implementation
- * Usage: Add 'group' class to parent, and this class to tooltip element
- * The tooltip will appear on hover without JavaScript event handlers
- */
+/* CSS-only tooltip: shown when a `.group` ancestor is hovered or focused */
 .rtr-tooltip {
   position: absolute;
-  background-color: #24292e;
-  color: white;
+  background-color: var(--rtr-tooltip-bg);
+  color: var(--rtr-tooltip-fg);
   padding: 4px 10px;
   border-radius: 4px;
   font-size: 12px;
@@ -89,18 +174,37 @@
   pointer-events: none;
   white-space: nowrap;
   z-index: 10000;
-  /* Initially invisible - shown via group-hover */
   visibility: hidden;
   opacity: 0;
 }
 
-/* 
- * Group hover selector for CSS-only tooltips
- * This allows tooltips to show on parent hover without JavaScript
- */
-.group:hover .rtr-tooltip {
+.group:hover .rtr-tooltip,
+.group:focus-within .rtr-tooltip {
   visibility: visible;
   opacity: 1;
+}
+
+/* Long explanations (health indicators): wrap inside a fixed width */
+.rtr-tooltip.rtr-tooltip-wrap {
+  width: 16rem;
+  max-width: 70vw;
+  padding: 6px 10px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.rtr-tooltip-arrow {
+  position: absolute;
+  top: 100%;
+  left: 12px;
+  border: 5px solid transparent;
+  border-top-color: var(--rtr-tooltip-bg);
+}
+
+/* Visible keyboard focus inside the panel */
+.rtr-component :focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
 }
 
 /* 

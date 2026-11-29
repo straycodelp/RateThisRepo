@@ -19,7 +19,6 @@ export function debugLog(component: keyof typeof DEBUG_CONFIG, ...args: unknown[
  * Always logs regardless of debug mode
  */
 export function errorLog(component: keyof typeof DEBUG_CONFIG, ...args: unknown[]): void {
-  // Always log errors, regardless of DEBUG_MODE
   console.error(`[ERROR:${component}]`, ...args);
 }
 
@@ -54,43 +53,35 @@ export function logUIState(context: string = 'general'): void {
     return;
   }
 
-  // Check button state
   const buttonHost = document.querySelector('repo-evaluator-button');
   const buttonVisible = buttonHost ? window.getComputedStyle(buttonHost).display !== 'none' : false;
 
-  // Check panel state
   const panelHost = document.querySelector('repo-evaluator-panel');
   const panelVisible = panelHost ? window.getComputedStyle(panelHost).display !== 'none' : false;
 
-  // Get more detailed button information
   const buttonShadowRoot = buttonHost ? buttonHost.shadowRoot : null;
   const buttonContainer = buttonShadowRoot?.querySelector(`.${BUTTON_CLASSES?.CONTAINER}`) || null;
   const buttonElement = buttonShadowRoot?.querySelector('button') || null;
   const buttonActive = buttonElement?.classList.contains(BUTTON_CLASSES?.ACTIVE) || false;
 
-  // Get detailed panel information if visible
   const panelShadowRoot = panelHost ? panelHost.shadowRoot : null;
   const panelMainElement = panelShadowRoot?.querySelector('.analysis-panel') || null;
 
   debugLog('ui', `UI State [${context}]`, {
-    // DOM structure
     bodyChildCount: document.body.childElementCount,
     buttonActive,
 
     buttonContainerExists: !!buttonContainer,
     buttonElementExists: !!buttonElement,
-    // Button info
     buttonExists: !!buttonHost,
     buttonVisible,
     devicePixelRatio: window.devicePixelRatio,
 
     panelElementExists: !!panelMainElement,
-    // Panel info
     panelExists: !!panelHost,
     panelVisible,
 
     shadowComponents: document.querySelectorAll('*[data-wxt-shadow-host]').length,
-    // Environment
     url: window.location.href,
     viewportHeight: window.innerHeight,
     viewportWidth: window.innerWidth,

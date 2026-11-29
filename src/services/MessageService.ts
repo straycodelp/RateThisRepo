@@ -1,12 +1,10 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
 import {
-  AnalysisCompleteMessage,
-  ExtensionMessage,
-  GenericResponse,
-  IMessageService,
+  type ExtensionMessage,
+  type GenericResponse,
+  type IMessageService,
   isExtensionMessage,
-  MessageHandler,
-  MessageResponse,
+  type MessageHandler,
+  type MessageResponse,
 } from '@/interfaces/messaging.interface';
 import { ACTIONS } from '@/utils/constants';
 import { debugLog, errorLog } from '@/utils/debug';
@@ -81,17 +79,6 @@ export class MessageService implements IMessageService {
   }
 
   /**
-   * Utility method to send analysis complete message
-   */
-  public async sendAnalysisComplete(data: AnalysisResult): Promise<void> {
-    const message: AnalysisCompleteMessage = {
-      action: ACTIONS.ANALYSIS_COMPLETE,
-      data: data,
-    };
-    await this.sendMessage(message);
-  }
-
-  /**
    * Send a message to the extension
    */
   public async sendMessage<T extends MessageResponse>(message: ExtensionMessage): Promise<T> {
@@ -144,7 +131,6 @@ export class MessageService implements IMessageService {
     if (this.handlers.has(action)) {
       this.handlers.get(action)?.delete(handler);
 
-      // Clean up empty sets
       if (this.handlers.get(action)?.size === 0) {
         this.handlers.delete(action);
       }
@@ -172,7 +158,6 @@ export class MessageService implements IMessageService {
     sender: Browser.runtime.MessageSender,
     sendResponse: (response?: GenericResponse) => void
   ): boolean {
-    // Type guard to validate message structure
     if (!isExtensionMessage(message)) {
       errorLog('messaging', 'Received invalid message format:', message);
       sendResponse({ error: 'Invalid message format', success: false });
@@ -216,11 +201,15 @@ export class MessageService implements IMessageService {
    */
   private handleSendError(action: string, error: unknown, tabId?: number): void {
     const tabInfo = tabId ? ` to tab ${tabId}` : '';
-    const errorMessage = error instanceof Error ? error.message : String(error);
+    const context = `Error sending message${tabInfo} (${action})`;
 
-    errorLog('messaging', `Error sending message${tabInfo} (${action}): ${errorMessage}`, error);
+    // Expected after an extension reload/update: callers show a reload notice
+    if (error instanceof Error && error.message.includes('Extension context invalidated')) {
+      debugLog('messaging', `${context}: extension context invalidated`);
+      return;
+    }
 
-    // Additional error handling logic can be added here
-    // For example, retrying, notifying the user, etc.
+    // The Error object carries the message and the stack (expandable)
+    errorLog('messaging', `${context}:`, error);
   }
 }
