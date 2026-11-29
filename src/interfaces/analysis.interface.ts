@@ -108,8 +108,15 @@ export interface ScoreInputs {
   hasWebsite: boolean;
   hasWiki: boolean;
   issueResolutionRate: string;
+  /**
+   * Issues the resolution rate is based on (open + closed). Optional: inputs
+   * stored by older versions do not include it, and their rate is used as is
+   */
+  issuesCount?: number;
   license: boolean;
   prMergeRate: string;
+  /** Closed pull requests the merge rate is based on (optional, as issuesCount) */
+  prsClosedCount?: number;
   readmeLength: number;
   recentCommits: number;
   /** True when GitHub did not return the commit list (unknown, not zero) */

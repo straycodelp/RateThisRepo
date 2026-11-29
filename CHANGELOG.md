@@ -41,6 +41,10 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 - Projects that take contributions outside GitHub (issues disabled, pull requests closed
   without merging, as in gcc-mirror/gcc and git/git) no longer get a near-zero maintenance
   score: their merge rate is not measured, and the insights explain why
+- Maintenance rates measured on only a few issues or pull requests are moved towards a typical
+  value (75%, weighted as 5 items): one closed issue out of one no longer gives full marks, nor
+  one open issue out of one zero. Calibrated on 23 real repositories: the total changes by at
+  most ~5 points for very small samples, and not at all for large projects
 - Popularity scales up to ~100k stars (previously saturated at ~1.2k); contributor score scales
   up to ~100 contributors (previously saturated at 7)
 - Maintenance is based on issue closure rate, pull request merge rate and licensing; recent

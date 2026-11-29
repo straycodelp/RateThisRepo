@@ -23,7 +23,7 @@ const CATEGORY_METHODOLOGY: Array<{ description: string; name: string }> = [
   },
   {
     description:
-      'Share of issues that were closed, share of closed pull requests that were merged, and whether the project has a license.',
+      'Share of issues that were closed, share of closed pull requests that were merged (including those of the maintainers and bots), and whether the project has a license. With only a few issues or pull requests, rates are moved towards a typical value.',
     name: 'Maintenance',
   },
   {

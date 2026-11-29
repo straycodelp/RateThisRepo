@@ -223,6 +223,36 @@ describe('ScoreCalculator', () => {
       expect(issuesOnly).toBeCloseTo(prsOnly ?? NaN, 5);
     });
 
+    describe('small samples', () => {
+      // Issues only, no license: maintenance = adjusted rate × 8 points out of 12, × 20
+      const issues = (rate: string, count?: number) =>
+        calc({ issueResolutionRate: rate, issuesCount: count }).details.maintenance ?? NaN;
+
+      it('does not give full marks for one issue out of one', () => {
+        // (100 × 1 + 75 × 5) / 6 ≈ 79.17%
+        expect(issues('100.00', 1)).toBeCloseTo(10.56, 2);
+      });
+
+      it('does not give zero for one open issue out of one', () => {
+        // (0 × 1 + 75 × 5) / 6 = 62.5%
+        expect(issues('0.00', 1)).toBeCloseTo(8.333, 3);
+      });
+
+      it('barely changes a rate measured on thousands of items', () => {
+        expect(issues('94.78', 2298)).toBeCloseTo(issues('94.78'), 1);
+      });
+
+      it('uses the rate as is when the count is unknown (older stored inputs)', () => {
+        expect(issues('100.00')).toBeCloseTo(13.333, 3);
+      });
+
+      it('adjusts the merge rate by the number of closed pull requests', () => {
+        const prs = calc({ prMergeRate: '100.00', prsClosedCount: 3 }).details.maintenance;
+        // (100 × 3 + 75 × 5) / 8 = 84.375%
+        expect(prs).toBeCloseTo(11.25, 5);
+      });
+    });
+
     it('is not measurable without issue or pull request data', () => {
       expect(calc({ license: true }).details.maintenance).toBeNull();
     });
