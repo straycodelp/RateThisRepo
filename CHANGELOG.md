@@ -1,104 +1,83 @@
 # Changelog
 
-All notable changes to the RateThisRepo extension will be documented in this file.
+All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
 ## [0.4.0] - 2026-11-28
 
 ### Added
-- Exact metrics with or without a token. Without a token, issue and pull request totals come
-  from the GitHub Search API and recent commits from the Link header; with a token, from the
-  GraphQL API (3 requests instead of 8). Figures fall back to estimates on the latest 100 items
-  only when the search limit (10 per minute without a token) is reached, and the panel says so
-- Customisable scoring weights: presets (Balanced, Production dependency, Learning resource,
-  Trend watch) or per-category importance from 0 to 5. Scores are recomputed instantly, without
-  new API requests; the panel shows the weights in use and each category's share of the total
-- Dark mode for the panel, button, popup and options page. "Auto" follows GitHub's theme on
-  repository pages and the system setting elsewhere; Light or Dark can be forced in the options
-- Optional GitHub personal access token in the options: raises the API limits; stored only on
-  this device, validated, shown masked and read only by the background script
-- Per-repository analysis cache (6 hours, up to 30 repositories) with a "Clear cache" option;
-  "Analyze Repository" in the popup always fetches fresh data
-- "Analyzed X ago" in the panel and in the popup
-- Archived repositories and forks are flagged in the analysis
-- After the extension is updated, open GitHub pages show a "reload this page" notice instead of
-  failing silently
-- GitHub Actions CI: lint, typecheck, tests with coverage, Chrome and Firefox builds
+- Exact issue, pull request and commit counts without a token (GitHub Search API and Link
+  headers) and with a token (GraphQL API). When the search limit is reached, figures are
+  estimated from the latest 100 items and the panel says so.
+- Custom category weights: presets (Balanced, Production dependency, Learning resource,
+  Trend watch) or per-category importance from 0 to 5, applied without new API requests.
+- Dark mode for the panel, button, popup and options page: Auto (follows GitHub or the
+  system), Light or Dark.
+- Optional GitHub personal access token, stored only on the device and used only by the
+  background script.
+- Per-repository analysis cache (6 hours, up to 30 repositories) and a "Clear cache" option.
+  "Analyze Repository" in the popup always fetches fresh data.
+- "Analyzed X ago" in the panel and the popup.
+- Archived repositories and forks are flagged.
+- A "reload this page" notice on open GitHub pages after the extension is updated.
+- GitHub Actions CI: lint, type check, tests with coverage, Chrome and Firefox builds.
 
 ### Changed
-- Unknown is not bad: a category without data is shown as "Not measurable" and left out of the
-  total (also with custom weights) instead of scoring zero
-- Inactivity adjustment: community and maintenance describe a project's whole history, so a
-  repository abandoned for years kept a high score. The total is now scaled down progressively
-  after one year without pushes (down to half after two years) and halved for archived
-  repositories, and the panel says why. Calibrated on 16 real repositories: abandoned and archived
-  projects now score ~34-38 instead of 68-75, while active, slowly maintained and stable
-  "finished" libraries are unchanged
-- Activity is measured from the latest commit on the default branch instead of the last push to
-  any branch: pushes by bots or to other branches made long-abandoned projects look recent
-  (request/request: pushed 836 days ago, last commit 2481 days ago)
+- Categories without data are shown as "Not measurable" and left out of the total.
+- The total is reduced after one year without commits, down to half at two years, and halved
+  for archived repositories. The panel shows the reason.
+- Activity is measured from the latest commit on the default branch.
 - Projects that take contributions outside GitHub (issues disabled, pull requests closed
-  without merging, as in gcc-mirror/gcc and git/git) no longer get a near-zero maintenance
-  score: their merge rate is not measured, and the insights explain why
-- Maintenance rates measured on only a few issues or pull requests are moved towards a typical
-  value (75%, weighted as 5 items): one closed issue out of one no longer gives full marks, nor
-  one open issue out of one zero. Calibrated on 23 real repositories: the total changes by at
-  most ~5 points for very small samples, and not at all for large projects
-- Popularity scales up to ~100k stars (previously saturated at ~1.2k); contributor score scales
-  up to ~100 contributors (previously saturated at 7)
-- Maintenance is based on issue closure rate, pull request merge rate and licensing; recent
-  commits only count towards Activity
-- Very large repositories are analyzed even when GitHub refuses some lists (contributors, pull
-  requests, commits); missing data is reported in the insights
-- Analyses run in the background script; concurrent requests for the same repository share one run
-- Panel visibility is per tab, and the popup shows the analysis of the repository open in the
-  current tab
-- The panel follows GitHub's in-page navigation
-- README presence and size come from the GitHub API instead of page scraping
-- GitHub system pages (settings, orgs, marketplace, ...) are no longer treated as repositories
-- Development: WXT 0.21, Vitest 5, TypeScript 6, ESLint 10; Node.js 22.12+ is required
-- Fewer permissions: the extension no longer requests `activeTab`, and its stylesheet is exposed
-  to github.com only
+  without merging) have no merge rate.
+- Maintenance rates measured on few issues or pull requests are adjusted towards a typical
+  value.
+- Popularity scales up to about 100k stars, the contributor score up to about 100
+  contributors.
+- Maintenance uses issue closure rate, pull request merge rate and license. Recent commits
+  count only towards Activity.
+- Very large repositories are analyzed even when GitHub refuses some lists. Missing data is
+  listed in the insights.
+- Analyses run in the background script. Concurrent requests for a repository share one run.
+- Panel visibility is per tab. The popup shows the analysis of the repository in the current
+  tab.
+- The panel follows GitHub's in-page navigation.
+- README presence and size come from the GitHub API.
+- GitHub system pages (settings, organizations, marketplace, ...) are not treated as
+  repositories.
+- Insights describe the repository instead of addressing its owner.
+- The extension no longer requests `activeTab`. Its stylesheet is exposed to github.com only.
+- Development: WXT 0.21, Vitest 5, TypeScript 6, ESLint 10. Node.js 22.12+ is required.
 
 ### Fixed
-- Activity used `updated_at`, which changes on stars and metadata edits; it now uses `pushed_at`
-- Issue resolution rate included pull requests and mixed sampled counts with repository totals;
-  open issue counts included open pull requests
-- Release frequency was computed as repository age divided by release count
-- Renamed or transferred repositories (e.g. facebook/react → react/react) are counted correctly
-- Empty repositories no longer fail the analysis
-- An analysis of one repository could be shown while viewing a different one
-- An invalid or missing score was displayed as 50/100; it now reads "not enough data"
-- The scoring methodology listed shares that did not add up to 100% and described popularity
-  as using forks
-- Insights compared category scores (out of 20) with percentage thresholds
-- Average issues per month could be `Infinity` for repositories created today
-- Not-found errors name the repository and suggest a token for private repositories
-- The panel could not be closed, and the button and panel scrolled away with the page, after the
-  upgrade to WXT 0.21; positioning and visibility no longer depend on host inline styles
-- The button and panel disappeared when GitHub replaced the page body during navigation
-- Opening the panel could show an old stored analysis instead of a fresh one
-- Results computed from estimates were cached for 6 hours; the cache is also cleared when the
-  token changes
-- Unknown recent-commit counts were reported as "no recent activity"
-- Empty repositories analyzed with a token reported a last update in 1970
-- Stars were counted as watchers for repositories without subscribers
-- Analyze in the popup failed silently when the page could not be reached
-- The options page overflowed in Chrome's narrow embedded options dialog
-- Health-indicator explanations ran on one line past their box and were unreadable; they now
-  wrap, and also open from the keyboard
+- Activity used `updated_at`, which also changes on stars and metadata edits.
+- The issue resolution rate counted pull requests and mixed sample counts with totals.
+- Release frequency was computed as repository age divided by release count.
+- Renamed or transferred repositories were counted incorrectly.
+- Empty repositories failed the analysis.
+- The analysis of another repository could be shown after navigating.
+- Invalid or missing scores were shown as 50/100.
+- The methodology card listed shares that did not add up to 100%.
+- Insights compared category scores (out of 20) with percentage thresholds.
+- Average issues per month could be `Infinity` for repositories created on the same day.
+- Not-found errors did not name the repository.
+- After the upgrade to WXT 0.21, the panel could not be closed and the button and panel
+  scrolled with the page.
+- The button and panel disappeared when GitHub replaced the page body.
+- Opening the panel could show an outdated stored analysis.
+- Estimated results were cached. The cache is now also cleared when the token changes.
+- Unknown recent-commit counts were reported as no recent activity.
+- Empty repositories analyzed with a token reported a last update in 1970.
+- Stars were counted as watchers for repositories without subscribers.
+- "Analyze" in the popup failed silently when the page could not be reached.
+- The options page overflowed Chrome's embedded options dialog.
+- Health indicator explanations did not wrap and could not be opened from the keyboard.
 - When GitHub did not return the contributors list, the community was scored as a single
-  contributor; it is now shown as not measurable and left out of the total
-- Indicators contradicted the scores: the documentation line ignored the wiki, maintenance
-  ignored the pull request merge rate, and fewer than 100 stars was marked as a weakness (in the
-  panel and the popup)
-- Insights addressed the repository owner ("your project", "consider recruiting...") instead
-  of someone evaluating it; "regular release schedule" no longer fires for many but far-apart
-  releases, and a missing GitHub release is informational
-- Counts use thousands separators; long repository names wrap in the panel and the popup
-- Text contrast in the light theme (green buttons, amber notes) and visible keyboard focus in the
-  panel, popup and options page; the options toggle has an accessible name
+  contributor.
+- Health indicators contradicted the category scores (wiki, merge rate, fewer than 100 stars).
+- "Regular releases" was reported for infrequent releases.
+- Counts had no thousands separators. Long repository names overflowed.
+- Insufficient text contrast in the light theme and no visible keyboard focus.
 
 ## [0.3.1] - 2025-05-12
 

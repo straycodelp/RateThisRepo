@@ -1,189 +1,71 @@
 # RateThisRepo
 
-A browser extension for analyzing GitHub repositories and providing quality metrics.
+Browser extension that scores the quality of GitHub repositories.
 
 ## Features
 
-- Analyzes GitHub repositories to provide quality metrics
-- Shows repository health indicators
-- Provides detailed scores for popularity, activity, community, maintenance, and documentation
-- Identifies strengths and areas for improvement
-- Offers comprehensive metrics with collapsible sections
-- Explains the scoring methodology
-- Customisable category weights with presets (e.g. "Production dependency", "Learning resource")
-- Light and dark themes, following GitHub's theme automatically
-- Optional GitHub token to raise the API rate limit, and a per-repository analysis cache
-- Works across multiple browsers (Chrome, Firefox, Edge)
+- Score out of 100 across five categories: popularity, activity, community, maintenance and
+  documentation. Categories without data are left out of the total.
+- Health indicators, strengths, points to consider and detailed metrics in a panel on the
+  repository page.
+- Custom category weights, with presets.
+- Light and dark themes; Auto follows GitHub.
+- Optional GitHub token for higher API limits; per-repository analysis cache.
+- Chrome, Edge and Firefox.
 
-For a detailed list of changes between versions, please see the [CHANGELOG](CHANGELOG.md).
+The scoring methodology is shown in the panel. Changes are listed in the
+[CHANGELOG](CHANGELOG.md).
 
-## Architecture
+## Requirements
 
-RateThisRepo is built with WXT (Web Extension Tools), providing a modern, type-safe framework for browser extensions.
+- Node.js 22.12+
+- pnpm 10+
 
-### Project Structure
-
-```
-ratethisrepo/
-├── src/                 # Source code
-│   ├── analysis/        # Analysis algorithms and insights
-│   ├── assets/          # CSS and other assets
-│   ├── entrypoints/     # Extension entrypoints
-│   │   ├── background.ts    # Service worker script
-│   │   ├── content/         # Content scripts
-│   │   ├── options/         # Options page
-│   │   └── popup/           # Browser action popup
-│   ├── interfaces/      # TypeScript interfaces
-│   ├── services/        # Core services (messaging, storage, state)
-│   ├── ui/              # UI components
-│   │   ├── components/  # Reusable UI components
-│   │   ├── helpers/     # UI helper functions
-│   │   └── services/    # UI services
-│   └── utils/           # Utility functions and constants
-├── public/              # Static assets
-│   └── icons/           # Extension icons
-├── tests/               # Test files
-│   └── unit/            # Unit tests
-├── .wxt/                # WXT generated files
-├── wxt.config.ts        # WXT configuration
-└── tsconfig.json        # TypeScript configuration
-```
-
-### Key Technical Features
-
-- **WXT Framework**: Modern build system and cross-browser compatibility
-- **Shadow DOM**: Complete UI isolation with encapsulated styles
-- **Tailwind CSS**: Utility-first styling with custom components
-- **TypeScript**: Type-safe development throughout the codebase
-- **Service Worker**: Reliable background processing with lifecycle management
-- **State Management**: Centralized state with event-based updates
-- **Messaging**: Type-safe communication between contexts
-
-## Development
-
-### Prerequisites
-
-- Node.js 22.12+ (required by WXT 0.21 and Vitest 5)
-- pnpm 10+ (we use pnpm as our package manager for faster, more reliable builds)
-
-### Setup
+## Commands
 
 ```bash
-# Install pnpm if you don't have it
-npm install -g pnpm
-
-# Install dependencies
 pnpm install
-```
-
-### Development Commands
-
-```bash
-# Development mode with hot reload
-pnpm dev
-
-# Development mode for Firefox
+pnpm dev                 # development build with hot reload (Chrome)
 pnpm dev:firefox
-
-# Build for production
-pnpm build
-
-# Build for Firefox
-pnpm build:firefox
-
-# Create distribution zip
-pnpm zip
-
-# Create Firefox distribution zip
+pnpm build               # production build: .output/chrome-mv3
+pnpm build:firefox       # .output/firefox-mv2
+pnpm zip                 # distribution archive
 pnpm zip:firefox
-
-# Check types without building
 pnpm check-types
-
-# Run tests
-pnpm test
-
-# Run tests with coverage
-pnpm test:coverage
-
-# Lint code
 pnpm lint
-
-# Fix linting issues
-pnpm lint:fix
+pnpm test
+pnpm test:coverage
 ```
 
-### Loading the Extension
+## Loading the extension
 
-#### Chrome/Edge
+**Chrome / Edge**: `pnpm build`, open `chrome://extensions` (or `edge://extensions`), enable
+Developer mode, choose "Load unpacked" and select `.output/chrome-mv3`.
 
-1. Run `pnpm build`
-2. Open Chrome/Edge and navigate to `chrome://extensions/` or `edge://extensions/`
-3. Enable "Developer mode"
-4. Click "Load unpacked"
-5. Select the `.output/chrome-mv3` folder from this project
+**Firefox**: `pnpm build:firefox`, open `about:debugging#/runtime/this-firefox`, choose
+"Load Temporary Add-on" and select any file in `.output/firefox-mv2`.
 
-#### Firefox
+## Project structure
 
-1. Run `pnpm build:firefox`
-2. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`
-3. Click "Load Temporary Add-on"
-4. Select any file in the `.output/firefox-mv2` folder
-
-## Styling Guidelines
-
-The extension uses TailwindCSS integrated with Shadow DOM for isolated styling. This approach prevents our styles from affecting the GitHub page and vice versa.
-
-### CSS Class Naming Convention
-
-- Use Tailwind utility classes for general styling (spacing, colors, layout)
-- Use `rtr-` prefixed classes for custom behaviors and components
-- Example: `<div class="flex items-center p-2 rtr-bg-success-light">...</div>`
-
-### Shadow DOM Integration
-
-- All UI components use WXT's `createShadowRootUi` with `cssInjectionMode: 'ui'`
-- Add `BUTTON_CLASSES.COMPONENT` to container elements for base styling
-- Set `overflow: visible` on shadow hosts to prevent animation clipping
-
-### Status Classes
-
-Use these semantic classes for consistent color coding:
-
-| Status | Text | Background | Light Background | Border |
-|--------|------|------------|------------------|--------|
-| Success | `rtr-success` | `rtr-bg-success` | `rtr-bg-success-light` | `rtr-border-success` |
-| Warning | `rtr-warning` | `rtr-bg-warning` | `rtr-bg-warning-light` | `rtr-border-warning` |
-| Error | `rtr-error` | `rtr-bg-error` | `rtr-bg-error-light` | `rtr-border-error` |
-
-### Animation Classes
-
-- `rtr-animate-pulse`: For pulsing animations
-- `rtr-button-active`: For active toggle state
-- `rtr-button-default`: For default toggle state
-
-### Component Styling
-
-- `rtr-component`: Base class for all containers in Shadow DOM
-- `rtr-button-container`: Container for buttons with proper spacing for animations
-- `rtr-tooltip`: Class for tooltips with standard styling
-- `rtr-bar`: Progress bar with transitions
-
-### How to Use
-
-Import the constants from `ui/styles/button-animations.ts`:
-
-```typescript
-import { BUTTON_CLASSES } from '@/ui/styles/button-animations';
-
-// In your component:
-container.classList.add(BUTTON_CLASSES.COMPONENT);
-button.classList.add(BUTTON_CLASSES.DEFAULT);
 ```
+src/
+├── analysis/      insight rules (strengths, points to consider)
+├── assets/        Tailwind stylesheet for the injected UI
+├── entrypoints/   background, content script, popup, options page
+├── interfaces/    shared types
+├── services/      messaging, storage, state, analysis runner
+├── ui/            panel and button components (Shadow DOM)
+└── utils/         GitHub API, snapshots, scoring, cache
+tests/unit/        Vitest unit tests
+```
+
+Built with [WXT](https://wxt.dev). The injected UI renders in Shadow DOM with Tailwind CSS,
+so it does not affect GitHub's styles. Analyses run in the background script, which is the
+only context that reads the token.
 
 ## Contributing
 
-Contributions are welcome! Please see our [contributing guidelines](CONTRIBUTING.md) for details.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
