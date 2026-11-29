@@ -14,16 +14,19 @@ export default defineConfig({
     action: {
       default_icon: {
         '16': 'icon/icon16.png',
+        '32': 'icon/icon32.png',
         '48': 'icon/icon48.png',
         '128': 'icon/icon128.png',
       },
       default_popup: 'popup.html',
     },
-    description: "Repository analyzer: because in repositories, it's not just size that matters",
-    homepage_url: 'https://github.com/LeonardoPuccio/RateThisRepo',
+    description:
+      "Because in repositories, it's not just size that matters. A quality score for any GitHub repository.",
+    homepage_url: 'https://github.com/straycodelp/RateThisRepo',
     host_permissions: ['*://github.com/*', '*://api.github.com/*'],
     icons: {
       '16': 'icon/icon16.png',
+      '32': 'icon/icon32.png',
       '48': 'icon/icon48.png',
       '128': 'icon/icon128.png',
     },
