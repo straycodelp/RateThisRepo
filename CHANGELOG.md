@@ -4,6 +4,9 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+### Fixed
+- "Points to consider" showed HTML tags around the weakest category name.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
