@@ -238,7 +238,7 @@ export class AnalysisPanel {
     header.innerHTML = `
       <h2 class="flex items-center text-xl font-semibold mt-6 mb-4 pb-2 border-b border-gray-200 text-gray-800">
         ${IconHelper.getSvgIconString('repo')}
-        <span class="ml-2"></span>
+        <span class="ml-2 min-w-0 [overflow-wrap:anywhere]"></span>
       </h2>
     `;
     const title = header.querySelector('span');

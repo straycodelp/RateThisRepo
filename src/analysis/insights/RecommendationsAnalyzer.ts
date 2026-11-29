@@ -4,32 +4,29 @@ import { evaluateRules, type InsightEntry, type InsightInputs, rateBelow } from 
 const RECOMMENDATION_RULES: InsightEntry[] = [
   // Documentation
   {
-    message:
-      "⚠️ The repository lacks a detailed description - add a clear explanation of the project's purpose",
+    message: "⚠️ No meaningful description - the project's purpose is not stated on GitHub",
     when: i => !i.description || i.description.length < 20,
   },
   [
     {
-      message:
-        '⚠️ Missing README file - add a comprehensive README to help users understand and use your project',
+      message: '⚠️ No README - there is no documentation on how to install or use the project',
       when: i => !i.hasReadme,
     },
     {
       message:
-        '⚠️ README is too brief - expand it to include installation, usage, and contribution guidelines',
+        '⚠️ Very short README (under 300 bytes) - installation and usage are probably not documented',
       when: i => i.readmeLength < 300,
     },
   ],
   {
-    message:
-      '⚠️ Consider adding a wiki or website for more detailed documentation as your contributor base grows',
+    message: '⚠️ No wiki or website - documentation is limited to the README',
     when: i => !i.hasWiki && !i.hasWebsite && i.contributorsCount > 3,
   },
 
   // License
   {
     message:
-      '⚠️ Missing a defined license - add one to clarify how others can use and contribute to your code',
+      '⚠️ No license - the terms of use are undefined, so reusing the code is legally unclear',
     when: i => !i.hasLicense,
   },
 
@@ -37,41 +34,39 @@ const RECOMMENDATION_RULES: InsightEntry[] = [
   [
     {
       message:
-        "⚠️ Repository hasn't been updated in more than 6 months - provide a status update or mark as archived if no longer maintained",
+        '⚠️ No code changes in more than 6 months - check whether the project is still maintained',
       when: i => i.daysSinceLastUpdate > 180,
     },
     {
-      message: '⚠️ Low recent activity - project may appear abandoned without regular updates',
+      message: '⚠️ Low recent activity - no code changes in the last 3 months',
       when: i => i.daysSinceLastUpdate > 90,
     },
   ],
 
   // Community
   {
-    message:
-      '⚠️ Single-contributor project - consider recruiting additional contributors for project sustainability',
-    when: i => i.contributorsCount < 2,
+    message: '⚠️ Single contributor - the project depends entirely on one person',
+    when: i => !i.contributorsUnavailable && i.contributorsCount < 2,
   },
   {
     message:
-      '⚠️ High bus factor risk - project depends heavily on a single contributor which is risky for a popular project',
-    when: i => i.busFactor === 1 && i.stars > 50,
+      '⚠️ High bus factor risk - most of the work comes from a single contributor, although the project is used by others',
+    when: i => !i.contributorsUnavailable && i.busFactor === 1 && i.stars > 50,
   },
 
   // Maintenance
   {
-    message:
-      '⚠️ Low issue resolution rate (<50%) - prioritize addressing open issues to improve user confidence',
+    message: '⚠️ Low issue resolution rate (<50%) - most reported issues are still open',
     when: i => rateBelow(i.issueResolutionRate, 50),
   },
   {
     message:
-      '⚠️ Backlog of open pull requests - review and address pending contributions to encourage further participation',
+      '⚠️ Backlog of open pull requests - more contributions are waiting than have been handled',
     when: i => i.openPRs > 5 && i.closedPRs < i.openPRs,
   },
   {
     message:
-      "⚠️ Open issues with no recent activity - triage issues and update status even if they can't be fixed immediately",
+      '⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed',
     when: i => i.openIssues > 0 && i.daysSinceLastUpdate > 90,
   },
 
@@ -79,12 +74,11 @@ const RECOMMENDATION_RULES: InsightEntry[] = [
   [
     {
       message:
-        '⚠️ No formal releases found - create tagged releases for better versioning and user adoption',
+        'ℹ️ No GitHub releases - versions may be published only as tags or on a package registry',
       when: i => i.releaseCount === 0 && i.daysSinceCreation > 90,
     },
     {
-      message:
-        '⚠️ Infrequent releases - consider more regular release cycles to provide users with stable versions',
+      message: '⚠️ Infrequent releases - more than 6 months between releases on average',
       when: i =>
         i.releaseCount > 0 &&
         i.avgReleaseFrequency !== 'N/A' &&

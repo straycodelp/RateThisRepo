@@ -36,7 +36,7 @@ export function describeInactivity(
 
   const months = Math.floor(daysSinceLastPush / DAYS_PER_MONTH);
   const period = months >= 24 ? `${Math.floor(months / 12)} years` : `${months} months`;
-  return `${prefix}: no code pushed for ${period}`;
+  return `${prefix}: no code changes for ${period}`;
 }
 
 /**

@@ -62,6 +62,7 @@ export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): In
     busFactor: m.busFactor,
     closedPRs: s.pullRequests.closed,
     contributorsCount: m.contributorsCount,
+    contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
     daysSinceCreation: m.daysSinceCreation,
     daysSinceLastUpdate: m.daysSinceLastPush,
     description: s.repo.description,
@@ -101,14 +102,17 @@ export function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
       score: details.popularity.toFixed(2),
     },
     {
-      description: 'Based on recency of pushes and development pace',
+      description: 'Based on recency of commits and development pace',
       name: 'Activity',
       score: details.activity.toFixed(2),
     },
     {
-      description: 'Based on contributor count, forks, and bus factor',
+      description:
+        details.community === null
+          ? 'Not measurable: GitHub did not return the contributors list'
+          : 'Based on contributor count, forks, and bus factor',
       name: 'Community',
-      score: details.community.toFixed(2),
+      score: details.community === null ? 'N/A' : details.community.toFixed(2),
     },
     {
       description:
@@ -132,6 +136,7 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
     archived: s.repo.archived,
     busFactor: m.busFactor,
     contributorsCount: m.contributorsCount,
+    contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
     daysSinceLastUpdate: m.daysSinceLastPush,
     description: s.repo.description,
     forks: s.repo.forks,
@@ -146,6 +151,19 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
     recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
     stars: s.repo.stars,
   };
+}
+
+/** Share (%) above which the measured maintenance rates count as good */
+const WELL_MAINTAINED_MIN_RATE = 50;
+
+/**
+ * Same inputs as the Maintenance category: the average of the rates that
+ * could be measured (issues closed, pull requests merged)
+ */
+export function isWellMaintained(resolutionRate: string, mergeRate: string): boolean {
+  const rates = [resolutionRate, mergeRate].map(parseFloat).filter(Number.isFinite);
+  if (rates.length === 0) return false;
+  return rates.reduce((sum, rate) => sum + rate, 0) / rates.length > WELL_MAINTAINED_MIN_RATE;
 }
 
 /** Below this share of merged pull requests, a project with issues disabled is a mirror */

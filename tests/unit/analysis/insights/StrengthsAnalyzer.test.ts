@@ -8,6 +8,7 @@ const plain: InsightInputs = {
   busFactor: 1,
   closedPRs: 0,
   contributorsCount: 1,
+  contributorsUnavailable: false,
   daysSinceCreation: 365,
   daysSinceLastUpdate: 60,
   description: 'A plain repository description',
@@ -35,6 +36,16 @@ describe('StrengthsAnalyzer', () => {
     expect(identify({})).toEqual([]);
   });
 
+  it('does not call many releases regular when they are far apart', () => {
+    expect(identify({ avgReleaseFrequency: '200', releaseCount: 6 })).toEqual([]);
+  });
+
+  it('claims no community strength without the contributors list', () => {
+    expect(
+      identify({ busFactor: 5, contributorsCount: 500, contributorsUnavailable: true })
+    ).toEqual([]);
+  });
+
   it.each<[string, Partial<InsightInputs>, string]>([
     ['extreme popularity', { stars: 5001 }, 'Extremely popular'],
     ['high popularity', { stars: 1001 }, 'Highly popular'],
@@ -56,7 +67,11 @@ describe('StrengthsAnalyzer', () => {
     ],
     ['strong PR process', { closedPRs: 21, prMergeRate: '70.01' }, 'Strong pull request'],
     ['extensive releases', { releaseCount: 21 }, 'Extensive release history'],
-    ['regular releases', { releaseCount: 6 }, 'Regular release schedule'],
+    [
+      'regular releases',
+      { avgReleaseFrequency: '90', releaseCount: 6 },
+      'new versions at least every 3 months',
+    ],
     ['license', { hasLicense: true }, 'Clear licensing'],
     [
       'comprehensive docs',

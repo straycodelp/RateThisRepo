@@ -1,5 +1,6 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
+import { formatCount, type IndicatorStatus, popularityStatus } from '@/ui/helpers/indicator-status';
 import { applyPageTheme } from '@/ui/helpers/page-theme';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
 import { errorLog } from '@/utils/debug';
@@ -255,8 +256,12 @@ document.addEventListener('DOMContentLoaded', function () {
     indicators.innerHTML = '';
 
     // Add top 3 indicators
-    const indicatorsToShow = [
-      { name: 'Popularity', status: analysis.isPopular, value: `${analysis.metrics.stars} stars` },
+    const indicatorsToShow: Array<{ name: string; status: IndicatorStatus; value: string }> = [
+      {
+        name: 'Popularity',
+        status: popularityStatus(analysis),
+        value: `${formatCount(analysis.metrics.stars)} stars`,
+      },
       {
         name: 'Activity',
         status: analysis.isActive,
@@ -273,8 +278,12 @@ document.addEventListener('DOMContentLoaded', function () {
       const indicator = document.createElement('div');
       indicator.className = 'indicator';
 
-      const iconClass = ind.status ? 'indicator-success' : 'indicator-error';
-      const iconSymbol = ind.status ? '✓' : '✗';
+      const [iconClass, iconSymbol] =
+        ind.status === null
+          ? ['indicator-neutral', '–']
+          : ind.status
+            ? ['indicator-success', '✓']
+            : ['indicator-error', '✗'];
 
       const icon = document.createElement('div');
       icon.className = `indicator-icon ${iconClass}`;

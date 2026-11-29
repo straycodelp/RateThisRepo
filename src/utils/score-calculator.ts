@@ -138,7 +138,9 @@ export class ScoreCalculator {
     return clamp(base + bonus, 0, CATEGORY_MAX);
   }
 
-  private communityScore(): number {
+  private communityScore(): null | number {
+    // Unknown is not bad: without the contributors list the community is not measured
+    if (this.data.contributorsUnavailable) return null;
     const c = SCORING.community;
     const contributors = logScore(
       this.data.contributorsCount,

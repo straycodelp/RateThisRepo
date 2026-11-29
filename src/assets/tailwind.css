@@ -102,10 +102,14 @@
   overflow: visible;
 }
 
-/* Status color utilities - for consistent usage across components */
-.rtr-success { color: #2ea44f; }
-.rtr-warning { color: #f5a623; }
-.rtr-error { color: #d73a49; }
+/* Status text colors: darker in the light theme for readable contrast (4.5:1) */
+.rtr-success { color: #1a7f37; }
+.rtr-warning { color: #9a6700; }
+.rtr-error { color: #cf222e; }
+
+.rtr-dark .rtr-success { color: #3fb950; }
+.rtr-dark .rtr-warning { color: #d29922; }
+.rtr-dark .rtr-error { color: #f85149; }
 
 .rtr-bg-success { background-color: #2ea44f; }
 .rtr-bg-warning { background-color: #f5a623; }
@@ -153,7 +157,7 @@
 }
 
 .rtr-button-default {
-  background-color: #2ea44f;
+  background-color: #1a7f37;
   animation: rtr-pulse 2s infinite;
 }
 
@@ -182,9 +186,33 @@
  * Group hover selector for CSS-only tooltips
  * This allows tooltips to show on parent hover without JavaScript
  */
-.group:hover .rtr-tooltip {
+.group:hover .rtr-tooltip,
+.group:focus-within .rtr-tooltip {
   visibility: visible;
   opacity: 1;
+}
+
+/* Long explanations (health indicators): wrap inside a fixed width */
+.rtr-tooltip.rtr-tooltip-wrap {
+  width: 16rem;
+  max-width: 70vw;
+  padding: 6px 10px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.rtr-tooltip-arrow {
+  position: absolute;
+  top: 100%;
+  left: 12px;
+  border: 5px solid transparent;
+  border-top-color: var(--rtr-tooltip-bg);
+}
+
+/* Visible keyboard focus inside the panel */
+.rtr-component :focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
 }
 
 /* 

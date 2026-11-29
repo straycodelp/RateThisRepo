@@ -101,7 +101,7 @@ export class InsightsPanel {
     // Add header text
     const headerText = document.createElement('span');
     headerText.className = 'font-medium text-black';
-    headerText.textContent = 'Weaknesses';
+    headerText.textContent = 'Points to consider';
 
     // Assemble header
     header.appendChild(iconSpan);
@@ -116,7 +116,7 @@ export class InsightsPanel {
     const description = document.createElement('p');
     description.className = 'mb-3 text-gray-700';
     description.textContent =
-      'Based on our analysis, this repository is performing well in several areas, but there may be opportunities for improvement:';
+      'No clear weaknesses were found. These are the relatively weaker points:';
     body.appendChild(description);
 
     // Generate data-driven insights
@@ -185,7 +185,7 @@ export class InsightsPanel {
     const description = document.createElement('p');
     description.className = 'mb-3 text-gray-700';
     description.textContent =
-      "Our analysis identified these specific areas that could improve your repository's quality score:";
+      'These points lower the quality score or deserve a check before relying on the project:';
     improvementsBody.appendChild(description);
 
     // Create and populate the list with Tailwind classes
@@ -250,8 +250,7 @@ export class InsightsPanel {
     // Create and populate the paragraph
     const content = document.createElement('p');
     content.className = 'text-gray-800';
-    content.innerHTML =
-      "🏆 This repository is well-maintained and follows best practices. We didn't find any specific areas that need improvement. Keep up the great work!";
+    content.innerHTML = '🏆 No weaknesses found: the repository meets every check of the analysis.';
 
     // Assemble the card
     body.appendChild(content);
@@ -302,8 +301,7 @@ export class InsightsPanel {
     // Create description about strengths
     const description = document.createElement('p');
     description.className = 'mb-3 text-gray-700';
-    description.textContent =
-      "These positive aspects contribute to your repository's quality score:";
+    description.textContent = 'These positive aspects contribute to the quality score:';
     strengthsBody.appendChild(description);
 
     // Create and populate the list with Tailwind classes
@@ -357,46 +355,41 @@ export class InsightsPanel {
 
       if (score < 50) {
         insights.push(
-          `📊 The <strong>${lowestCategory.name}</strong> score (${lowestCategory.score}) is your lowest metric and significantly affects your overall rating`
+          `📊 <strong>${lowestCategory.name}</strong> is the weakest category (${lowestCategory.score}/20) and lowers the overall score the most`
         );
       } else if (score < 70) {
         insights.push(
-          `📊 Improving your <strong>${lowestCategory.name}</strong> score could have the biggest impact on your overall rating`
+          `📊 <strong>${lowestCategory.name}</strong> is the weakest category (${lowestCategory.score}/20)`
         );
       }
     }
 
     // Check specific metrics for improvement suggestions
     if (!data.hasWebsite) {
-      insights.push(
-        '🌐 Consider adding a project website or GitHub Pages to enhance repository visibility'
-      );
+      insights.push('🌐 No project website: documentation lives on GitHub only');
     }
 
-    if (data.metrics.contributors === 1) {
-      insights.push(
-        '👥 This appears to be a single-contributor project - consider welcoming additional collaborators to improve sustainability'
-      );
+    const communityMeasured = Number.isFinite(
+      parseFloat(data.categories.find(c => c.name === 'Community')?.score ?? '0')
+    );
+    if (communityMeasured && data.metrics.contributors === 1) {
+      insights.push('👥 A single contributor: the project depends on one person');
     }
 
     // Check commit patterns
     if (data.metrics.daysSinceLastUpdate > 30 && data.metrics.daysSinceLastUpdate < 90) {
-      insights.push(
-        '⏱️ Repository activity has slowed recently - regular updates help maintain user confidence'
-      );
+      insights.push('⏱️ Activity has slowed: no code changes in the last month');
     }
 
     // Check documentation
     if (data.hasReadme && data.readmeLength < 500) {
-      insights.push(
-        '📝 The README file is relatively short - consider expanding it with more detailed information'
-      );
+      insights.push('📝 The README is fairly short (under 500 bytes)');
     }
 
     // Check for releases
     if (data.metrics.releaseCount === 0) {
       insights.push(
-        '🏷️ No formal releases found - creating tagged releases helps users track versions'
+        '🏷️ No GitHub releases: versions may be published only as tags or on a package registry'
       );
     }
 
@@ -406,14 +399,12 @@ export class InsightsPanel {
       data.metrics.issueResolutionRate !== 'N/A' &&
       parseFloat(data.metrics.issueResolutionRate) < 70
     ) {
-      insights.push('🔍 Consider addressing open issues to improve your issue resolution rate');
+      insights.push('🔍 Under 70% of issues are closed, with several still open');
     }
 
     // If we couldn't generate any insights, add a general one
     if (insights.length === 0) {
-      insights.push(
-        "📈 This repository is doing well overall, but there's always room for incremental improvements"
-      );
+      insights.push('📈 No category stands out as weak');
     }
 
     return insights;

@@ -16,6 +16,8 @@ export interface InsightInputs {
   busFactor: number;
   closedPRs: number;
   contributorsCount: number;
+  /** True when GitHub did not return the contributors list (unknown, not zero) */
+  contributorsUnavailable: boolean;
   daysSinceCreation: number;
   /** Days since the last push */
   daysSinceLastUpdate: number;

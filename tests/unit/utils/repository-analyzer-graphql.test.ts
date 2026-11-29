@@ -333,6 +333,16 @@ describe('RepositoryAnalyzer with a token', () => {
     expect(result.recommendations.some(r => /outside GitHub/.test(r))).toBe(true);
   });
 
+  it('does not score the community when the contributors list fails', async () => {
+    const { GitHubApiError } = await import('@/utils/github-api');
+    rest.getContributors.mockRejectedValue(new GitHubApiError(500, 'Internal Server Error'));
+
+    const result = await new RepositoryAnalyzer('o', 'r', null, vi.fn()).analyze(NOW);
+
+    expect(result.categories.find(c => c.name === 'Community')?.score).toBe('N/A');
+    expect(result.recommendations.some(r => /Single contributor/.test(r))).toBe(false);
+  });
+
   it('keeps a low merge rate when the project uses GitHub issues', async () => {
     rest.getRepositoryData.mockResolvedValue({ ...defaultRestRepo(), has_issues: true });
     rest.getPullRequests.mockResolvedValue(

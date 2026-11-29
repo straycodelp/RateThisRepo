@@ -10,6 +10,7 @@ import {
   type DerivedMetrics,
   deriveMetrics,
   formatRate,
+  isWellMaintained,
   withExternalContributionWorkflow,
 } from './analysis-builders';
 import { GitHubAPI, GitHubApiError } from './github-api';
@@ -130,8 +131,9 @@ export class RepositoryAnalyzer {
       isArchived: s.repo.archived,
       isFork: s.repo.fork,
       isPopular: s.repo.stars > 100,
-      isWellDocumented: (m.hasReadme && m.readmeLength > 300) || (s.repo.hasWebsite && m.hasReadme),
-      isWellMaintained: resolutionRate !== 'N/A' && parseFloat(resolutionRate) > 50,
+      isWellDocumented:
+        m.hasReadme && (m.readmeLength > 300 || s.repo.hasWiki || s.repo.hasWebsite),
+      isWellMaintained: isWellMaintained(resolutionRate, s.pullRequests.mergeRate),
       metrics: {
         avgIssuesPerMonth: m.avgIssuesPerMonth,
         avgReleaseFrequency: m.avgReleaseFrequency,

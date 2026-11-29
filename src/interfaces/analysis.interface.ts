@@ -84,7 +84,8 @@ export interface ScoreCategory {
 
 export interface ScoreDetails {
   activity: number;
-  community: number;
+  /** null when not measurable (GitHub did not return the contributors list) */
+  community: null | number;
   documentation: number;
   /** null when not measurable (no issue or pull request data) */
   maintenance: null | number;
@@ -97,6 +98,8 @@ export interface ScoreInputs {
   archived?: boolean;
   busFactor: number;
   contributorsCount: number;
+  /** True when GitHub did not return the contributors list (unknown, not zero) */
+  contributorsUnavailable?: boolean;
   /** Days since the last push to the repository (not metadata updates) */
   daysSinceLastUpdate: number;
   description: null | string;

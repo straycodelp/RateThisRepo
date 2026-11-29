@@ -12,7 +12,8 @@ const CATEGORY_METHODOLOGY: Array<{ description: string; name: string }> = [
     name: 'Popularity',
   },
   {
-    description: 'How recently code was pushed, plus the number of commits in the last 30 days.',
+    description:
+      'How recently code was committed on the default branch, plus the number of commits in the last 30 days.',
     name: 'Activity',
   },
   {
@@ -26,7 +27,8 @@ const CATEGORY_METHODOLOGY: Array<{ description: string; name: string }> = [
     name: 'Maintenance',
   },
   {
-    description: 'README presence and length, a wiki or website, and the repository description.',
+    description:
+      'README presence and length (full marks from 500 bytes), a wiki (enabled on GitHub, even if empty) or a website, and the repository description.',
     name: 'Documentation',
   },
 ];
@@ -124,8 +126,9 @@ function overviewText(categories: ScoreCategory[], weighting?: ScoreWeighting): 
     hasUnmeasurable
       ? 'Categories without data are left out and the total is computed on the others.'
       : '',
+    'Popularity and community measure size and adoption: with the default weights they make up 40% of the total, so small, well-kept projects score lower than large ones.',
     'Weights can be changed in the extension options.',
-    'Projects without pushes for over a year are scaled down progressively (down to half the score after two years, or immediately when archived): their history no longer reflects their current state.',
+    'Projects without code changes for over a year are scaled down progressively (down to half the score after two years, or immediately when archived): their history no longer reflects their current state.',
   ]
     .filter(Boolean)
     .join(' ');

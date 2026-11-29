@@ -44,12 +44,12 @@ describe('describeInactivity', () => {
     );
   });
 
-  it('explains long periods without pushes in years or months', () => {
+  it('explains long periods without code changes in years or months', () => {
     expect(describeInactivity(0.5, 836, false)).toBe(
-      'Adjusted for inactivity (×0.50): no code pushed for 2 years'
+      'Adjusted for inactivity (×0.50): no code changes for 2 years'
     );
     expect(describeInactivity(0.84, 480, false)).toBe(
-      'Adjusted for inactivity (×0.84): no code pushed for 15 months'
+      'Adjusted for inactivity (×0.84): no code changes for 15 months'
     );
   });
 });

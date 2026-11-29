@@ -170,8 +170,13 @@
       border-radius: 50%;
     }
     
+    input:focus-visible + .toggle-slider {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
     input:checked + .toggle-slider {
-      background-color: #2ea44f;
+      background-color: #1a7f37;
     }
     
     input:checked + .toggle-slider:before {
@@ -179,7 +184,7 @@
     }
     
     .save-button {
-      background-color: #2ea44f;
+      background-color: #1a7f37;
       color: white;
       border: none;
       border-radius: 6px;
@@ -191,7 +196,7 @@
     }
     
     .save-button:hover {
-      background-color: #2c974b;
+      background-color: #176f30;
     }
     
     .status {
@@ -322,11 +327,12 @@
     
     <div class="option-row">
       <div>
-        <div class="option-label">Show Floating Button</div>
-        <div class="option-description">Display the floating action button on GitHub repository pages</div>
+        <div class="option-label" id="show-floating-button-label">Show Floating Button</div>
+        <div class="option-description" id="show-floating-button-description">Display the floating action button on GitHub repository pages</div>
       </div>
       <label class="toggle-switch">
-        <input type="checkbox" id="show-floating-button" checked>
+        <input type="checkbox" id="show-floating-button" checked
+          aria-labelledby="show-floating-button-label" aria-describedby="show-floating-button-description">
         <span class="toggle-slider"></span>
       </label>
     </div>
@@ -374,9 +380,9 @@
       <div>
         <div class="option-label">Personal Access Token (optional)</div>
         <div class="option-description">
-          Results are the same with or without a token. Without one, GitHub's public limits allow
-          about 10 analyses per hour and at most 2 per minute (beyond that, issue and pull request
-          figures are estimated). A token raises the limits to thousands of analyses.
+          A token is not needed for exact results, within GitHub's public limits: about 10 analyses
+          per hour and at most 2 per minute. Beyond that, issue and pull request figures are
+          estimated and the panel says so. A token raises the limits to thousands of analyses.
           No scopes are needed for public repositories:
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">create a fine-grained token</a>
           with public read-only access. The token is stored only on this device and sent only to api.github.com.

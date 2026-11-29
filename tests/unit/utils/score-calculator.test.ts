@@ -179,9 +179,16 @@ describe('ScoreCalculator', () => {
 
   describe('community', () => {
     it('keeps rewarding contributors beyond a handful', () => {
-      const few = calc({ contributorsCount: 7 }).details.community;
-      const many = calc({ contributorsCount: 60 }).details.community;
+      const few = calc({ contributorsCount: 7 }).details.community ?? 0;
+      const many = calc({ contributorsCount: 60 }).details.community ?? 0;
       expect(many).toBeGreaterThan(few + 2);
+    });
+
+    it('is not measurable without the contributors list', () => {
+      const result = calc({ busFactor: 1, contributorsCount: 0, contributorsUnavailable: true });
+      expect(result.details.community).toBeNull();
+      // The total is computed over the other categories
+      expect(Number.isFinite(parseFloat(result.total))).toBe(true);
     });
 
     it('caps the contributor component at 10', () => {

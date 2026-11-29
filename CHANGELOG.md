@@ -82,6 +82,19 @@ All notable changes to the RateThisRepo extension will be documented in this fil
 - Stars were counted as watchers for repositories without subscribers
 - Analyze in the popup failed silently when the page could not be reached
 - The options page overflowed in Chrome's narrow embedded options dialog
+- Health-indicator explanations ran on one line past their box and were unreadable; they now
+  wrap, and also open from the keyboard
+- When GitHub did not return the contributors list, the community was scored as a single
+  contributor; it is now shown as not measurable and left out of the total
+- Indicators contradicted the scores: the documentation line ignored the wiki, maintenance
+  ignored the pull request merge rate, and fewer than 100 stars was marked as a weakness (in the
+  panel and the popup)
+- Insights addressed the repository owner ("your project", "consider recruiting...") instead
+  of someone evaluating it; "regular release schedule" no longer fires for many but far-apart
+  releases, and a missing GitHub release is informational
+- Counts use thousands separators; long repository names wrap in the panel and the popup
+- Text contrast in the light theme (green buttons, amber notes) and visible keyboard focus in the
+  panel, popup and options page; the options toggle has an accessible name
 
 ## [0.3.1] - 2025-05-12
 

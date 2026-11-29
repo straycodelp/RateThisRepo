@@ -23,20 +23,20 @@ const STRENGTH_RULES: InsightEntry[] = [
   [
     {
       message: '👥 Exceptional contributor base with a large number of developers',
-      when: i => i.contributorsCount > 20,
+      when: i => !i.contributorsUnavailable && i.contributorsCount > 20,
     },
     {
       message: '👥 Strong contributor base with multiple developers contributing to the codebase',
-      when: i => i.contributorsCount > 10,
+      when: i => !i.contributorsUnavailable && i.contributorsCount > 10,
     },
     {
       message: '👥 Healthy contributor community with shared project ownership',
-      when: i => i.contributorsCount > 5 && i.busFactor > 1,
+      when: i => !i.contributorsUnavailable && i.contributorsCount > 5 && i.busFactor > 1,
     },
   ],
   {
     message: '🚌 Low bus factor risk - development is well-distributed among contributors',
-    when: i => i.busFactor >= 3,
+    when: i => !i.contributorsUnavailable && i.busFactor >= 3,
   },
 
   // Activity
@@ -79,8 +79,11 @@ const STRENGTH_RULES: InsightEntry[] = [
       when: i => i.releaseCount > 20,
     },
     {
-      message: '🚀 Regular release schedule showing project maintenance',
-      when: i => i.releaseCount > 5,
+      message: '🚀 Several releases published, with new versions at least every 3 months',
+      when: i =>
+        i.releaseCount > 5 &&
+        i.avgReleaseFrequency !== 'N/A' &&
+        parseInt(i.avgReleaseFrequency, 10) <= 90,
     },
   ],
 
