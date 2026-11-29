@@ -1,8 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+
 import type { ExtensionMessage, MessageResponse } from '@/interfaces/messaging.interface';
 
 import { ACTIONS } from '@/utils/constants';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
 
 // Mock config to avoid console output in tests
 vi.mock('@/utils/config', () => ({

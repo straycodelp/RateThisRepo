@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
@@ -13,10 +13,8 @@ export class AdvancedMetricsCard {
    * @param data Analysis result data
    */
   constructor(data: AnalysisResult) {
-    // Create table with advanced metrics
     const tableElement = this.createMetricsTable(data);
 
-    // Create the collapsible card
     this.card = new CollapsibleCard(
       'Advanced Metrics',
       tableElement,
@@ -39,15 +37,13 @@ export class AdvancedMetricsCard {
    * @returns Table element with all metrics
    */
   private createMetricsTable(data: AnalysisResult): HTMLElement {
-    // Create table container with Tailwind classes
     const tableContainer = document.createElement('div');
     tableContainer.className = 'w-full text-black';
 
     const table = document.createElement('table');
     table.className = 'w-full border-collapse';
 
-    // Define metrics with fallbacks for missing data
-    const advancedMetrics = [
+    const advancedMetrics: Array<[label: string, value: string]> = [
       ['Issue Resolution Rate', data.metrics.issueResolutionRate || 'N/A'],
       ['PR Merge Rate', data.metrics.prMergeRate || 'N/A'],
       [
@@ -72,7 +68,6 @@ export class AdvancedMetricsCard {
       ['Has Website', data.hasWebsite ? 'Yes' : 'No'],
     ];
 
-    // Add all metrics to the table with Tailwind classes
     advancedMetrics.forEach(([key, value], index) => {
       const row = document.createElement('tr');
       row.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';

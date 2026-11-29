@@ -1,21 +1,53 @@
+import { type SnapshotSource } from './snapshot.interface';
+
 export interface AnalysisResult {
   activityMessage: string;
+  /** ISO date of the analysis; set when the result is served from the cache */
+  analyzedAt?: string;
   categories: ScoreCategory[];
   description: null | string;
   hasCommunity: boolean;
   hasReadme: boolean;
   hasWebsite: boolean;
   hasWiki: boolean;
+  /**
+   * Factor (0.5-1) applied to the total score for long inactivity or archiving.
+   * Optional: analyses stored by older versions do not include it.
+   */
+  inactivityFactor?: number;
   isActive: boolean;
+  /** Optional: analyses stored by older versions do not include it */
+  isArchived?: boolean;
+  /** Optional: analyses stored by older versions do not include it */
+  isFork?: boolean;
   isPopular: boolean;
   isWellDocumented: boolean;
   isWellMaintained: boolean;
   metrics: RepositoryMetrics;
+  /**
+   * True when issue and pull request figures are repository-wide totals,
+   * false when estimated from recent items. Optional for older analyses.
+   */
+  metricsExact?: boolean;
+  /**
+   * Where the metrics come from: 'graphql' (token, exact totals) or 'rest'
+   * (no token, issue/PR figures estimated from recent items).
+   * Optional: analyses stored by older versions do not include it.
+   */
+  metricsSource?: SnapshotSource;
   readmeLength: number;
   recommendations: string[];
   repoName: string;
   score: string;
+  /**
+   * Raw inputs used to compute the score, so it can be recomputed
+   * (e.g. with custom weights) without new API calls.
+   * Optional: analyses stored by older versions do not include it.
+   */
+  scoreInputs?: ScoreInputs;
   strengths: string[];
+  /** Set when the displayed score was computed with the user's category weights */
+  weighting?: ScoreWeighting;
 }
 
 export interface RepositoryMetrics {
@@ -46,12 +78,56 @@ export interface ScoreCategory {
   description: string;
   name: string;
   score: string;
+  /** Share of the total score (percent) under the current weights */
+  weight?: number;
 }
 
 export interface ScoreDetails {
   activity: number;
-  community: number;
+  /** null when not measurable (GitHub did not return the contributors list) */
+  community: null | number;
   documentation: number;
-  maintenance: number;
+  /** null when not measurable (no issue or pull request data) */
+  maintenance: null | number;
   popularity: number;
+}
+
+/** Raw metrics the score is computed from */
+export interface ScoreInputs {
+  /** Archived (read-only) repositories get the full inactivity adjustment */
+  archived?: boolean;
+  busFactor: number;
+  contributorsCount: number;
+  /** True when GitHub did not return the contributors list (unknown, not zero) */
+  contributorsUnavailable?: boolean;
+  /** Days since the latest commit on the default branch (last push when unknown) */
+  daysSinceLastUpdate: number;
+  description: null | string;
+  forks: number;
+  hasReadme: boolean;
+  hasWebsite: boolean;
+  hasWiki: boolean;
+  issueResolutionRate: string;
+  /**
+   * Issues the resolution rate is based on (open + closed). Optional: inputs
+   * stored by older versions do not include it, and their rate is used as is
+   */
+  issuesCount?: number;
+  license: boolean;
+  prMergeRate: string;
+  /** Closed pull requests the merge rate is based on (optional, as issuesCount) */
+  prsClosedCount?: number;
+  readmeLength: number;
+  recentCommits: number;
+  /** True when GitHub did not return the commit list (unknown, not zero) */
+  recentCommitsUnavailable?: boolean;
+  stars: number;
+}
+
+/** Describes the category weights a score was computed with */
+export interface ScoreWeighting {
+  /** True for the default (equal) weights */
+  isDefault: boolean;
+  /** Preset name, or "Custom weights" */
+  label: string;
 }

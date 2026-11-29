@@ -1,3 +1,92 @@
+import { evaluateRules, type InsightEntry, type InsightInputs, rateBelow } from './insight-rules';
+
+/** Recommendations in display order; arrays are tiers where only the first match applies */
+const RECOMMENDATION_RULES: InsightEntry[] = [
+  // Documentation
+  {
+    message: "⚠️ No meaningful description - the project's purpose is not stated on GitHub",
+    when: i => !i.description || i.description.length < 20,
+  },
+  [
+    {
+      message: '⚠️ No README - there is no documentation on how to install or use the project',
+      when: i => !i.hasReadme,
+    },
+    {
+      message:
+        '⚠️ Very short README (under 300 bytes) - installation and usage are probably not documented',
+      when: i => i.readmeLength < 300,
+    },
+  ],
+  {
+    message: '⚠️ No wiki or website - documentation is limited to the README',
+    when: i => !i.hasWiki && !i.hasWebsite && i.contributorsCount > 3,
+  },
+
+  // License
+  {
+    message:
+      '⚠️ No license - the terms of use are undefined, so reusing the code is legally unclear',
+    when: i => !i.hasLicense,
+  },
+
+  // Activity
+  [
+    {
+      message:
+        '⚠️ No code changes in more than 6 months - check whether the project is still maintained',
+      when: i => i.daysSinceLastUpdate > 180,
+    },
+    {
+      message: '⚠️ Low recent activity - no code changes in the last 3 months',
+      when: i => i.daysSinceLastUpdate > 90,
+    },
+  ],
+
+  // Community
+  {
+    message: '⚠️ Single contributor - the project depends entirely on one person',
+    when: i => !i.contributorsUnavailable && i.contributorsCount < 2,
+  },
+  {
+    message:
+      '⚠️ High bus factor risk - most of the work comes from a single contributor, although the project is used by others',
+    when: i => !i.contributorsUnavailable && i.busFactor === 1 && i.stars > 50,
+  },
+
+  // Maintenance
+  {
+    message: '⚠️ Low issue resolution rate (<50%) - most reported issues are still open',
+    when: i => rateBelow(i.issueResolutionRate, 50),
+  },
+  {
+    message:
+      '⚠️ Backlog of open pull requests - more contributions are waiting than have been handled',
+    when: i => i.openPRs > 5 && i.closedPRs < i.openPRs,
+  },
+  {
+    message:
+      '⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed',
+    when: i => i.openIssues > 0 && i.daysSinceLastUpdate > 90,
+  },
+
+  // Releases
+  [
+    {
+      message:
+        'ℹ️ No GitHub releases - versions may be published only as tags or on a package registry',
+      when: i => i.releaseCount === 0 && i.daysSinceCreation > 90,
+    },
+    {
+      message: '⚠️ Infrequent releases - more than 6 months between releases on average',
+      when: i =>
+        i.releaseCount > 0 &&
+        i.avgReleaseFrequency !== 'N/A' &&
+        parseInt(i.avgReleaseFrequency, 10) > 180,
+    },
+  ],
+];
+
 /**
  * RecommendationsAnalyzer identifies areas for improvement in a GitHub repository
  * based on various metrics and characteristics.
@@ -5,134 +94,9 @@
 export class RecommendationsAnalyzer {
   /**
    * Generate repository improvement recommendations
-   * @param description Repository description
-   * @param hasReadme Whether the repository has a README
-   * @param readmeLength Length of the README content
-   * @param hasWiki Whether the repository has a wiki
-   * @param hasWebsite Whether the repository has a website
-   * @param contributorsCount Number of contributors
-   * @param busFactor Bus factor value
-   * @param stars Repository star count
-   * @param issueResolutionRate Issue resolution rate as a string percentage
-   * @param openPRs Number of open pull requests
-   * @param closedPRs Number of closed pull requests
-   * @param openIssues Number of open issues
-   * @param daysSinceLastUpdate Days since last repository update
-   * @param releaseCount Number of releases
-   * @param daysSinceCreation Days since repository creation
-   * @param avgReleaseFrequency Average days between releases
-   * @param hasLicense Whether the repository has a license
-   * @returns Array of recommendation descriptions
+   * @returns Recommendation descriptions, in display order
    */
-  public static generate(
-    description: null | string,
-    hasReadme: boolean,
-    readmeLength: number,
-    hasWiki: boolean,
-    hasWebsite: boolean,
-    contributorsCount: number,
-    busFactor: number,
-    stars: number,
-    issueResolutionRate: string,
-    openPRs: number,
-    closedPRs: number,
-    openIssues: number,
-    daysSinceLastUpdate: number,
-    releaseCount: number,
-    daysSinceCreation: number,
-    avgReleaseFrequency: string,
-    hasLicense: boolean
-  ): string[] {
-    const recommendations: string[] = [];
-
-    // Documentation recommendations
-    if (!description || description.length < 20) {
-      recommendations.push(
-        "⚠️ The repository lacks a detailed description - add a clear explanation of the project's purpose"
-      );
-    }
-
-    if (!hasReadme) {
-      recommendations.push(
-        '⚠️ Missing README file - add a comprehensive README to help users understand and use your project'
-      );
-    } else if (readmeLength < 300) {
-      recommendations.push(
-        '⚠️ README is too brief - expand it to include installation, usage, and contribution guidelines'
-      );
-    }
-
-    if (!hasWiki && !hasWebsite && contributorsCount > 3) {
-      recommendations.push(
-        '⚠️ Consider adding a wiki or website for more detailed documentation as your contributor base grows'
-      );
-    }
-
-    // License recommendations
-    if (!hasLicense) {
-      recommendations.push(
-        '⚠️ Missing a defined license - add one to clarify how others can use and contribute to your code'
-      );
-    }
-
-    // Activity recommendations
-    if (daysSinceLastUpdate > 180) {
-      recommendations.push(
-        "⚠️ Repository hasn't been updated in more than 6 months - provide a status update or mark as archived if no longer maintained"
-      );
-    } else if (daysSinceLastUpdate > 90) {
-      recommendations.push(
-        '⚠️ Low recent activity - project may appear abandoned without regular updates'
-      );
-    }
-
-    // Community recommendations
-    if (contributorsCount < 2) {
-      recommendations.push(
-        '⚠️ Single-contributor project - consider recruiting additional contributors for project sustainability'
-      );
-    }
-
-    if (busFactor === 1 && stars > 50) {
-      recommendations.push(
-        '⚠️ High bus factor risk - project depends heavily on a single contributor which is risky for a popular project'
-      );
-    }
-
-    // Maintenance recommendations
-    if (issueResolutionRate !== 'N/A' && parseFloat(issueResolutionRate) < 50) {
-      recommendations.push(
-        '⚠️ Low issue resolution rate (<50%) - prioritize addressing open issues to improve user confidence'
-      );
-    }
-
-    if (openPRs > 5 && closedPRs < openPRs) {
-      recommendations.push(
-        '⚠️ Backlog of open pull requests - review and address pending contributions to encourage further participation'
-      );
-    }
-
-    if (openIssues > 0 && daysSinceLastUpdate > 90) {
-      recommendations.push(
-        "⚠️ Open issues with no recent activity - triage issues and update status even if they can't be fixed immediately"
-      );
-    }
-
-    // Release recommendations
-    if (releaseCount === 0 && daysSinceCreation > 90) {
-      recommendations.push(
-        '⚠️ No formal releases found - create tagged releases for better versioning and user adoption'
-      );
-    } else if (
-      releaseCount > 0 &&
-      avgReleaseFrequency !== 'N/A' &&
-      parseInt(avgReleaseFrequency) > 180
-    ) {
-      recommendations.push(
-        '⚠️ Infrequent releases - consider more regular release cycles to provide users with stable versions'
-      );
-    }
-
-    return recommendations;
+  public static generate(inputs: InsightInputs): string[] {
+    return evaluateRules(RECOMMENDATION_RULES, inputs);
   }
 }

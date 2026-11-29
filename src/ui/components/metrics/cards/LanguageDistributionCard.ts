@@ -1,4 +1,4 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
@@ -13,10 +13,8 @@ export class LanguageDistributionCard {
    * @param data Analysis result data
    */
   constructor(data: AnalysisResult) {
-    // Create table with language distribution
     const tableElement = this.createLanguageTable(data);
 
-    // Create the collapsible card
     this.card = new CollapsibleCard(
       'Language Distribution',
       tableElement,
@@ -48,14 +46,12 @@ export class LanguageDistributionCard {
    * @returns Table element with language distribution
    */
   private createLanguageTable(data: AnalysisResult): HTMLElement {
-    // Create table container with Tailwind classes
     const tableContainer = document.createElement('div');
     tableContainer.className = 'w-full text-black';
 
     const table = document.createElement('table');
     table.className = 'w-full border-collapse';
 
-    // Check if we have language data
     if (!data.metrics.languages || Object.keys(data.metrics.languages).length === 0) {
       const row = document.createElement('tr');
       const cell = document.createElement('td');
@@ -67,7 +63,6 @@ export class LanguageDistributionCard {
       return tableContainer;
     }
 
-    // Create header row with Tailwind classes
     const headerRow = document.createElement('tr');
     headerRow.className = 'bg-gray-100 border-b border-gray-200';
 
@@ -83,14 +78,12 @@ export class LanguageDistributionCard {
     headerRow.appendChild(percentageHeader);
     table.appendChild(headerRow);
 
-    // Sort languages by percentage (descending)
     const sortedLanguages = Object.entries(data.metrics.languages).sort((a, b) => {
       const percentA = parseFloat(a[1]);
       const percentB = parseFloat(b[1]);
       return percentB - percentA;
     });
 
-    // Add language rows with Tailwind classes
     sortedLanguages.forEach(([language, percentage], index) => {
       const row = document.createElement('tr');
       row.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';

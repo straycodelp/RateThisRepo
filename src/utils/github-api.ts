@@ -1,12 +1,17 @@
 import {
-  CommitData,
-  ContributorData,
-  IssueData,
-  LanguageData,
-  PullRequestData,
-  ReleaseData,
-  RepositoryData,
+  type CommitData,
+  type ContributorData,
+  type IssueData,
+  type LanguageData,
+  type PullRequestData,
+  type ReadmeData,
+  type ReleaseData,
+  type RepositoryData,
 } from '@/interfaces/repository.interface';
+
+import { countFromPagedResponse } from './github-pagination';
+
+export const GITHUB_API_BASE = 'https://api.github.com';
 
 /**
  * GitHubAPI class for handling GitHub API requests
@@ -23,67 +28,53 @@ export class GitHubAPI {
   }
 
   /**
-   * Fetch data from GitHub API
-   * @param endpoint API endpoint path
-   * @returns Promise with the response data
+   * Exact number of commits on the default branch since a date.
+   * One request: with one commit per page, the last page number is the count.
    */
-  public async fetchEndpoint<T>(endpoint: string): Promise<T> {
+  public async countCommitsSince(since: Date): Promise<number> {
+    const params = new URLSearchParams({ per_page: '1', since: since.toISOString() });
     try {
-      const headers = new Headers();
-
-      // Add authorization if token is provided
-      if (this.personalAccessToken) {
-        headers.append('Authorization', `token ${this.personalAccessToken}`);
-      }
-
-      const response = await fetch(
-        `https://api.github.com/repos/${this.username}/${this.repoName}${endpoint}`,
-        {
-          headers: headers,
-        }
-      );
-
-      // Handle rate limiting specifically
-      if (response.status === 403) {
-        const rateLimitRemaining = response.headers.get('X-RateLimit-Remaining');
-        const rateLimitReset = response.headers.get('X-RateLimit-Reset');
-
-        if (rateLimitRemaining === '0') {
-          const resetDate = new Date(parseInt(rateLimitReset || '0') * 1000);
-          const minutesUntilReset = Math.round(
-            (resetDate.getTime() - new Date().getTime()) / 60000
-          );
-
-          throw new Error(
-            `GitHub API rate limit exceeded. The limit will reset in approximately ${minutesUntilReset} minutes.`
-          );
-        }
-      }
-
-      if (!response.ok) throw new Error(`API Error: ${response.status}`);
-      return (await response.json()) as T;
+      const response = await this.request(`${this.repoUrl()}/commits?${params}`);
+      const page = (await response.json()) as unknown[];
+      return countFromPagedResponse(response.headers.get('Link'), page.length);
     } catch (error) {
-      console.error(
-        `Error in API request: ${error instanceof Error ? error.message : 'Unknown error'}`
-      );
+      // 409 Conflict: the repository is empty
+      if (error instanceof GitHubApiError && error.status === 409) return 0;
       throw error;
     }
   }
 
   /**
-   * Fetch repository commits
-   * @returns Promise with commits data
+   * Fetch data from GitHub API
+   * @param endpoint API endpoint path
+   * @returns Promise with the response data (null for 204 No Content)
+   * @throws GitHubApiError with the HTTP status on non-2xx responses
    */
-  public async getCommits(): Promise<CommitData[]> {
-    return this.fetchEndpoint<CommitData[]>('/commits?per_page=100');
+  public async fetchEndpoint<T>(endpoint: string): Promise<T> {
+    const response = await this.request(`${this.repoUrl()}${endpoint}`);
+    // e.g. /contributors of an empty repository
+    if (response.status === 204) return null as T;
+    return (await response.json()) as T;
   }
 
   /**
    * Fetch repository contributors
-   * @returns Promise with contributors data
+   * @returns Contributors (empty for empty repositories), or null when GitHub
+   *   refuses to list them because the repository history is too large
    */
-  public async getContributors(): Promise<ContributorData[]> {
-    return this.fetchEndpoint<ContributorData[]>('/contributors?per_page=100');
+  public async getContributors(): Promise<ContributorData[] | null> {
+    try {
+      return (
+        (await this.fetchEndpoint<ContributorData[] | null>('/contributors?per_page=100')) ?? []
+      );
+    } catch (error) {
+      const tooLarge =
+        error instanceof GitHubApiError &&
+        !error.isRateLimit &&
+        (error.status === 403 || error.status === 422);
+      if (tooLarge) return null;
+      throw error;
+    }
   }
 
   /**
@@ -103,11 +94,43 @@ export class GitHubAPI {
   }
 
   /**
+   * Date of the latest commit on the default branch
+   * @returns ISO date, or null for an empty repository
+   */
+  public async getLatestCommitDate(): Promise<null | string> {
+    try {
+      const commits = await this.fetchEndpoint<CommitData[] | null>('/commits?per_page=1');
+      const commit = commits?.[0]?.commit as
+        undefined | { author?: { date?: string }; committer?: { date?: string } };
+      return commit?.committer?.date ?? commit?.author?.date ?? null;
+    } catch (error) {
+      // 409 Conflict: the repository is empty
+      if (error instanceof GitHubApiError && error.status === 409) return null;
+      throw error;
+    }
+  }
+
+  /**
    * Fetch repository pull requests
    * @returns Promise with pull requests data
    */
   public async getPullRequests(): Promise<PullRequestData[]> {
     return this.fetchEndpoint<PullRequestData[]>('/pulls?state=all&per_page=100');
+  }
+
+  /**
+   * Fetch README metadata
+   * @returns Promise with README data, or null when the repository has no README
+   */
+  public async getReadme(): Promise<null | ReadmeData> {
+    try {
+      return await this.fetchEndpoint<ReadmeData>('/readme');
+    } catch (error) {
+      if (error instanceof GitHubApiError && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   /**
@@ -125,4 +148,96 @@ export class GitHubAPI {
   public async getRepositoryData(): Promise<RepositoryData> {
     return this.fetchEndpoint<RepositoryData>('');
   }
+
+  /**
+   * Exact number of issues or pull requests matching a search
+   * (works without a token, within the separate search rate limit)
+   * @param fullName Canonical "owner/repo" (searches do not follow renames)
+   * @param qualifiers e.g. "is:issue is:closed"
+   * @throws GitHubApiError when the search fails or returns incomplete results
+   */
+  public async searchIssueCount(fullName: string, qualifiers: string): Promise<number> {
+    const params = new URLSearchParams({ per_page: '1', q: `repo:${fullName} ${qualifiers}` });
+    const response = await this.request(`${GITHUB_API_BASE}/search/issues?${params}`);
+    const body = (await response.json()) as { incomplete_results?: boolean; total_count?: number };
+
+    if (body.incomplete_results || typeof body.total_count !== 'number') {
+      throw new GitHubApiError(response.status, 'Search results were incomplete');
+    }
+    return body.total_count;
+  }
+
+  private repoUrl(): string {
+    return `${GITHUB_API_BASE}/repos/${encodeURIComponent(this.username)}/${encodeURIComponent(this.repoName)}`;
+  }
+
+  /** GET a GitHub API URL with the standard headers; throws on non-2xx responses */
+  private async request(url: string): Promise<Response> {
+    const headers = new Headers({ Accept: 'application/vnd.github+json' });
+    if (this.personalAccessToken) {
+      headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
+    }
+
+    const response = await fetch(url, { headers });
+    if (!response.ok) {
+      throw errorFromResponse(response, Boolean(this.personalAccessToken));
+    }
+    return response;
+  }
+}
+
+/**
+ * Error raised for non-successful GitHub API responses
+ */
+export class GitHubApiError extends Error {
+  /** True when the request was rejected because the rate limit is exhausted */
+  public readonly isRateLimit: boolean;
+  public readonly status: number;
+
+  constructor(status: number, message: string, isRateLimit = false) {
+    super(message);
+    this.name = 'GitHubApiError';
+    this.status = status;
+    this.isRateLimit = isRateLimit;
+  }
+}
+
+/** Build the error for a failed response */
+export function errorFromResponse(response: Response, hasToken: boolean): GitHubApiError {
+  return new GitHubApiError(
+    response.status,
+    errorMessageFor(response, hasToken),
+    isRateLimited(response)
+  );
+}
+
+/**
+ * Build a user-friendly message for a failed response
+ */
+export function errorMessageFor(response: Response, hasToken: boolean): string {
+  if (isRateLimited(response)) {
+    const reset = parseInt(response.headers.get('X-RateLimit-Reset') || '0', 10) * 1000;
+    const minutes = Math.max(1, Math.round((reset - Date.now()) / 60000));
+    const hint = hasToken ? '' : ' Add a GitHub token in the extension options to raise the limit.';
+    return `GitHub API rate limit exceeded. The limit will reset in approximately ${minutes} minutes.${hint}`;
+  }
+
+  if (response.status === 401) {
+    return 'Your GitHub token is invalid or expired. Update it in the extension options.';
+  }
+
+  if (response.status === 404) {
+    return hasToken
+      ? 'Repository not found or not accessible.'
+      : 'Repository not found or not accessible. If it is private, add a GitHub token with access to it in the extension options.';
+  }
+
+  return `API Error: ${response.status}`;
+}
+
+function isRateLimited(response: Response): boolean {
+  return (
+    (response.status === 403 || response.status === 429) &&
+    response.headers.get('X-RateLimit-Remaining') === '0'
+  );
 }

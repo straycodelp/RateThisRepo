@@ -1,0 +1,125 @@
+import { JSDOM } from 'jsdom';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { HealthIndicators } from '@/ui/components/HealthIndicators';
+
+const analysis = (
+  maintenanceScore: string,
+  isWellMaintained: boolean,
+  overrides: Partial<AnalysisResult> = {},
+  metrics: Partial<AnalysisResult['metrics']> = {}
+): AnalysisResult =>
+  ({
+    activityMessage: 'Last updated 1 days ago',
+    categories: [{ description: '', name: 'Maintenance', score: maintenanceScore }],
+    hasCommunity: true,
+    hasReadme: true,
+    hasWebsite: false,
+    hasWiki: false,
+    isActive: true,
+    isPopular: true,
+    isWellDocumented: true,
+    isWellMaintained,
+    metrics: {
+      busFactor: 2,
+      closedIssues: 8,
+      contributors: 5,
+      forks: 10,
+      issueResolutionRate: '80.00%',
+      openIssues: 2,
+      prMergeRate: '60.00%',
+      stars: 200,
+      ...metrics,
+    },
+    readmeLength: 1000,
+    ...overrides,
+  }) as unknown as AnalysisResult;
+
+describe('HealthIndicators', () => {
+  beforeAll(() => {
+    const { window } = new JSDOM('<!doctype html><html><body></body></html>');
+    vi.stubGlobal('document', window.document);
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const row = (data: AnalysisResult, name: string): Element => {
+    const indicators = new HealthIndicators();
+    indicators.setData(data);
+    const found = [...indicators.getElement().querySelectorAll('.border-l-4')].find(el =>
+      el.textContent?.includes(`${name}:`)
+    );
+    if (!found) throw new Error(`${name} indicator not rendered`);
+    return found;
+  };
+  /** Visible text of a row, without its tooltip */
+  const value = (el: Element): string => el.querySelector('.ml-1')?.textContent ?? '';
+
+  it('shows a measured maintenance result as success or failure', () => {
+    expect(row(analysis('15.00', true), 'Maintenance').className).toContain('border-green-400');
+    expect(row(analysis('5.00', false), 'Maintenance').className).toContain('border-red-500');
+  });
+
+  it('shows an unmeasurable category as neutral, not as a failure', () => {
+    const el = row(analysis('N/A', false), 'Maintenance');
+
+    expect(el.className).toContain('border-gray-400');
+    expect(el.className).not.toContain('border-red-500');
+    expect(value(el)).toContain('Not measurable');
+  });
+
+  it('describes maintenance with both rates and thousands separators', () => {
+    const text = value(
+      row(analysis('15.00', true, {}, { closedIssues: 12000, openIssues: 345 }), 'Maintenance')
+    );
+    expect(text).toBe('80.00% of issues closed (12,000/12,345), 60.00% of pull requests merged');
+  });
+
+  it('describes maintenance from pull requests when issues are disabled', () => {
+    const text = value(
+      row(analysis('15.00', true, {}, { issueResolutionRate: 'N/A' }), 'Maintenance')
+    );
+    expect(text).toBe('issues not measured, 60.00% of pull requests merged');
+  });
+
+  it('lists the wiki and the website as they are', () => {
+    expect(value(row(analysis('15', true, { hasWiki: true }), 'Documentation'))).toBe(
+      'Has README (comprehensive), wiki enabled'
+    );
+    expect(
+      value(row(analysis('15', true, { hasWebsite: true, hasWiki: true }), 'Documentation'))
+    ).toBe('Has README (comprehensive), wiki enabled, website');
+    expect(value(row(analysis('15', true), 'Documentation'))).toBe(
+      'Has README (comprehensive), no wiki or website'
+    );
+  });
+
+  it('does not mark a repository with few stars as a weakness', () => {
+    const el = row(analysis('15', true, { isPopular: false }, { stars: 80 }), 'Popularity');
+    expect(el.className).toContain('border-gray-400');
+    expect(value(el)).toBe('80 stars, 10 forks');
+  });
+
+  it('formats large counts and the contributors page limit', () => {
+    expect(value(row(analysis('15', true, {}, { forks: 4321, stars: 123456 }), 'Popularity'))).toBe(
+      '123,456 stars, 4,321 forks'
+    );
+    expect(value(row(analysis('15', true, {}, { contributors: 100 }), 'Community'))).toBe(
+      '100+ contributors, bus factor of 2'
+    );
+  });
+
+  it('exposes each explanation as an accessible, focusable tooltip', () => {
+    const el = row(analysis('15', true), 'Community');
+    const name = el.querySelector('[aria-describedby]') as HTMLElement;
+    const tooltip = el.querySelector('[role="tooltip"]') as HTMLElement;
+
+    expect(name.tabIndex).toBe(0);
+    expect(tooltip.id).toBe(name.getAttribute('aria-describedby'));
+    expect(tooltip.className).toContain('rtr-tooltip-wrap');
+    expect(tooltip.textContent).toContain('bus factor');
+  });
+});

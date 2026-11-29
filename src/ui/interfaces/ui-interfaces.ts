@@ -1,6 +1,5 @@
 /**
- * Centralized UI component interfaces for RateThisRepo
- * This file contains interfaces used by UI components
+ * Interfaces shared by the UI components
  */
 
 /**

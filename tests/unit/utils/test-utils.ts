@@ -3,7 +3,7 @@
  * Helps ensure consistent mocking approaches across all tests
  */
 import { expect, vi } from 'vitest';
-import { ShadowRootContentScriptUi } from 'wxt/utils/content-script-ui/shadow-root';
+import { type ShadowRootContentScriptUi } from 'wxt/utils/content-script-ui/shadow-root';
 
 // Export mock functions that tests can use directly
 export const mockDebugLog = vi.fn();
@@ -30,8 +30,8 @@ export const setupSilentLogMocks = () => {
  * // Access private 'ui' property of a component
  * const ui = getPrivateMember(component, 'ui');
  */
-export const getPrivateMember = <T, K extends keyof any>(instance: T, property: K): unknown => {
-  return (instance as any)[property];
+export const getPrivateMember = <T>(instance: T, property: PropertyKey): unknown => {
+  return (instance as Record<PropertyKey, unknown>)[property];
 };
 
 /**
@@ -42,12 +42,8 @@ export const getPrivateMember = <T, K extends keyof any>(instance: T, property: 
  * // Set private 'ui' property of a component
  * setPrivateMember(component, 'ui', mockUi);
  */
-export const setPrivateMember = <T, K extends keyof any, V>(
-  instance: T,
-  property: K,
-  value: V
-): void => {
-  (instance as any)[property] = value;
+export const setPrivateMember = <T, V>(instance: T, property: PropertyKey, value: V): void => {
+  (instance as Record<PropertyKey, unknown>)[property] = value;
 };
 
 /**
@@ -124,7 +120,18 @@ export const createElementMockFactory = () => {
  */
 export const createShadowUiMock = () => {
   // Mock shadow host with all properties components might access
+  // Minimal attribute support: visibility is toggled with data-rtr-hidden
+  const attributes = new Map<string, string>();
   const mockShadowHost = {
+    dataset: {} as Record<string, string>,
+    hasAttribute: vi.fn((name: string) => attributes.has(name)),
+    isConnected: true,
+    removeAttribute: vi.fn((name: string) => {
+      attributes.delete(name);
+    }),
+    setAttribute: vi.fn((name: string, value: string) => {
+      attributes.set(name, value);
+    }),
     style: {
       display: 'block',
       maxHeight: '',
@@ -146,7 +153,7 @@ export const createShadowUiMock = () => {
     remove: vi.fn(),
     shadowHost: mockShadowHost,
     unmount: vi.fn(),
-  } as unknown as ShadowRootContentScriptUi<any>;
+  } as unknown as ShadowRootContentScriptUi<unknown>;
 
   return { mockShadowHost, mockShadowUi };
 };
@@ -210,7 +217,7 @@ export const setupDomMocks = () => {
  * Allows for returning different mock elements based on element type
  */
 export const createCustomElementMock = (
-  mockElements: Record<string, any>,
+  mockElements: Record<string, unknown>,
   defaultCreator = createElementMockFactory()()
 ) => {
   return vi.fn((tagName: string) => {
@@ -231,28 +238,4 @@ export const expectErrorLogged = (
   message: string
 ) => {
   expect(mockErrorLog).toHaveBeenCalledWith(component, message);
-};
-
-/**
- * Mock common utility classes consistently across tests
- */
-export const mockCommonDependencies = () => {
-  // Mock button styles
-  vi.mock('@/ui/styles/button-animations', () => ({
-    BUTTON_CLASSES: {
-      ACTIVE: 'rtr-button-active',
-      COMPONENT: 'rtr-component',
-      CONTAINER: 'rtr-button-container',
-      DEFAULT: 'rtr-button-default',
-      TOOLTIP: 'rtr-tooltip',
-      TOOLTIP_VISIBLE: 'visible',
-    },
-  }));
-
-  // Mock IconHelper
-  vi.mock('@/ui/helpers/IconHelper', () => ({
-    IconHelper: {
-      getSvgIconString: vi.fn().mockReturnValue('<svg></svg>'),
-    },
-  }));
 };

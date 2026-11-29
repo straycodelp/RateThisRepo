@@ -4,18 +4,100 @@
   <meta charset="utf-8">
   <title>RateThisRepo Options</title>
   <style>
+    /* Theme palette: light by default, dark via data-theme set by page-theme.ts */
+    :root {
+      color-scheme: light;
+      --fg: #24292e;
+      --fg-muted: #586069;
+      --bg: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --bg-raised: #ffffff;
+      --bg-button: #fafbfc;
+      --bg-button-hover: #f3f4f6;
+      --border: #e1e4e8;
+      --border-muted: #eaecef;
+      --border-input: #d1d5da;
+      --link: #0366d6;
+      --progress-bg: #eeeeee;
+      --toggle-off: #cccccc;
+      --success-bg: #e6ffed;
+      --success-border: #b4d9c0;
+      --success-fg: #22863a;
+      --error-bg: #ffeef0;
+      --error-border: #f9c0c7;
+      --error-fg: #b31d28;
+      --indicator-success-bg: #dcffe4;
+      --indicator-error-bg: #fee8e7;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --fg: #e6edf3;
+      --fg-muted: #9198a1;
+      --bg: #0d1117;
+      --bg-subtle: #161b22;
+      --bg-raised: #0d1117;
+      --bg-button: #21262d;
+      --bg-button-hover: #30363d;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --border-input: #3d444d;
+      --link: #4493f8;
+      --progress-bg: #30363d;
+      --toggle-off: #484f58;
+      --success-bg: rgba(46, 160, 67, 0.15);
+      --success-border: rgba(46, 160, 67, 0.4);
+      --success-fg: #3fb950;
+      --error-bg: rgba(248, 81, 73, 0.1);
+      --error-border: rgba(248, 81, 73, 0.4);
+      --error-fg: #f85149;
+      --indicator-success-bg: rgba(46, 160, 67, 0.15);
+      --indicator-error-bg: rgba(248, 81, 73, 0.15);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    .option-group h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+    }
+
+    /* Text takes the available width, controls keep their size on the right */
+    .option-row > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .option-row > .toggle-switch,
+    .option-row > .select-input,
+    .option-row > .secondary-button {
+      flex: 0 0 auto;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      color: #24292e;
-      max-width: 800px;
+      color: var(--fg);
+      background-color: var(--bg);
+      /*
+       * The browser sizes the embedded options dialog from the page's content
+       * width: an explicit width keeps it from shrinking to its 400px minimum
+       */
+      width: 640px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.4;
     }
     
     h1 {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin: 0 0 16px;
       display: flex;
       align-items: center;
     }
@@ -25,21 +107,23 @@
     }
     
     .option-group {
-      margin-bottom: 30px;
-      padding: 15px;
-      border: 1px solid #e1e4e8;
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
       border-radius: 6px;
-      background-color: #f6f8fa;
+      background-color: var(--bg-subtle);
     }
     
     .option-row {
       display: flex;
       align-items: center;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
       padding: 10px;
-      background-color: white;
+      background-color: var(--bg-raised);
       border-radius: 4px;
-      border: 1px solid #eaecef;
+      border: 1px solid var(--border-muted);
     }
     
     .option-label {
@@ -48,7 +132,7 @@
     }
     
     .option-description {
-      color: #586069;
+      color: var(--fg-muted);
       margin-top: 5px;
       font-size: 14px;
     }
@@ -73,7 +157,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: #ccc;
+      background-color: var(--toggle-off);
       transition: .3s;
       border-radius: 34px;
     }
@@ -90,8 +174,13 @@
       border-radius: 50%;
     }
     
+    input:focus-visible + .toggle-slider {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
     input:checked + .toggle-slider {
-      background-color: #2ea44f;
+      background-color: #1a7f37;
     }
     
     input:checked + .toggle-slider:before {
@@ -99,7 +188,7 @@
     }
     
     .save-button {
-      background-color: #2ea44f;
+      background-color: #1a7f37;
       color: white;
       border: none;
       border-radius: 6px;
@@ -111,7 +200,7 @@
     }
     
     .save-button:hover {
-      background-color: #2c974b;
+      background-color: #176f30;
     }
     
     .status {
@@ -122,9 +211,110 @@
     }
     
     .status.success {
-      background-color: #e6ffed;
-      border: 1px solid #b4d9c0;
-      color: #22863a;
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-fg);
+    }
+
+    .status.error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-fg);
+    }
+
+    .option-row.stacked {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .token-input {
+      font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      margin-top: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: var(--bg-raised);
+      color: inherit;
+    }
+
+    .token-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .token-status {
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+
+    .secondary-button {
+      background-color: var(--bg-button);
+      color: var(--fg);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .secondary-button:hover {
+      background-color: var(--bg-button-hover);
+    }
+
+    .option-description a {
+      color: var(--link);
+    }
+
+    .select-input {
+      max-width: 100%;
+      font-size: 14px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      background-color: var(--bg-raised);
+      color: inherit;
+    }
+
+    .weights-grid {
+      display: grid;
+      /* Label, slider (takes the remaining space), share: no fixed widths */
+      grid-template-columns: max-content minmax(0, 1fr) 3em;
+      gap: 6px 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .weights-grid input[type="range"] {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      accent-color: #2ea44f;
+    }
+
+    .weights-grid label {
+      font-weight: 500;
+    }
+
+    .weight-share {
+      white-space: nowrap;
+      color: var(--fg-muted);
+      font-size: 13px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-description {
+      color: var(--fg-muted);
+      font-size: 13px;
+      margin-top: 6px;
+      min-height: 1.2em;
     }
   </style>
 </head>
@@ -141,19 +331,91 @@
     
     <div class="option-row">
       <div>
-        <div class="option-label">Show Floating Button</div>
-        <div class="option-description">Display the floating action button on GitHub repository pages</div>
+        <div class="option-label" id="show-floating-button-label">Show Floating Button</div>
+        <div class="option-description" id="show-floating-button-description">Display the floating action button on GitHub repository pages</div>
       </div>
       <label class="toggle-switch">
-        <input type="checkbox" id="show-floating-button" checked>
+        <input type="checkbox" id="show-floating-button" checked
+          aria-labelledby="show-floating-button-label" aria-describedby="show-floating-button-description">
         <span class="toggle-slider"></span>
       </label>
     </div>
   </div>
   
+  <div class="option-group">
+    <h2>Scoring Weights</h2>
+
+    <div class="option-row stacked">
+      <div>
+        <div class="option-label">How much each category counts</div>
+        <div class="option-description">
+          Pick a preset or adjust the importance of each category (0 = ignored, 5 = most important).
+          The total score stays out of 100 and is recomputed instantly, without new requests to GitHub.
+        </div>
+      </div>
+      <div style="margin-top: 12px">
+        <select id="weight-preset" class="select-input" aria-label="Weight preset"></select>
+        <div id="preset-description" class="preset-description"></div>
+      </div>
+      <div id="weights-grid" class="weights-grid"></div>
+    </div>
+  </div>
+
+  <div class="option-group">
+    <h2>Appearance</h2>
+
+    <div class="option-row">
+      <div>
+        <div class="option-label">Theme</div>
+        <div class="option-description">"Auto" follows GitHub's theme on repository pages and your system setting elsewhere.</div>
+      </div>
+      <select id="theme" class="select-input" aria-label="Theme">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="option-group">
+    <h2>GitHub Access</h2>
+
+    <div class="option-row stacked">
+      <div>
+        <div class="option-label">Personal Access Token (optional)</div>
+        <div class="option-description">
+          A token is not needed for exact results, within GitHub's public limits: about 10 analyses
+          per hour and at most 2 per minute. Beyond that, issue and pull request figures are
+          estimated and the panel says so. A token raises the limits to thousands of analyses.
+          No scopes are needed for public repositories:
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">create a fine-grained token</a>
+          with public read-only access. The token is stored only on this device and sent only to api.github.com.
+        </div>
+      </div>
+      <input type="password" id="github-token" class="token-input" autocomplete="off" spellcheck="false"
+             placeholder="github_pat_… or ghp_…" aria-label="GitHub personal access token">
+      <div class="token-actions">
+        <button id="remove-token-button" class="secondary-button" type="button">Remove token</button>
+        <span id="token-status" class="token-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option-group">
+    <h2>Cache</h2>
+
+    <div class="option-row">
+      <div>
+        <div class="option-label">Cached analyses</div>
+        <div class="option-description">Analyses are reused for 6 hours to save API requests. "Analyze Repository" in the popup always fetches fresh data.</div>
+      </div>
+      <button id="clear-cache-button" class="secondary-button" type="button">Clear cache</button>
+    </div>
+  </div>
+
   <button id="save-button" class="save-button">Save Options</button>
   
-  <div id="status" class="status success">Options saved successfully!</div>
+  <div id="status" class="status success" role="status">Options saved successfully!</div>
   
   <script src="./main.ts" type="module"></script>
 </body>

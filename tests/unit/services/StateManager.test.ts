@@ -1,8 +1,15 @@
-import { AnalysisResult } from '@/interfaces/analysis.interface';
-import { StateManager } from '@/services/StateManager';
-import { StorageService } from '@/services/StorageService';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeBrowser } from 'wxt/testing';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+
+import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { StateManager } from '@/services/StateManager';
+import {
+  type AppState,
+  type ExtensionOptions,
+  StorageService,
+  type StoredState,
+} from '@/services/StorageService';
+import { DEFAULT_WEIGHTS } from '@/utils/score-weights';
 
 // Mock the StorageService
 vi.mock('@/services/StorageService', () => ({
@@ -11,7 +18,6 @@ vi.mock('@/services/StorageService', () => ({
     getOptions: vi.fn(),
     getState: vi.fn(),
     saveAnalysisResult: vi.fn(),
-    updateUiState: vi.fn(),
     watchOptions: vi.fn(),
     watchState: vi.fn(),
   },
@@ -38,8 +44,8 @@ describe('StateManager', () => {
   };
 
   // Mock storage watch callbacks with proper typing
-  let stateWatchCallback: (state: Record<string, unknown>) => void;
-  let optionsWatchCallback: (options: Record<string, unknown>) => void;
+  let stateWatchCallback: (state: AppState) => void;
+  let optionsWatchCallback: (options: ExtensionOptions) => void;
 
   beforeEach(() => {
     // Reset mocks and browser API
@@ -100,15 +106,34 @@ describe('StateManager', () => {
       expect(state).toEqual(mockInitialState());
     });
 
-    it('should set panel visibility', async () => {
+    it('should keep panel visibility per tab, without persisting it', async () => {
+      const handler = vi.fn();
+      stateManager.on('panel:visibility-changed', handler);
+
       await stateManager.setPanelVisibility(true);
-      expect(StorageService.updateUiState).toHaveBeenCalledWith(true);
+
+      expect(stateManager.getState().isPanelVisible).toBe(true);
+      expect(handler).toHaveBeenCalledWith(true);
+      expect(StorageService.saveAnalysisResult).not.toHaveBeenCalled();
     });
 
-    it('should handle visibility update error', async () => {
-      vi.mocked(StorageService.updateUiState).mockRejectedValueOnce(new Error('Update error'));
+    it('should not emit when visibility does not change', async () => {
+      const handler = vi.fn();
+      stateManager.on('panel:visibility-changed', handler);
 
-      await expect(stateManager.setPanelVisibility(true)).rejects.toThrow('Update error');
+      await stateManager.setPanelVisibility(false);
+
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('should start with the panel hidden regardless of stored state', async () => {
+      // Data written by an older version that persisted visibility
+      vi.mocked(StorageService.getState).mockResolvedValueOnce({
+        ...mockInitialState(),
+        isPanelVisible: true,
+      } as StoredState);
+      await stateManager.initialize();
+      expect(stateManager.getState().isPanelVisible).toBe(false);
     });
 
     it('should save analysis result', async () => {
@@ -116,6 +141,19 @@ describe('StateManager', () => {
 
       await stateManager.saveAnalysisResult(mockResult);
       expect(StorageService.saveAnalysisResult).toHaveBeenCalledWith(mockResult);
+    });
+
+    it('should update the state and notify listeners when an analysis is saved', async () => {
+      const handler = vi.fn();
+      stateManager.on('analysis:completed', handler);
+      const mockResult = { repoName: 'o/r', score: '50.00' } as unknown as AnalysisResult;
+
+      await stateManager.saveAnalysisResult(mockResult);
+
+      // Immediately, without waiting for the storage watcher
+      expect(stateManager.getState().repoAnalysis).toBe(mockResult);
+      expect(stateManager.getState().hasAnalysisData).toBe(true);
+      expect(handler).toHaveBeenCalledWith(mockResult);
     });
 
     it('should handle save analysis error', async () => {
@@ -175,11 +213,11 @@ describe('StateManager', () => {
       expect(() => stateManager.emit('panel:visibility-changed', true)).not.toThrow();
     });
 
-    it('should emit panel visibility events when storage changes', () => {
+    it('should ignore panel visibility changes made by other tabs', () => {
       const handler = vi.fn();
       stateManager.on('panel:visibility-changed', handler);
 
-      // Simulate storage state change
+      // Another tab (or an older version) writes the shared storage
       if (stateWatchCallback) {
         stateWatchCallback({
           ...mockInitialState(),
@@ -187,7 +225,8 @@ describe('StateManager', () => {
         });
       }
 
-      expect(handler).toHaveBeenCalledWith(true);
+      expect(handler).not.toHaveBeenCalled();
+      expect(stateManager.getState().isPanelVisible).toBe(false);
     });
 
     it('should emit analysis completed events when storage changes', () => {
@@ -212,7 +251,11 @@ describe('StateManager', () => {
       const handler = vi.fn();
       stateManager.on('options:changed', handler);
 
-      const mockOptions = { showFloatingButton: true };
+      const mockOptions: ExtensionOptions = {
+        scoreWeights: DEFAULT_WEIGHTS,
+        showFloatingButton: true,
+        theme: 'auto',
+      };
 
       // Simulate options change
       if (optionsWatchCallback) {

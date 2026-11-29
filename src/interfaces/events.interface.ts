@@ -1,9 +1,7 @@
-import { AnalysisResult } from './analysis.interface';
+import { type AnalysisResult } from './analysis.interface';
 
-// Event handler type with proper typing for event data
 export type StateEventHandler<T = unknown> = (data?: T) => void;
 
-// Define the available event types with their data types
 export type StateEventMap = {
   'analysis:completed': AnalysisResult;
   'analysis:error': Error;
@@ -12,5 +10,4 @@ export type StateEventMap = {
   'panel:visibility-changed': boolean;
 };
 
-// Type for the event name
 export type StateEventType = keyof StateEventMap;

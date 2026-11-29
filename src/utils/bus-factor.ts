@@ -1,4 +1,5 @@
-import { ContributorData } from '@/interfaces/repository.interface';
+import { type ContributorData } from '@/interfaces/repository.interface';
+import { errorLog } from '@/utils/debug';
 
 /**
  * Calculates the bus factor of a repository
@@ -21,12 +22,10 @@ export class BusFactorCalculator {
         return busFactor;
       }
 
-      // Sort contributors by number of contributions
       const sortedContributors = [...contributors].sort(
         (a, b) => b.contributions - a.contributions
       );
 
-      // Calculate what percentage of contributions come from each contributor
       const totalContributions = contributors.reduce((sum, c) => sum + c.contributions, 0);
 
       let cumulativePercent = 0;
@@ -42,7 +41,6 @@ export class BusFactorCalculator {
         }
       }
 
-      // Set bus factor based on active contributors count
       busFactor = Math.min(4, Math.max(1, activeContributors));
 
       // For repositories with many contributors, ensure minimum bus factor of 2
@@ -52,7 +50,7 @@ export class BusFactorCalculator {
 
       return busFactor;
     } catch (error) {
-      console.error('Error calculating bus factor:', error);
+      errorLog('analysis', 'Error calculating bus factor:', error);
       return busFactor;
     }
   }

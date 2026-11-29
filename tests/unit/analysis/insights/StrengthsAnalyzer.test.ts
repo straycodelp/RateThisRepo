@@ -1,102 +1,114 @@
-import { StrengthsAnalyzer } from '@/analysis/insights/StrengthsAnalyzer';
 import { describe, expect, it } from 'vitest';
 
+import { type InsightInputs, StrengthsAnalyzer } from '@/analysis/insights';
+
+/** A repository with no notable strength */
+const plain: InsightInputs = {
+  avgReleaseFrequency: 'N/A',
+  busFactor: 1,
+  closedPRs: 0,
+  contributorsCount: 1,
+  contributorsUnavailable: false,
+  daysSinceCreation: 365,
+  daysSinceLastUpdate: 60,
+  description: 'A plain repository description',
+  forks: 0,
+  hasLicense: false,
+  hasReadme: false,
+  hasWebsite: false,
+  hasWiki: false,
+  issueResolutionRate: 'N/A',
+  openIssues: 0,
+  openPRs: 0,
+  prMergeRate: 'N/A',
+  readmeLength: 0,
+  recentCommits: 0,
+  releaseCount: 0,
+  stars: 0,
+  totalIssues: 0,
+};
+
+const identify = (overrides: Partial<InsightInputs>) =>
+  StrengthsAnalyzer.identify({ ...plain, ...overrides });
+
 describe('StrengthsAnalyzer', () => {
-  it('should identify repository strengths based on metrics', () => {
-    // Using the actual implementation which has a static identify method
-    const strengths = StrengthsAnalyzer.identify(
-      // stars
-      1500,
-      // forks
-      250,
-      // contributorsCount
-      15,
-      // busFactor
-      3,
-      // recentCommits
-      35,
-      // daysSinceLastUpdate
-      5,
-      // issueResolutionRate
-      '85',
-      // prMergeRate
-      '80',
-      // totalIssues
-      50,
-      // closedPRs
-      30,
-      // releases
-      [{ tag_name: 'v1.0' }, { tag_name: 'v1.1' }],
-      // hasReadme
-      true,
-      // hasWiki
-      true,
-      // hasWebsite
-      true,
-      // readmeLength
-      2000,
-      // hasLicense
-      true
-    );
-
-    // Output strengths to see what we got
-    // console.log('Generated strengths:', strengths);
-
-    // Verify strengths are identified correctly
-    expect(strengths.length).toBeGreaterThan(0);
-
-    // Check some specific strengths based on the mock data
-    expect(strengths.some(text => text.includes('popular') || text.includes('star'))).toBe(true);
-    expect(strengths.some(text => text.includes('fork'))).toBe(true);
-    expect(strengths.some(text => text.includes('contributor'))).toBe(true);
-    expect(strengths.some(text => text.includes('bus factor'))).toBe(true);
-
-    // Check for licensing information with more flexible matching
-    expect(
-      strengths.some(
-        text => text.includes('license') || text.includes('licensing') || text.includes('📜')
-      )
-    ).toBe(true);
+  it('finds nothing for a plain repository', () => {
+    expect(identify({})).toEqual([]);
   });
 
-  it('should return few strengths for a poor repository', () => {
-    // Using the actual implementation which has a static identify method
-    const strengths = StrengthsAnalyzer.identify(
-      // stars
-      5,
-      // forks
-      1,
-      // contributorsCount
-      1,
-      // busFactor
-      0,
-      // recentCommits
-      0,
-      // daysSinceLastUpdate
-      90,
-      // issueResolutionRate
-      '0',
-      // prMergeRate
-      '0',
-      // totalIssues
-      0,
-      // closedPRs
-      0,
-      // releases
-      [],
-      // hasReadme
-      false,
-      // hasWiki
-      false,
-      // hasWebsite
-      false,
-      // readmeLength
-      0,
-      // hasLicense
-      false
-    );
+  it('does not call many releases regular when they are far apart', () => {
+    expect(identify({ avgReleaseFrequency: '200', releaseCount: 6 })).toEqual([]);
+  });
 
-    // Verify few or no strengths are identified
-    expect(strengths.length).toBeLessThan(2);
+  it('claims no community strength without the contributors list', () => {
+    expect(
+      identify({ busFactor: 5, contributorsCount: 500, contributorsUnavailable: true })
+    ).toEqual([]);
+  });
+
+  it.each<[string, Partial<InsightInputs>, string]>([
+    ['extreme popularity', { stars: 5001 }, 'Extremely popular'],
+    ['high popularity', { stars: 1001 }, 'Highly popular'],
+    ['good popularity', { stars: 101 }, 'Good popularity'],
+    ['forks', { forks: 101 }, 'Strong fork count'],
+    ['large contributor base', { contributorsCount: 21 }, 'Exceptional contributor base'],
+    ['strong contributor base', { contributorsCount: 11 }, 'Strong contributor base'],
+    ['shared ownership', { busFactor: 2, contributorsCount: 6 }, 'shared project ownership'],
+    ['low bus factor risk', { busFactor: 3 }, 'Low bus factor risk'],
+    ['very frequent commits', { recentCommits: 51 }, 'Exceptionally active'],
+    ['frequent commits', { recentCommits: 31 }, 'Very active development'],
+    ['steady activity', { recentCommits: 11 }, 'Steady recent development'],
+    ['recent updates', { daysSinceLastUpdate: 6, recentCommits: 6 }, 'Actively maintained'],
+    ['excellent issue handling', { issueResolutionRate: '80.01' }, 'Excellent issue resolution'],
+    [
+      'good issue handling',
+      { issueResolutionRate: '60.01', totalIssues: 21 },
+      'Good issue handling',
+    ],
+    ['strong PR process', { closedPRs: 21, prMergeRate: '70.01' }, 'Strong pull request'],
+    ['extensive releases', { releaseCount: 21 }, 'Extensive release history'],
+    [
+      'regular releases',
+      { avgReleaseFrequency: '90', releaseCount: 6 },
+      'new versions at least every 3 months',
+    ],
+    ['license', { hasLicense: true }, 'Clear licensing'],
+    [
+      'comprehensive docs',
+      { hasReadme: true, hasWebsite: true, readmeLength: 1001 },
+      'Comprehensive documentation',
+    ],
+    [
+      'README and website',
+      { hasReadme: true, hasWebsite: true },
+      'both README and project website',
+    ],
+    ['detailed README', { hasReadme: true, readmeLength: 1001 }, 'Detailed README'],
+    ['README', { hasReadme: true }, 'Project provides README'],
+  ])('recognises %s', (_, overrides, expected) => {
+    const strengths = identify(overrides);
+    expect(strengths).toHaveLength(1);
+    expect(strengths[0]).toContain(expected);
+  });
+
+  it('uses only the highest tier of a group', () => {
+    const strengths = identify({ stars: 6000 });
+    expect(strengths.filter(s => s.startsWith('⭐'))).toHaveLength(1);
+  });
+
+  it.each<[string, Partial<InsightInputs>]>([
+    ['popularity at the threshold', { stars: 100 }],
+    ['shared ownership without bus factor', { busFactor: 1, contributorsCount: 6 }],
+    ['recent push without commits', { daysSinceLastUpdate: 1, recentCommits: 5 }],
+    ['good issue rate on few issues', { issueResolutionRate: '70', totalIssues: 20 }],
+    ['high merge rate on few PRs', { closedPRs: 20, prMergeRate: '90' }],
+    ['unknown rates', { issueResolutionRate: 'N/A', prMergeRate: 'N/A', totalIssues: 100 }],
+  ])('does not over-credit %s', (_, overrides) => {
+    expect(identify(overrides)).toEqual([]);
+  });
+
+  it('keeps strengths in display order', () => {
+    const strengths = identify({ forks: 200, hasLicense: true, recentCommits: 40, stars: 2000 });
+    expect(strengths.map(s => Array.from(s)[0])).toEqual(['⭐', '🍴', '📈', '📜']);
   });
 });

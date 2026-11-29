@@ -30,11 +30,12 @@ export default defineConfig({
     incognito: 'split',
     name: 'RateThisRepo',
     options_page: 'options.html',
-    permissions: ['storage', 'activeTab'],
-    version: '0.3.1',
+    permissions: ['storage'],
+    version: '0.4.0',
     web_accessible_resources: [
       {
-        matches: ['<all_urls>'],
+        // Only GitHub needs it: exposing it everywhere lets any site detect the extension
+        matches: ['https://github.com/*'],
         resources: ['assets/tailwind.css'],
       },
     ],
