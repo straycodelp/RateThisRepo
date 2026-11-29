@@ -20,8 +20,9 @@ export default defineConfig({
       },
       default_popup: 'popup.html',
     },
-    description: "Repository analyzer: because in repositories, it's not just size that matters",
-    homepage_url: 'https://github.com/LeonardoPuccio/RateThisRepo',
+    description:
+      "Because in repositories, it's not just size that matters. A quality score for any GitHub repository.",
+    homepage_url: 'https://github.com/straycodelp/RateThisRepo',
     host_permissions: ['*://github.com/*', '*://api.github.com/*'],
     icons: {
       '16': 'icon/icon16.png',
