@@ -6,6 +6,7 @@ import {
 
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
+import { brandMarkSvg } from '@/ui/helpers/brand-logo';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { type AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
@@ -309,7 +310,7 @@ export class AnalysisPanel {
     headerTitle.className = 'font-semibold text-sm flex items-center text-gray-800';
 
     headerTitle.innerHTML = `
-      ${IconHelper.getSvgIconString('repo')}
+      ${brandMarkSvg(20)}
       <span class="ml-2">RateThisRepo Analysis</span>
     `;
     this.headerBar.appendChild(headerTitle);
