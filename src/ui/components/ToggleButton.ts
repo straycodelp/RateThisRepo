@@ -4,6 +4,7 @@ import {
   type ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
 
+import { brandMarkSvg } from '@/ui/helpers/brand-logo';
 import { type ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
 import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES, combineClasses } from '@/ui/styles/button-animations';
@@ -74,14 +75,13 @@ export class ToggleButton {
           this.button = document.createElement('button');
           this.button.className = combineClasses(
             [
-              'w-12 h-12 text-xl rounded-full border-none cursor-pointer',
-              'flex items-center justify-center text-white',
-              'transition-all duration-200',
+              'w-12 h-12 p-0 rounded-[9px] border-none bg-transparent cursor-pointer',
+              'flex items-center justify-center transition-all duration-200',
             ],
             [BUTTON_CLASSES.DEFAULT]
           );
 
-          this.button.innerHTML = '📊';
+          this.button.innerHTML = brandMarkSvg(48);
           this.button.setAttribute('aria-label', 'Analyze Repository');
 
           // Only add click handler - tooltips use CSS hover instead of JS events
@@ -175,6 +175,7 @@ export class ToggleButton {
         this.button.classList.remove(BUTTON_CLASSES.ACTIVE);
         this.button.classList.add(BUTTON_CLASSES.DEFAULT);
       }
+      this.button.innerHTML = brandMarkSvg(48, active);
 
       setTimeout(() => logUIState(`button-state-changed-${active ? 'active' : 'inactive'}`), 100);
     }
