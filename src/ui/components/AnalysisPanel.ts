@@ -95,7 +95,8 @@ export class AnalysisPanel {
           panelContainer.style.right = '20px';
           panelContainer.style.width = 'auto';
           panelContainer.style.maxWidth = '800px';
-          panelContainer.style.maxHeight = '90vh';
+          // Ends above the floating button (bottom 20px + 78px with its padding)
+          panelContainer.style.maxHeight = 'calc(100vh - 110px)';
           panelContainer.style.overflow = 'hidden';
           panelContainer.style.pointerEvents = 'auto'; // Make sure panel captures events
 
@@ -343,7 +344,7 @@ export class AnalysisPanel {
     this.contentContainer.style.overflowX = 'hidden';
     this.contentContainer.style.pointerEvents = 'auto';
     this.contentContainer.style.height = 'calc(100% - 48px)';
-    this.contentContainer.style.maxHeight = 'calc(90vh - 48px)';
+    this.contentContainer.style.maxHeight = 'calc(100vh - 158px)';
 
     uiContainer.appendChild(this.contentContainer);
 
