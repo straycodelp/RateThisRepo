@@ -19,7 +19,7 @@ export interface InsightInputs {
   /** True when GitHub did not return the contributors list (unknown, not zero) */
   contributorsUnavailable: boolean;
   daysSinceCreation: number;
-  /** Days since the last push */
+  /** Days since the latest commit on the default branch */
   daysSinceLastUpdate: number;
   description: null | string;
   forks: number;

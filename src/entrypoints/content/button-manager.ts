@@ -14,9 +14,7 @@ export class ButtonManager {
   private toggleButton: null | ToggleButton = null;
   private toggleCallback: (() => void) | null = null;
 
-  private constructor() {
-    // Private constructor to enforce singleton
-  }
+  private constructor() {}
 
   /**
    * Get the singleton instance of the ButtonManager
@@ -52,7 +50,6 @@ export class ButtonManager {
         this.removeButton();
       }
 
-      // Only create button if it doesn't exist
       if (!this.toggleButton) {
         if (!this.toggleCallback) {
           errorLog('ui', 'Toggle callback not set during button initialization');
@@ -65,7 +62,6 @@ export class ButtonManager {
         await this.toggleButton.mount();
 
         debugLog('ui', 'Toggle button initialized successfully');
-        // Log UI state after button initialization for debugging
         setTimeout(() => logUIState('button-initialized'), 100);
       }
     } catch (error) {
@@ -73,7 +69,6 @@ export class ButtonManager {
       errorHandler.handleError(error as Error, 'ui', {
         autoHideTimeout: 5000,
       });
-      // Log UI state after error for debugging
       setTimeout(() => logUIState('button-init-error'), 100);
     }
   }
@@ -102,11 +97,9 @@ export class ButtonManager {
         this.toggleButton.remove();
         this.toggleButton = null;
         debugLog('ui', 'Toggle button removed');
-        // Log UI state after button removal for debugging
         setTimeout(() => logUIState('button-manager-removed'), 100);
       } catch (error) {
         errorLog('ui', 'Error removing toggle button:', error);
-        // Log UI state after error for debugging
         setTimeout(() => logUIState('button-remove-error'), 100);
       }
     }
@@ -123,7 +116,6 @@ export class ButtonManager {
         // UI state is logged inside the ToggleButton.setActive method
       } catch (error) {
         errorLog('ui', 'Error setting button state:', error);
-        // Log UI state after error for debugging
         setTimeout(() => logUIState('button-state-error'), 100);
       }
     } else {
@@ -146,5 +138,4 @@ export class ButtonManager {
   }
 }
 
-// Export the singleton instance
 export const buttonManager = ButtonManager.getInstance();

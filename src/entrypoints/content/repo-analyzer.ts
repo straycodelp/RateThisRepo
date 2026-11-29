@@ -18,7 +18,6 @@ export class RepoAnalyzer {
   private messageService: MessageService;
 
   private constructor() {
-    // Private constructor to enforce singleton
     this.messageService = MessageService.getInstance();
   }
 
@@ -97,5 +96,4 @@ export class RepoAnalyzer {
   }
 }
 
-// Export the singleton instance
 export const repoAnalyzer = RepoAnalyzer.getInstance();

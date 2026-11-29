@@ -30,9 +30,7 @@ export class ErrorHandler {
   private static instance: ErrorHandler;
   private ctx!: ContentScriptContext;
 
-  private constructor() {
-    // Private constructor to enforce singleton
-  }
+  private constructor() {}
 
   /**
    * Get the singleton instance of the ErrorHandler
@@ -56,10 +54,8 @@ export class ErrorHandler {
     // The Error object already carries the message (and the stack, expandable)
     errorLog(context, error);
 
-    // Log UI state when error occurs
     setTimeout(() => logUIState(`error-occurred-${context}`), 100);
 
-    // Display the error using Shadow DOM
     await this.displayError(error, context, options);
   }
 
@@ -82,13 +78,11 @@ export class ErrorHandler {
     const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
 
     try {
-      // Create overlay for the error panel within Shadow DOM
       const errorUi = await createShadowRootUi<ErrorPanelMountData>(this.ctx, {
         anchor: 'body',
         mode: 'open',
         name: 'repo-evaluator-error',
         onMount: (container, shadow, shadowHost) => {
-          // Add component base class
           container.classList.add(BUTTON_CLASSES.COMPONENT);
           ThemeService.getInstance().applyOnce(container);
 
@@ -99,31 +93,25 @@ export class ErrorHandler {
           shadowHost.style.setProperty('--rtr-host-top', mergedOptions.position?.top || '20px');
           shadowHost.style.setProperty('--rtr-host-right', mergedOptions.position?.right || '20px');
 
-          // Create error container using Tailwind classes
           const errorContainer = document.createElement('div');
           errorContainer.className = 'bg-white rounded-lg shadow-lg p-5 max-w-sm';
           errorContainer.style.pointerEvents = 'auto'; // Make sure error container captures events
 
-          // Create error title
           const errorTitle = document.createElement('h3');
           errorTitle.className = 'rtr-error font-semibold text-lg mb-3';
           errorTitle.textContent = 'Analysis Error';
 
-          // Create error message
           const errorMessage = document.createElement('p');
           errorMessage.className = 'text-black mb-4';
           errorMessage.textContent = `Failed to analyze repository: ${error.message}`;
 
-          // Create close button
           const closeButton = document.createElement('button');
           closeButton.className =
             'px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition-colors';
           closeButton.textContent = 'Close';
 
-          // Add event listener for close button
           closeButton.addEventListener('click', () => {
             errorUi.remove();
-            // Log UI state after error panel is closed
             setTimeout(() => logUIState('error-panel-closed'), 100);
           });
 
@@ -138,7 +126,6 @@ export class ErrorHandler {
             { passive: false }
           );
 
-          // Assemble the error UI
           errorContainer.appendChild(errorTitle);
           errorContainer.appendChild(errorMessage);
           errorContainer.appendChild(closeButton);
@@ -158,26 +145,20 @@ export class ErrorHandler {
       // Mount the error UI using WXT's mount method
       errorUi.mount();
 
-      // Log UI state after error panel is displayed
       setTimeout(() => logUIState('error-panel-displayed'), 300);
 
-      // Auto-remove after the specified timeout
       if (mergedOptions.autoHideTimeout) {
         setTimeout(() => {
           errorUi.remove();
-          // Log UI state after error panel is auto-removed
           setTimeout(() => logUIState('error-panel-auto-removed'), 100);
         }, mergedOptions.autoHideTimeout);
       }
     } catch (uiError) {
-      // Fallback to simple error notification if shadow DOM fails
       errorLog('ui', 'Error creating error UI:', uiError);
       errorLog('ui', `Error in ${context}: ${error.message}`);
-      // Log UI state after UI creation error
       setTimeout(() => logUIState('error-panel-creation-failed'), 100);
     }
   }
 }
 
-// Export the singleton instance
 export const errorHandler = ErrorHandler.getInstance();

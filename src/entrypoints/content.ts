@@ -19,28 +19,23 @@ export default defineContentScript({
         url: window.location.href,
       });
 
-      // Ensure context is available
       if (!ctx) {
         throw new Error('ContentScriptContext is undefined');
       }
 
-      // Set context and initialize
       debugLog('lifecycle', 'Setting context and initializing extension');
       initializer.setContext(ctx);
 
       // Wait a moment to ensure DOM is fully loaded
       await new Promise(resolve => setTimeout(resolve, 50));
 
-      // Initialize our components
       await initializer.initialize().catch(error => {
         errorLog('lifecycle', 'Initialization error:', error);
         throw error;
       });
 
-      // Log UI state after initialization to verify visibility
       setTimeout(logUIState, 500);
 
-      // Return cleanup function for WXT
       return () => {
         debugLog('lifecycle', 'Content script cleanup triggered');
         try {
@@ -50,10 +45,8 @@ export default defineContentScript({
         }
       };
     } catch (error) {
-      // Log error at the highest level
       errorLog('lifecycle', 'Content script main error:', error);
 
-      // Return cleanup function anyway
       return () => {
         try {
           initializer.cleanup();

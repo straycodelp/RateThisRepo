@@ -212,7 +212,6 @@ export class StorageService {
       return { hasAnalysisData, repoAnalysis };
     } catch (error) {
       errorLog('storage', 'Error retrieving state from storage:', error);
-      // Return default state in case of error
       return { hasAnalysisData: false, repoAnalysis: null };
     }
   }
@@ -368,7 +367,6 @@ export class StorageService {
   public static watchState(callback: (state: StoredState) => void): () => void {
     debugLog('storage', 'Setting up state watchers');
 
-    // Create a function to get the full state and call the callback
     const handleChange = async () => {
       try {
         const state = await this.getState();
@@ -378,11 +376,9 @@ export class StorageService {
       }
     };
 
-    // Set up watchers for each part of the state
     const unwatchHasData = hasAnalysisDataItem.watch(() => handleChange());
     const unwatchRepo = repoAnalysisItem.watch(() => handleChange());
 
-    // Return a function that calls all unwatch functions
     return () => {
       debugLog('storage', 'Removing state watchers');
       unwatchHasData();

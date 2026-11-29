@@ -131,7 +131,6 @@ export class MessageService implements IMessageService {
     if (this.handlers.has(action)) {
       this.handlers.get(action)?.delete(handler);
 
-      // Clean up empty sets
       if (this.handlers.get(action)?.size === 0) {
         this.handlers.delete(action);
       }
@@ -159,7 +158,6 @@ export class MessageService implements IMessageService {
     sender: Browser.runtime.MessageSender,
     sendResponse: (response?: GenericResponse) => void
   ): boolean {
-    // Type guard to validate message structure
     if (!isExtensionMessage(message)) {
       errorLog('messaging', 'Received invalid message format:', message);
       sendResponse({ error: 'Invalid message format', success: false });
@@ -213,8 +211,5 @@ export class MessageService implements IMessageService {
 
     // The Error object carries the message and the stack (expandable)
     errorLog('messaging', `${context}:`, error);
-
-    // Additional error handling logic can be added here
-    // For example, retrying, notifying the user, etc.
   }
 }

@@ -16,7 +16,6 @@ const MAX_LISTED_CONTRIBUTORS = 100;
  * Component for displaying health indicators
  */
 export class HealthIndicators {
-  // Tooltip content for different metrics
   private static readonly TOOLTIPS = {
     activity:
       'Measure of recent updates and development pace based on commits and last update time.',
@@ -39,27 +38,22 @@ export class HealthIndicators {
    * Create a new health indicators component
    */
   constructor() {
-    // Create main container
     this.container = document.createElement('div');
     this.container.className = 'mt-8';
 
-    // Create section header with Tailwind classes
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-4 text-gray-900';
 
-    // Fix SVG rendering in header
     const svgIcon = IconHelper.getSvgIconString('calendar');
     const headerContent = document.createElement('span');
     headerContent.className = 'ml-2';
     headerContent.textContent = 'Health Indicators';
 
-    // Add SVG and text to header
     header.innerHTML = svgIcon;
     header.appendChild(headerContent);
 
     this.container.appendChild(header);
 
-    // Create indicators container
     this.indicatorsContainer = document.createElement('div');
     this.indicatorsContainer.className = 'space-y-3';
     this.container.appendChild(this.indicatorsContainer);
@@ -78,13 +72,11 @@ export class HealthIndicators {
    * @param data Analysis result data
    */
   public setData(data: AnalysisResult): void {
-    // Clear previous indicators
     this.indicatorsContainer.innerHTML = '';
 
     // A category without data is unknown (null), not a failure
     const maintenance = maintenanceStatus(data);
 
-    // Create indicators with fallbacks for missing data
     const indicators: Array<{
       name: string;
       status: IndicatorStatus;
@@ -129,12 +121,9 @@ export class HealthIndicators {
       },
     ];
 
-    // Add each indicator
     indicators.forEach(indicator => {
-      // Create indicator container with Tailwind classes
       const indicatorElement = document.createElement('div');
 
-      // Set base classes using combineClasses utility
       indicatorElement.className = combineClasses(
         [
           'flex',
@@ -154,7 +143,6 @@ export class HealthIndicators {
         []
       );
 
-      // Add icon
       const iconSpan = document.createElement('span');
       iconSpan.className = 'flex-shrink-0 text-current';
 
@@ -181,15 +169,12 @@ export class HealthIndicators {
 
       indicatorElement.appendChild(iconSpan);
 
-      // Create value container with improved spacing
       const valueContainer = document.createElement('div');
       valueContainer.className = 'ml-4 flex-1';
 
-      // Create name element with tooltip
       let nameElement;
 
       if (indicator.tooltip) {
-        // Create a tooltip container with group for CSS-only hover effects
         const tooltipContainer = document.createElement('div');
         tooltipContainer.className = 'relative inline-block group';
 
@@ -229,7 +214,6 @@ export class HealthIndicators {
       valueText.className = 'ml-1 text-gray-700';
       valueText.textContent = indicator.value;
 
-      // Assemble everything
       valueContainer.appendChild(nameElement);
       valueContainer.appendChild(valueText);
       indicatorElement.appendChild(valueContainer);

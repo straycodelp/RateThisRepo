@@ -52,8 +52,6 @@ export class AnalysisPanel {
 
   /**
    * Hide the panel
-   * Note: Uses direct style manipulation for display property as it's more reliable
-   * than class toggling for this property
    */
   public hide(): void {
     // An attribute, not style.display: inline host styles are overridden (see tailwind.css)
@@ -66,7 +64,6 @@ export class AnalysisPanel {
    */
   public async initialize(): Promise<void> {
     try {
-      // Create the shadow root UI using WXT's API
       this.ui = await createShadowRootUi(this.ctx, {
         anchor: 'body',
         mode: 'open',
@@ -74,17 +71,13 @@ export class AnalysisPanel {
         onMount: (container, shadow, shadowHost) => {
           debugLog('ui', 'Mounting AnalysisPanel UI');
 
-          // Add component base class
           container.classList.add(BUTTON_CLASSES.COMPONENT);
           this.themeRoot = container;
           ThemeService.getInstance().register(container);
 
-          // Note: We use direct styles for position-critical elements to ensure
-          // consistent positioning and dimensions across browsers
           // Positioned by the :host([data-rtr-ui='panel']) rule in tailwind.css
           shadowHost.dataset.rtrUi = 'panel';
 
-          // Internal overlay for shadow DOM encapsulation - creates a layer for panel positioning
           this.internalOverlay = document.createElement('div');
           this.internalOverlay.style.position = 'absolute';
           this.internalOverlay.style.top = '0';
@@ -93,11 +86,9 @@ export class AnalysisPanel {
           this.internalOverlay.style.height = '100%';
           this.internalOverlay.style.pointerEvents = 'none'; // Let events pass through by default
 
-          // Panel container with visual styling via Tailwind
           const panelContainer = document.createElement('div');
           panelContainer.className = 'bg-white rounded-lg shadow-lg text-gray-800 font-sans';
 
-          // Direct styles for exact positioning and sizing
           panelContainer.style.position = 'absolute';
           panelContainer.style.top = '20px';
           panelContainer.style.right = '20px';
@@ -107,19 +98,14 @@ export class AnalysisPanel {
           panelContainer.style.overflow = 'hidden';
           panelContainer.style.pointerEvents = 'auto'; // Make sure panel captures events
 
-          // Create panel elements
           this.createPanelElements(panelContainer);
 
-          // Add the panel container to the overlay
           this.internalOverlay.appendChild(panelContainer);
 
-          // Add the overlay to the container
           container.appendChild(this.internalOverlay);
 
-          // Setup drag functionality on the panel container
           this.dragService = new DragService(panelContainer, this.headerBar);
 
-          // Add ID for legacy compatibility
           container.id = 'repo-evaluator-panel';
 
           // Handle wheel events to prevent page scrolling when interacting with the panel
@@ -130,7 +116,6 @@ export class AnalysisPanel {
               // Always stop propagation to prevent events reaching the page
               e.stopPropagation();
 
-              // Check if we're in the scrollable content container
               const isInContent = this.contentContainer.contains(e.target as Node);
 
               if (isInContent) {
@@ -145,7 +130,6 @@ export class AnalysisPanel {
                       this.contentContainer.clientHeight
                   ) < 1;
 
-                // Prevent default only when at boundaries
                 if ((isScrollingUp && isAtTop) || (isScrollingDown && isAtBottom)) {
                   e.preventDefault();
                 }
@@ -182,15 +166,12 @@ export class AnalysisPanel {
 
   /**
    * Mount the panel to the DOM
-   * Using correct WXT mounting methodology
    */
   public async mount(): Promise<void> {
-    // Ensure UI is initialized
     if (!this.ui) {
       await this.initialize();
     }
 
-    // Mount the UI using WXT's mount method
     try {
       this.ui?.mount();
       debugLog('ui', 'AnalysisPanel mounted successfully');
@@ -229,7 +210,6 @@ export class AnalysisPanel {
       return;
     }
 
-    // Clear previous content
     this.contentContainer.innerHTML = '';
 
     // Create a header with repository title
@@ -245,7 +225,6 @@ export class AnalysisPanel {
     if (title) title.textContent = `Repository Analysis: ${resultData.repoName}`;
     this.contentContainer.appendChild(header);
 
-    // Description
     const description = document.createElement('div');
     description.className = 'italic text-gray-600 mb-4';
     description.textContent = resultData.description || 'No description provided';
@@ -273,7 +252,6 @@ export class AnalysisPanel {
       this.contentContainer.appendChild(meta);
     }
 
-    // Add score display
     this.scoreDisplay.setScore(parseFloat(resultData.score));
     this.scoreDisplay.setWeighting(resultData.weighting);
     this.scoreDisplay.setInactivityNote(
@@ -285,15 +263,12 @@ export class AnalysisPanel {
     );
     this.contentContainer.appendChild(this.scoreDisplay.getElement());
 
-    // Add health indicators
     this.healthIndicators.setData(resultData);
     this.contentContainer.appendChild(this.healthIndicators.getElement());
 
-    // Add detailed metrics panel
     this.detailedMetricsPanel.setData(resultData);
     this.contentContainer.appendChild(this.detailedMetricsPanel.getElement());
 
-    // Add footer with disclaimer
     const footer = document.createElement('div');
     footer.className = 'mt-6 pt-4 border-t border-gray-200 text-xs text-gray-600';
     footer.innerHTML = `
@@ -306,8 +281,6 @@ export class AnalysisPanel {
 
   /**
    * Show the panel
-   * Note: Uses direct style manipulation for display property as it's more reliable
-   * than class toggling for this property
    */
   public show(): void {
     this.ui?.shadowHost?.removeAttribute('data-rtr-hidden');
@@ -328,38 +301,31 @@ export class AnalysisPanel {
    * Create panel elements inside the shadow DOM
    */
   private createPanelElements(uiContainer: HTMLElement): void {
-    // Create header/title bar for dragging
     this.headerBar = document.createElement('div');
     this.headerBar.className =
       'bg-gray-100 border-b border-gray-200 rounded-t-lg p-3 flex items-center justify-between cursor-move select-none';
 
-    // Create title for the header
     const headerTitle = document.createElement('div');
     headerTitle.className = 'font-semibold text-sm flex items-center text-gray-800';
 
-    // Add icon to title
     headerTitle.innerHTML = `
       ${IconHelper.getSvgIconString('repo')}
       <span class="ml-2">RateThisRepo Analysis</span>
     `;
     this.headerBar.appendChild(headerTitle);
 
-    // Add a close button with Tailwind classes
     const closeBtn = document.createElement('button');
     closeBtn.innerHTML = '✕';
     closeBtn.className =
       'w-6 h-6 text-lg leading-6 text-center cursor-pointer text-gray-600 bg-gray-100/80 rounded-full transition-all hover:bg-gray-200 hover:text-gray-800';
     closeBtn.setAttribute('aria-label', 'Close panel');
 
-    // Set close button behavior
     closeBtn.onclick = () => {
-      // First update state in StateManager
       const stateManager = StateManager.getInstance();
       stateManager.setPanelVisibility(false).catch(error => {
         errorLog('ui', 'Error closing panel via X button:', error);
       });
 
-      // Call the close callback if provided
       if (this.closeCallback) {
         this.closeCallback();
       }
@@ -367,14 +333,12 @@ export class AnalysisPanel {
 
     this.headerBar.appendChild(closeBtn);
 
-    // Add header to panel
     uiContainer.appendChild(this.headerBar);
 
     // Create content container with separate scrolling
     this.contentContainer = document.createElement('div');
     this.contentContainer.className = 'w-full bg-white p-5 overflow-y-auto box-border';
 
-    // Direct styles for precise layout calculations and pointer behavior
     this.contentContainer.style.overflowX = 'hidden';
     this.contentContainer.style.pointerEvents = 'auto';
     this.contentContainer.style.height = 'calc(100% - 48px)';
@@ -382,7 +346,6 @@ export class AnalysisPanel {
 
     uiContainer.appendChild(this.contentContainer);
 
-    // Initialize sub-components
     this.scoreDisplay = new ScoreDisplay();
     this.healthIndicators = new HealthIndicators();
     this.detailedMetricsPanel = new DetailedMetricsPanel();

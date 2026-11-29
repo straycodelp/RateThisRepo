@@ -18,7 +18,7 @@ export const CATEGORY_MAX = 20;
  */
 const SCORING = {
   activity: {
-    /** [days since last push, score at that point], linearly interpolated */
+    /** [days since the latest commit, score at that point], linearly interpolated */
     decay: [
       [0, 15],
       [7, 12],
@@ -50,11 +50,9 @@ const SCORING = {
     issueResolutionCap: 8,
     licenseBonus: 4,
     /**
-     * Small samples: a rate is computed as if the repository also had this many
-     * items at the typical rate, so 1 issue out of 1 is not worth a perfect
-     * score (nor 0 out of 1 a null one). Negligible from a few dozen items.
-     * Calibrated on 23 real repositories: healthy projects close 85-95% of
-     * their issues; the effect on the total is at most about 5 points.
+     * Small samples: each rate is computed as if `priorWeight` more items had
+     * the typical rate `priorRate`, so 1 closed issue out of 1 is not a perfect
+     * score. Negligible from a few dozen items.
      */
     priorRate: 75,
     priorWeight: 5,

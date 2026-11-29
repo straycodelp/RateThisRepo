@@ -7,7 +7,7 @@ import {
 /**
  * Pure helpers that derive repository metrics from raw GitHub API data.
  *
- * Note: list endpoints are fetched with a single page (max 100 items), so
+ * List endpoints are fetched with a single page (max 100 items), so
  * rates are computed on that recent sample, never by mixing sample counts
  * with repository-wide totals.
  */

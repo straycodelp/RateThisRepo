@@ -28,7 +28,6 @@ export class Initializer {
   private stateManager: StateManager;
 
   private constructor() {
-    // Private constructor to enforce singleton
     this.stateManager = StateManager.getInstance();
   }
 
@@ -69,19 +68,14 @@ export class Initializer {
     try {
       debugLog('lifecycle', 'Starting content script initialization');
 
-      // Register toggle panel callback
       buttonManager.setToggleCallback(this.toggleAnalysisPanel.bind(this));
 
-      // Initialize state manager
       await this.stateManager.initialize();
 
-      // Register message handlers - using new approach
       messageHandler.registerMessageHandlers();
 
-      // Setup event listeners
       this.setupEventListeners();
 
-      // Load options
       await messageHandler.loadOptions();
 
       // Theme: follow the user preference, GitHub's color mode and the system
@@ -89,7 +83,6 @@ export class Initializer {
       ThemeService.getInstance().setPreference(theme);
       ThemeService.getInstance().start();
 
-      // Check if we're on a GitHub repo page and initialize if needed
       await this.initializeOnGitHub();
 
       // GitHub (Turbo) can replace <body>, detaching our UI: remount it
@@ -101,12 +94,9 @@ export class Initializer {
       errorLog('lifecycle', 'Error initializing content script:', error);
 
       try {
-        // Try to show an error notification
         errorHandler.handleError(error as Error, 'lifecycle');
       } catch (displayError) {
-        // Last resort - log to console if even error display fails
         errorLog('lifecycle', 'Content script initialization failed:', displayError);
-        // log the original error too - precaution, it may not be necessary
         errorLog('lifecycle', 'Original initialization error:', error);
       }
     }
@@ -126,7 +116,6 @@ export class Initializer {
       });
     });
 
-    // Pass context to other managers
     errorHandler.setContext(ctx);
     panelManager.setContext(ctx);
     buttonManager.setContext(ctx);
@@ -140,7 +129,6 @@ export class Initializer {
       debugLog('analysis', 'Starting repository analysis');
       this.stateManager.notifyAnalysisStarted();
 
-      // Analyze repository
       const result = await repoAnalyzer.analyzeRepository();
 
       if (result) {
@@ -210,10 +198,8 @@ export class Initializer {
 
       debugLog('lifecycle', 'On GitHub repository page, initializing components');
 
-      // Initialize button based on option
       await buttonManager.initializeButton(showButton);
 
-      // Only handle panel if button is shown
       if (showButton) {
         const state = this.stateManager.getState();
         if (state.isPanelVisible && this.isAnalysisForCurrentPage(state.repoAnalysis)) {
@@ -225,7 +211,6 @@ export class Initializer {
       }
     } catch (error) {
       errorLog('lifecycle', 'Error loading options:', error);
-      // Hide button on errors as a safe default
       buttonManager.initializeButton(false);
     }
   }
@@ -260,7 +245,6 @@ export class Initializer {
    * Setup state event listeners
    */
   private setupEventListeners(): void {
-    // Panel visibility changed
     const panelVisibilityHandler: StateEventHandler<boolean> = isVisible => {
       if (isVisible === undefined) return;
 
@@ -275,18 +259,15 @@ export class Initializer {
         panelManager.hideAnalysisPanel();
       }
 
-      // Update toggle button
       buttonManager.setButtonActive(isVisible);
     };
     this.stateManager.on('panel:visibility-changed', panelVisibilityHandler);
 
-    // Analysis completed
     const analysisCompletedHandler: StateEventHandler<AnalysisResult> = data => {
       if (!data) return;
 
       debugLog('state', 'Analysis completed, data received');
 
-      // If panel should be visible, display it
       const state = this.stateManager.getState();
       if (state.isPanelVisible && this.isAnalysisForCurrentPage(data)) {
         panelManager.displayAnalysisPanel(data);
@@ -294,7 +275,6 @@ export class Initializer {
     };
     this.stateManager.on('analysis:completed', analysisCompletedHandler);
 
-    // Options changed
     const optionsChangedHandler: StateEventHandler<Record<string, unknown>> = options => {
       if (!options) return;
 
@@ -328,7 +308,6 @@ export class Initializer {
     debugLog('ui', 'Toggle panel called, current visibility:', state.isPanelVisible);
 
     if (state.isPanelVisible) {
-      // Hide panel
       this.stateManager.setPanelVisibility(false).catch(error => {
         errorLog('ui', 'Error hiding panel:', error);
         errorHandler.handleError(error as Error, 'ui');
@@ -354,5 +333,4 @@ export class Initializer {
   }
 }
 
-// Export the singleton instance
 export const initializer = Initializer.getInstance();

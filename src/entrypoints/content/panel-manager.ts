@@ -16,9 +16,7 @@ export class PanelManager {
   private analysisPanel: AnalysisPanel | null = null;
   private ctx!: ContentScriptContext;
 
-  private constructor() {
-    // Private constructor to enforce singleton
-  }
+  private constructor() {}
 
   /**
    * Get the singleton instance of the PanelManager
@@ -48,7 +46,6 @@ export class PanelManager {
         this.removeAnalysisPanel();
       }
 
-      // Create panel if it doesn't exist
       if (!this.analysisPanel) {
         debugLog('ui', 'Creating and initializing AnalysisPanel');
         this.analysisPanel = new AnalysisPanel(undefined, this.ctx);
@@ -63,14 +60,12 @@ export class PanelManager {
 
       debugLog('ui', 'Analysis panel displayed successfully');
 
-      // Log UI state after panel is displayed for debugging
       setTimeout(() => logUIState('panel-displayed'), 300);
     } catch (error) {
       errorLog('ui', 'Error displaying analysis panel:', error);
       errorHandler.handleError(error as Error, 'ui', {
         autoHideTimeout: 5000,
       });
-      // Log UI state on error for debugging
       setTimeout(() => logUIState('panel-display-error'), 100);
     }
   }
@@ -85,11 +80,9 @@ export class PanelManager {
         this.analysisPanel.hide();
         debugLog('ui', 'Analysis panel hidden');
 
-        // Log UI state after panel is hidden for debugging
         setTimeout(() => logUIState('panel-hidden'), 300);
       } catch (error) {
         errorLog('ui', 'Error hiding analysis panel:', error);
-        // Log UI state on error for debugging
         setTimeout(() => logUIState('panel-hide-error'), 100);
       }
     }
@@ -120,11 +113,9 @@ export class PanelManager {
         this.analysisPanel = null;
         debugLog('ui', 'Analysis panel removed');
 
-        // Log UI state after panel is removed for debugging
         setTimeout(() => logUIState('panel-removed'), 100);
       } catch (error) {
         errorLog('ui', 'Error removing analysis panel:', error);
-        // Log UI state on error for debugging
         setTimeout(() => logUIState('panel-remove-error'), 100);
       }
     }
@@ -138,5 +129,4 @@ export class PanelManager {
   }
 }
 
-// Export the singleton instance
 export const panelManager = PanelManager.getInstance();

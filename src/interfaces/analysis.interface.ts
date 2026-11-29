@@ -100,7 +100,7 @@ export interface ScoreInputs {
   contributorsCount: number;
   /** True when GitHub did not return the contributors list (unknown, not zero) */
   contributorsUnavailable?: boolean;
-  /** Days since the last push to the repository (not metadata updates) */
+  /** Days since the latest commit on the default branch (last push when unknown) */
   daysSinceLastUpdate: number;
   description: null | string;
   forks: number;

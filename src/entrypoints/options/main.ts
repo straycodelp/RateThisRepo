@@ -9,7 +9,6 @@ import { WeightsEditor } from './weights-editor';
 
 const STATUS_TIMEOUT_MS = 3000;
 
-// Elements
 const showFloatingButtonToggle = document.getElementById(
   'show-floating-button'
 ) as HTMLInputElement;

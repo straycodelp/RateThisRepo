@@ -9,37 +9,29 @@ import { debugLog, errorLog } from '@/utils/debug';
 export default defineBackground(() => {
   debugLog('lifecycle', 'Background script has loaded');
 
-  // Initialize the state manager
   const stateManager = StateManager.getInstance();
   stateManager.initialize().catch(err => {
     errorLog('lifecycle', 'Failed to initialize state manager:', err);
   });
 
-  // Initialize the message service
   const messageService = MessageService.getInstance();
 
-  // Register message handlers
   registerMessageHandlers(messageService, stateManager);
 
-  // Handle service worker lifecycle
   browser.runtime.onStartup.addListener(() => {
     debugLog('lifecycle', 'Service worker starting up');
   });
 
-  // Handle unexpected termination using persistence
   browser.runtime.onSuspend?.addListener(() => {
     debugLog('lifecycle', 'Service worker suspending');
-    // No need to save state here as we're already using persistent storage
   });
 
   // When the extension is installed or updated
   browser.runtime.onInstalled.addListener(() => {
     debugLog('lifecycle', 'Extension installed/updated');
 
-    // Clean up keys written by older versions
     StorageService.removeLegacyData();
 
-    // Initialize options if needed
     StorageService.getOptions()
       .then(options => {
         if (options.showFloatingButton === undefined) {
@@ -51,7 +43,6 @@ export default defineBackground(() => {
       });
   });
 
-  // Listen for storage changes
   browser.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'sync' && STORAGE_KEYS.SHOW_FLOATING_BUTTON in changes) {
       browser.tabs
@@ -79,7 +70,6 @@ export default defineBackground(() => {
  * Register message handlers with the MessageService
  */
 function registerMessageHandlers(messageService: MessageService, stateManager: StateManager): void {
-  // Handle analyze repository message
   const handleAnalyzeRepo: MessageHandler = (message, sender, sendResponse) => {
     browser.tabs
       .query({ active: true, currentWindow: true })
@@ -105,7 +95,6 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
     return true; // Keep channel open for async response
   };
 
-  // Handle get state message
   const handleGetState: MessageHandler = (message, sender, sendResponse) => {
     try {
       const state = stateManager.getState();
@@ -144,7 +133,6 @@ function registerMessageHandlers(messageService: MessageService, stateManager: S
     return true; // Keep channel open for async response
   };
 
-  // Register all handlers
   messageService.registerHandler(ACTIONS.RUN_ANALYSIS, handleRunAnalysis);
   messageService.registerHandler(ACTIONS.ANALYZE_REPO, handleAnalyzeRepo);
   messageService.registerHandler(ACTIONS.GET_STATE, handleGetState);

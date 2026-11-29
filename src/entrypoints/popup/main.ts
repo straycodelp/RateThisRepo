@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function () {
     .then(options => applyPageTheme(options.theme))
     .catch(error => errorLog('popup', 'Error loading theme:', error));
 
-  // Get DOM elements
   const notGithubMessage = document.getElementById('not-github') as HTMLElement;
   const githubContent = document.getElementById('github-content') as HTMLElement;
   const analyzeBtn = document.getElementById('analyze-btn') as HTMLButtonElement;
@@ -25,14 +24,12 @@ document.addEventListener('DOMContentLoaded', function () {
   const recentSummary = document.getElementById('recent-summary') as HTMLElement;
   const optionsBtn = document.getElementById('options-btn') as HTMLButtonElement;
 
-  // UI State
   let isPanelVisible = false;
   let hasAnalysisData = false;
   /** "owner/repo" of the active tab, or null when it is not a repository page */
   let currentRepo: null | string = null;
   let currentTabId: null | number = null;
 
-  // Check if we're on a GitHub repository page
   browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     const repo = parseRepoFromUrl(tabs[0]?.url || '');
     currentRepo = repo ? `${repo.username}/${repo.repoName}` : null;
@@ -42,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function () {
       notGithubMessage.classList.add('hidden');
       githubContent.classList.remove('hidden');
 
-      // Load state immediately when popup opens
       loadStateFromStorage();
     } else {
       notGithubMessage.classList.remove('hidden');
@@ -50,7 +46,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // Set up button click handlers
   analyzeBtn.addEventListener('click', function () {
     runAnalysis();
   });
@@ -60,7 +55,6 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   optionsBtn.addEventListener('click', function () {
-    // Open options page
     browser.runtime.openOptionsPage();
   });
 
@@ -109,14 +103,12 @@ document.addEventListener('DOMContentLoaded', function () {
    * Update the UI based on current state
    */
   function updateUIBasedOnState(): void {
-    // Show/hide analysis panel button
     if (hasAnalysisData) {
       showPanelBtn.classList.remove('hidden');
     } else {
       showPanelBtn.classList.add('hidden');
     }
 
-    // Update panel button text
     updatePanelButtonText();
   }
 
@@ -174,19 +166,14 @@ document.addEventListener('DOMContentLoaded', function () {
     browser.tabs.query({ active: true, currentWindow: true }, function (tabs) {
       const tabId = tabs[0]?.id;
       if (tabId) {
-        // Determine action based on current state
         const action = isPanelVisible ? ACTIONS.HIDE_PANEL : ACTIONS.SHOW_PANEL;
 
-        // Send message to content script
         browser.tabs.sendMessage(tabId, { action }, function (response) {
           if (response && response.success) {
-            // Update local state
             isPanelVisible = response.isPanelVisible;
 
-            // Update UI
             updateUIBasedOnState();
           } else {
-            // If failed, refresh state from storage
             loadStateFromStorage();
           }
         });
@@ -205,10 +192,8 @@ document.addEventListener('DOMContentLoaded', function () {
    * Display analysis results in the popup
    */
   function displayRecentAnalysis(analysis: AnalysisResult): void {
-    // Show the recent analysis section
     recentSummary.classList.remove('hidden');
 
-    // Fill in the data
     const repoNameElement = document.querySelector('.repo-name');
     const scoreValueElement = document.querySelector('.score-value');
 
@@ -234,12 +219,10 @@ document.addEventListener('DOMContentLoaded', function () {
       scoreValueElement.textContent = measurable ? `${analysis.score}/100` : 'not enough data';
     }
 
-    // Update progress bar
     const progressBar = document.querySelector('.progress-bar') as HTMLElement | null;
     if (progressBar) {
       progressBar.style.width = measurable ? `${score}%` : '0%';
 
-      // Set color based on score
       if (score >= 80) {
         progressBar.className = 'progress-bar bg-success';
       } else if (score >= 60) {
@@ -249,13 +232,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // Add indicators
     const indicators = document.querySelector('.indicators');
     if (!indicators) return;
 
     indicators.innerHTML = '';
 
-    // Add top 3 indicators
     const indicatorsToShow: Array<{ name: string; status: IndicatorStatus; value: string }> = [
       {
         name: 'Popularity',
@@ -301,7 +282,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Listen for storage changes to update UI in real-time
   browser.storage.onChanged.addListener(function (changes, namespace) {
     // Weights are synced options: recompute the displayed score
     if (namespace === 'sync') {

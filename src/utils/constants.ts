@@ -2,14 +2,12 @@
  * Common constants for the extension
  */
 
-// Storage keys for Chrome storage
 export const STORAGE_KEYS = {
   HAS_ANALYSIS_DATA: 'hasAnalysisData',
   REPO_ANALYSIS: 'repoAnalysis',
   SHOW_FLOATING_BUTTON: 'showFloatingButton',
 };
 
-// Message actions for extension communication
 export const ACTIONS = {
   ANALYZE_REPO: 'analyzeRepo',
   GET_STATE: 'getState',

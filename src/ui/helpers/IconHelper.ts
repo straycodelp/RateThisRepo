@@ -2,7 +2,6 @@ import { errorLog } from '@/utils/debug';
 
 /**
  * Export a type for all available icon names
- * This allows for proper typing without exposing the private ICON_PATHS
  */
 export type IconName =
   | 'calendar'
@@ -62,7 +61,6 @@ export class IconHelper {
     svg.setAttribute('fill', 'currentColor');
 
     const pathElement = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    // Get the path data safely
     const pathData = this.getIconPath(iconName);
     pathElement.setAttribute('d', pathData);
     svg.appendChild(pathElement);
@@ -85,10 +83,8 @@ export class IconHelper {
    * @returns SVG string
    */
   public static getSvgIconString(iconName: string, viewBox = '0 0 16 16'): string {
-    // Get the path data safely
     const pathData = this.getIconPath(iconName);
 
-    // Create a properly formatted SVG string with xmlns attribute
     return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="${viewBox}" fill="currentColor"><path d="${pathData}"></path></svg>`;
   }
 
@@ -108,14 +104,11 @@ export class IconHelper {
    * @private
    */
   private static getIconPath(iconName: string): string {
-    // First, check if the icon exists
     if (!this.hasIcon(iconName)) {
       errorLog('ui', `Icon not found: ${iconName}`);
-      // Return a default circle path
       return 'M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14z';
     }
 
-    // Access the path data safely
     return this.ICON_PATHS[iconName as keyof typeof this.ICON_PATHS];
   }
 }
