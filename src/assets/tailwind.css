@@ -70,7 +70,8 @@
 .rtr-component.rtr-dark {
   color-scheme: dark;
   --rtr-fg: #e6edf3;
-  --rtr-tooltip-bg: #e6edf3;
+  /* Light gray, not near-white: readable without glaring on dark pages */
+  --rtr-tooltip-bg: #b1bac4;
   --rtr-tooltip-fg: #0d1117;
 
   --color-white: #161b22;

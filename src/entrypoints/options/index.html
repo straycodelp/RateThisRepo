@@ -82,7 +82,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       color: var(--fg);
       background-color: var(--bg);
-      /* Also shown in Chrome's narrow embedded options dialog (~400px) */
+      /*
+       * The browser sizes the embedded options dialog from the page's content
+       * width: an explicit width keeps it from shrinking to its 400px minimum
+       */
+      width: 640px;
       max-width: 720px;
       margin: 0 auto;
       padding: 16px;
