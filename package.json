@@ -1,8 +1,8 @@
 {
   "name": "ratethisrepo",
-  "description": "Repository analyzer: because in repositories, it's not just size that matters",
+  "description": "Because in repositories, it's not just size that matters. A quality score for any GitHub repository.",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -37,12 +37,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LeonardoPuccio/RateThisRepo.git"
+    "url": "https://github.com/straycodelp/RateThisRepo.git"
   },
   "bugs": {
-    "url": "https://github.com/LeonardoPuccio/RateThisRepo/issues"
+    "url": "https://github.com/straycodelp/RateThisRepo/issues"
   },
-  "homepage": "https://github.com/LeonardoPuccio/RateThisRepo",
+  "homepage": "https://github.com/straycodelp/RateThisRepo",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",

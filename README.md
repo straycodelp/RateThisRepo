@@ -1,5 +1,7 @@
 # RateThisRepo
 
+![Because in repositories, it's not just size that matters](branding/social-preview.png)
+
 Browser extension that scores the quality of GitHub repositories.
 
 ## Features

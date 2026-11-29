@@ -88,7 +88,9 @@ describe('ToggleButton', () => {
 
     const button = getButton();
     expect(button.getAttribute('aria-label')).toBe('Analyze Repository');
-    expect(button.textContent).toBe('📊');
+    // The button is the logo mark
+    expect(button.querySelector('svg')).not.toBeNull();
+    expect(button.querySelector('svg > rect')?.getAttribute('fill')).toBe('#FFD400');
     expect(button.classList.contains(BUTTON_CLASSES.DEFAULT)).toBe(true);
 
     const buttonContainer = button.parentElement;
@@ -138,9 +140,12 @@ describe('ToggleButton', () => {
     toggleButton.setActive(true);
     expect(button.classList.contains(BUTTON_CLASSES.ACTIVE)).toBe(true);
     expect(button.classList.contains(BUTTON_CLASSES.DEFAULT)).toBe(false);
+    // Open panel: the mark is shown inverted (dark tile)
+    expect(button.querySelector('svg > rect')?.getAttribute('fill')).toBe('#1F2328');
 
     toggleButton.setActive(false);
     expect(button.classList.contains(BUTTON_CLASSES.ACTIVE)).toBe(false);
     expect(button.classList.contains(BUTTON_CLASSES.DEFAULT)).toBe(true);
+    expect(button.querySelector('svg > rect')?.getAttribute('fill')).toBe('#FFD400');
   });
 });
