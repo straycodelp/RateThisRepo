@@ -301,11 +301,11 @@ export class InsightsPanel {
 
       if (score < 50) {
         insights.push(
-          `📊 <strong>${lowestCategory.name}</strong> is the weakest category (${lowestCategory.score}/20) and lowers the overall score the most`
+          `📊 ${lowestCategory.name} is the weakest category (${lowestCategory.score}/20) and lowers the overall score the most`
         );
       } else if (score < 70) {
         insights.push(
-          `📊 <strong>${lowestCategory.name}</strong> is the weakest category (${lowestCategory.score}/20)`
+          `📊 ${lowestCategory.name} is the weakest category (${lowestCategory.score}/20)`
         );
       }
     }
