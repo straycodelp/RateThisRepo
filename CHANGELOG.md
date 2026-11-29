@@ -4,8 +4,17 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-29
+
+### Changed
+- New logo and icons: a yellow tape measure with RTR (Rate This Repo). It also appears in the
+  panel, popup and options headers.
+- The floating button shows the logo mark; with the panel open it is inverted instead of red.
+- New short description: "Because in repositories, it's not just size that matters."
+
 ### Fixed
 - "Points to consider" showed HTML tags around the weakest category name.
+- The panel covered the top of the floating button.
 
 ## [0.4.0] - 2026-11-29
 
