@@ -3,10 +3,10 @@
 ## What information do we collect?
 RateThisRepo does not collect any personal information from users. The extension only accesses publicly available GitHub repository data.
 
-## How do we use local storage?
-The extension uses your browser's local storage to:
+## How do we use browser storage?
+The extension uses your browser's extension storage to:
 - Cache analysis results of repositories you've analyzed (up to 30 repositories, each kept for 6 hours); you can clear the cache from the options page
-- Save your display preferences for the extension
+- Save your preferences (floating button, category weights, theme); your browser syncs them across your devices only if you use its sync feature
 - Save the optional GitHub personal access token you enter in the options
 
 ## GitHub personal access token
@@ -31,4 +31,4 @@ This privacy policy may be updated occasionally. Any changes will be posted to t
 ## Contact
 For questions about this privacy policy, please open an issue in our GitHub repository.
 
-Last updated: November 26, 2026
+Last updated: December 5, 2026
