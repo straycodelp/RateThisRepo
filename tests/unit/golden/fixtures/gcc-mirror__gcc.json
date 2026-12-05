@@ -1,8 +1,14 @@
 {
   "kind": "mirror, issues disabled",
-  "recordedAt": "2026-12-05T14:04:19.978Z",
+  "recordedAt": "2026-12-05T15:33:06.755Z",
   "repo": "gcc-mirror/gcc",
   "snapshot": {
+    "community": {
+      "codeOfConduct": false,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 10405,
@@ -512,14 +518,14 @@
       "resolutionRate": "N/A"
     },
     "languages": {
-      "C++": 166662144,
-      "C": 164025044,
+      "C++": 166666307,
+      "C": 164025492,
       "Ada": 75090568,
       "D": 31873047,
       "Go": 28223352,
       "HTML": 19470879,
       "GCC Machine Description": 16941621,
-      "Fortran": 14340753,
+      "Fortran": 14341138,
       "Rust": 11433243,
       "AMPL": 6909476,
       "Makefile": 6353634,
@@ -540,9 +546,10 @@
       "open": 53
     },
     "readme": {
-      "size": 1026
+      "size": 1026,
+      "words": 157
     },
-    "recentCommits": 1234,
+    "recentCommits": 1229,
     "releases": {
       "publishedDates": [],
       "total": 0
@@ -550,15 +557,17 @@
     "repo": {
       "archived": false,
       "createdAt": "2014-08-07T06:50:37Z",
+      "defaultBranch": "master",
       "description": null,
       "fork": false,
       "forks": 4904,
       "hasIssues": false,
       "hasWebsite": false,
       "hasWiki": true,
-      "lastCommitAt": "2026-12-05T10:16:03Z",
+      "homepage": "",
+      "lastCommitAt": "2026-12-05T14:42:07Z",
       "licenseName": "GNU General Public License v2.0",
-      "pushedAt": "2026-12-05T11:13:11Z",
+      "pushedAt": "2026-12-05T14:53:54Z",
       "stars": 11403,
       "watchers": 361
     },

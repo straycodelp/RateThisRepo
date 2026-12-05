@@ -254,6 +254,11 @@ describe('GitHubAPI', () => {
       });
     });
 
+    it('is unknown (null) when the profile does not exist (404)', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ message: 'Not Found' }, 404));
+      await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toBeNull();
+    });
+
     it('is unknown (null) when GitHub does not compute the profile, as for forks', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ files: {}, health_percentage: null }));
       await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toBeNull();

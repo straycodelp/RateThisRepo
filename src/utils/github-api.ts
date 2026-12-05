@@ -94,7 +94,14 @@ export class GitHubAPI {
    * @returns The files present, or null when GitHub does not compute the profile (forks)
    */
   public async getCommunityFiles(): Promise<CommunityFiles | null> {
-    const profile = await this.fetchEndpoint<CommunityProfile>('/community/profile');
+    let profile: CommunityProfile | null;
+    try {
+      profile = await this.fetchEndpoint<CommunityProfile>('/community/profile');
+    } catch (error) {
+      // Not computed for this repository (forks): unknown, not a failure
+      if (error instanceof GitHubApiError && error.status === 404) return null;
+      throw error;
+    }
     if (!profile || profile.health_percentage === null || profile.health_percentage === undefined) {
       return null;
     }

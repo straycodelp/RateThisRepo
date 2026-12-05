@@ -1,8 +1,14 @@
 {
   "kind": "huge history, contributors not listable",
-  "recordedAt": "2026-12-05T14:04:23.603Z",
+  "recordedAt": "2026-12-05T15:33:10.526Z",
   "repo": "torvalds/linux",
   "snapshot": {
+    "community": {
+      "codeOfConduct": false,
+      "contributing": false,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
     "contributors": null,
     "issues": {
       "closed": 0,
@@ -39,9 +45,10 @@
       "open": 0
     },
     "readme": {
-      "size": 6034
+      "size": 6034,
+      "words": 691
     },
-    "recentCommits": 3211,
+    "recentCommits": 3176,
     "releases": {
       "publishedDates": [],
       "total": 0
@@ -49,16 +56,18 @@
     "repo": {
       "archived": false,
       "createdAt": "2011-09-04T22:48:12Z",
+      "defaultBranch": "master",
       "description": "Linux kernel source tree",
       "fork": false,
-      "forks": 67054,
+      "forks": 67051,
       "hasIssues": false,
       "hasWebsite": false,
       "hasWiki": false,
+      "homepage": "",
       "lastCommitAt": "2026-12-05T02:34:39Z",
       "licenseName": "Other",
       "pushedAt": "2026-12-05T04:20:24Z",
-      "stars": 257173,
+      "stars": 257180,
       "watchers": 8557
     },
     "source": "graphql",

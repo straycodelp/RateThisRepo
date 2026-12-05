@@ -1,8 +1,14 @@
 {
   "kind": "mature, slowly maintained",
-  "recordedAt": "2026-12-05T14:04:16.380Z",
+  "recordedAt": "2026-12-05T15:33:02.682Z",
   "repo": "expressjs/express",
   "snapshot": {
+    "community": {
+      "codeOfConduct": true,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 3881,
@@ -521,7 +527,8 @@
       "open": 152
     },
     "readme": {
-      "size": 10375
+      "size": 10375,
+      "words": 674
     },
     "recentCommits": 0,
     "releases": {
@@ -632,16 +639,18 @@
     "repo": {
       "archived": false,
       "createdAt": "2009-06-26T18:56:01Z",
+      "defaultBranch": "master",
       "description": "Fast, unopinionated, minimalist web framework for node.",
       "fork": false,
-      "forks": 25956,
+      "forks": 25962,
       "hasIssues": true,
       "hasWebsite": true,
       "hasWiki": true,
+      "homepage": "https://expressjs.com",
       "lastCommitAt": "2026-11-02T20:15:26Z",
       "licenseName": "MIT License",
       "pushedAt": "2026-12-01T10:19:48Z",
-      "stars": 69836,
+      "stars": 69837,
       "watchers": 1714
     },
     "source": "graphql",

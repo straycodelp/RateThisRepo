@@ -1,8 +1,9 @@
 {
   "kind": "active fork, maintained continuation",
-  "recordedAt": "2026-12-05T14:49:15.280Z",
+  "recordedAt": "2026-12-05T15:33:50.391Z",
   "repo": "dnSpyEx/dnSpy",
   "snapshot": {
+    "community": null,
     "contributors": [
       {
         "contributions": 3874,
@@ -295,7 +296,8 @@
       "open": 14
     },
     "readme": {
-      "size": 4824
+      "size": 4824,
+      "words": 592
     },
     "recentCommits": 23,
     "releases": {
@@ -333,6 +335,7 @@
       "hasIssues": true,
       "hasWebsite": false,
       "hasWiki": true,
+      "homepage": "",
       "lastCommitAt": "2026-12-04T17:39:25Z",
       "licenseName": "GNU General Public License v3.0",
       "parent": {

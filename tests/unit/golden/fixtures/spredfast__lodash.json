@@ -1,8 +1,9 @@
 {
   "kind": "old fork, untouched since 2013",
-  "recordedAt": "2026-12-05T14:49:13.492Z",
+  "recordedAt": "2026-12-05T15:33:48.644Z",
   "repo": "spredfast/lodash",
   "snapshot": {
+    "community": null,
     "contributors": [
       {
         "contributions": 1144,
@@ -363,7 +364,8 @@
       "open": 0
     },
     "readme": {
-      "size": 12873
+      "size": 12873,
+      "words": 974
     },
     "recentCommits": 0,
     "releases": {
@@ -380,6 +382,7 @@
       "hasIssues": false,
       "hasWebsite": true,
       "hasWiki": true,
+      "homepage": "http://lodash.com/",
       "lastCommitAt": "2013-02-19T16:08:31Z",
       "licenseName": "Other",
       "parent": {

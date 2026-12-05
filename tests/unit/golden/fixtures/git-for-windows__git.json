@@ -1,8 +1,9 @@
 {
   "kind": "active fork, downstream distribution",
-  "recordedAt": "2026-12-05T14:49:18.013Z",
+  "recordedAt": "2026-12-05T15:33:52.672Z",
   "repo": "git-for-windows/git",
   "snapshot": {
+    "community": null,
     "contributors": [
       {
         "contributions": 59197,
@@ -537,9 +538,10 @@
       "open": 20
     },
     "readme": {
-      "size": 7545
+      "size": 7545,
+      "words": 950
     },
-    "recentCommits": 591,
+    "recentCommits": 589,
     "releases": {
       "publishedDates": [
         "2026-12-03T18:14:19Z",
@@ -655,6 +657,7 @@
       "hasIssues": true,
       "hasWebsite": true,
       "hasWiki": true,
+      "homepage": "http://gitforwindows.org/",
       "lastCommitAt": "2026-12-02T02:40:55Z",
       "licenseName": "Other",
       "parent": {

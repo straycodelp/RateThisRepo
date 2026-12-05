@@ -1,8 +1,14 @@
 {
   "kind": "contributions outside GitHub, issues enabled",
-  "recordedAt": "2026-12-05T14:04:19.302Z",
+  "recordedAt": "2026-12-05T15:33:05.963Z",
   "repo": "golang/go",
   "snapshot": {
+    "community": {
+      "codeOfConduct": true,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 7580,
@@ -508,7 +514,7 @@
     "issues": {
       "closed": 65875,
       "exact": true,
-      "open": 9203,
+      "open": 9205,
       "resolutionRate": "87.74"
     },
     "languages": {
@@ -529,10 +535,11 @@
       "closed": 5014,
       "exact": true,
       "mergeRate": "0.02",
-      "open": 796
+      "open": 800
     },
     "readme": {
-      "size": 1454
+      "size": 1454,
+      "words": 161
     },
     "recentCommits": 961,
     "releases": {
@@ -542,16 +549,18 @@
     "repo": {
       "archived": false,
       "createdAt": "2014-08-19T04:33:40Z",
+      "defaultBranch": "master",
       "description": "The Go programming language",
       "fork": false,
-      "forks": 20102,
+      "forks": 20103,
       "hasIssues": true,
       "hasWebsite": true,
       "hasWiki": true,
+      "homepage": "https://go.dev",
       "lastCommitAt": "2026-12-05T12:46:36Z",
       "licenseName": "BSD 3-Clause \"New\" or \"Revised\" License",
       "pushedAt": "2026-12-05T12:47:08Z",
-      "stars": 139485,
+      "stars": 139488,
       "watchers": 3365
     },
     "source": "graphql",

@@ -1,8 +1,9 @@
 {
   "kind": "active fork, community edition",
-  "recordedAt": "2026-12-05T14:49:19.829Z",
+  "recordedAt": "2026-12-05T15:33:55.564Z",
   "repo": "stackblitz-labs/bolt.diy",
   "snapshot": {
+    "community": null,
     "contributors": [
       {
         "contributions": 605,
@@ -527,7 +528,8 @@
       "open": 1
     },
     "readme": {
-      "size": 8309
+      "size": 8309,
+      "words": 898
     },
     "recentCommits": 138,
     "releases": {
@@ -556,6 +558,7 @@
       "hasIssues": true,
       "hasWebsite": true,
       "hasWiki": false,
+      "homepage": "https://stackblitz-labs.github.io/bolt.diy/",
       "lastCommitAt": "2026-12-04T22:45:45Z",
       "licenseName": "MIT License",
       "parent": {

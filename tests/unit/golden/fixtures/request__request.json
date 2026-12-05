@@ -1,8 +1,14 @@
 {
   "kind": "deprecated, no commits for years",
-  "recordedAt": "2026-12-05T14:04:18.806Z",
+  "recordedAt": "2026-12-05T15:33:05.457Z",
   "repo": "request/request",
   "snapshot": {
+    "community": {
+      "codeOfConduct": false,
+      "contributing": true,
+      "issueTemplate": true,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 623,
@@ -522,7 +528,8 @@
       "open": 25
     },
     "readme": {
-      "size": 46386
+      "size": 46386,
+      "words": 4014
     },
     "recentCommits": 0,
     "releases": {
@@ -532,12 +539,14 @@
     "repo": {
       "archived": false,
       "createdAt": "2011-01-23T01:25:14Z",
-      "description": "\ud83c\udfca\ud83c\udffe Simplified HTTP request client.",
+      "defaultBranch": "master",
+      "description": "🏊🏾 Simplified HTTP request client.",
       "fork": false,
       "forks": 3133,
       "hasIssues": true,
       "hasWebsite": false,
       "hasWiki": false,
+      "homepage": "",
       "lastCommitAt": "2020-02-11T23:39:46Z",
       "licenseName": "Apache License 2.0",
       "pushedAt": "2024-08-14T00:09:41Z",

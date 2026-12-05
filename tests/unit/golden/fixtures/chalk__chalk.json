@@ -1,8 +1,14 @@
 {
   "kind": "popular library, small team",
-  "recordedAt": "2026-12-05T14:04:17.271Z",
+  "recordedAt": "2026-12-05T15:33:03.768Z",
   "repo": "chalk/chalk",
   "snapshot": {
+    "community": {
+      "codeOfConduct": true,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
     "contributors": [
       {
         "contributions": 212,
@@ -311,7 +317,8 @@
       "open": 0
     },
     "readme": {
-      "size": 13891
+      "size": 13891,
+      "words": 1357
     },
     "recentCommits": 0,
     "releases": {
@@ -356,12 +363,14 @@
     "repo": {
       "archived": false,
       "createdAt": "2013-08-03T00:20:12Z",
+      "defaultBranch": "main",
       "description": "🖍 Terminal string styling done right",
       "fork": false,
-      "forks": 1706,
+      "forks": 1713,
       "hasIssues": true,
       "hasWebsite": false,
       "hasWiki": true,
+      "homepage": "",
       "lastCommitAt": "2026-10-22T21:24:38Z",
       "licenseName": "MIT License",
       "pushedAt": "2026-10-22T21:24:45Z",

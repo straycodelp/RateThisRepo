@@ -1,8 +1,14 @@
 {
   "kind": "content repository, many external pull requests",
-  "recordedAt": "2026-12-05T14:04:25.424Z",
+  "recordedAt": "2026-12-05T15:33:14.667Z",
   "repo": "github/gitignore",
   "snapshot": {
+    "community": {
+      "codeOfConduct": true,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 665,
@@ -519,7 +525,8 @@
       "open": 12
     },
     "readme": {
-      "size": 5847
+      "size": 5847,
+      "words": 686
     },
     "recentCommits": 60,
     "releases": {
@@ -529,12 +536,14 @@
     "repo": {
       "archived": false,
       "createdAt": "2010-11-08T20:17:14Z",
+      "defaultBranch": "main",
       "description": "A collection of useful .gitignore templates",
       "fork": false,
       "forks": 81962,
       "hasIssues": false,
       "hasWebsite": false,
       "hasWiki": false,
+      "homepage": "",
       "lastCommitAt": "2026-12-04T21:49:54Z",
       "licenseName": "Creative Commons Zero v1.0 Universal",
       "pushedAt": "2026-12-04T21:49:55Z",

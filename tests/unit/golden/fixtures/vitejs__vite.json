@@ -1,8 +1,14 @@
 {
   "kind": "healthy, large, active",
-  "recordedAt": "2026-12-05T14:04:15.333Z",
+  "recordedAt": "2026-12-05T15:33:01.552Z",
   "repo": "vitejs/vite",
   "snapshot": {
+    "community": {
+      "codeOfConduct": true,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 1972,
@@ -531,10 +537,11 @@
       "closed": 9355,
       "exact": true,
       "mergeRate": "75.05",
-      "open": 343
+      "open": 344
     },
     "readme": {
-      "size": 3416
+      "size": 3416,
+      "words": 131
     },
     "recentCommits": 131,
     "releases": {
@@ -645,16 +652,18 @@
     "repo": {
       "archived": false,
       "createdAt": "2020-04-21T05:03:57Z",
+      "defaultBranch": "main",
       "description": "Next generation frontend tooling. It's fast!",
       "fork": false,
-      "forks": 9580,
+      "forks": 9581,
       "hasIssues": true,
       "hasWebsite": true,
       "hasWiki": false,
+      "homepage": "http://vite.dev",
       "lastCommitAt": "2026-12-03T02:03:51Z",
       "licenseName": "MIT License",
       "pushedAt": "2026-12-04T11:00:42Z",
-      "stars": 84427,
+      "stars": 84428,
       "watchers": 613
     },
     "source": "graphql",

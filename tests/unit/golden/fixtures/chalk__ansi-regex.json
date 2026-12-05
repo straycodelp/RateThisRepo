@@ -1,8 +1,14 @@
 {
   "kind": "small library, few issues",
-  "recordedAt": "2026-12-05T14:04:17.766Z",
+  "recordedAt": "2026-12-05T15:33:04.451Z",
   "repo": "chalk/ansi-regex",
   "snapshot": {
+    "community": {
+      "codeOfConduct": false,
+      "contributing": false,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
     "contributors": [
       {
         "contributions": 52,
@@ -86,7 +92,8 @@
       "open": 0
     },
     "readme": {
-      "size": 3471
+      "size": 3471,
+      "words": 406
     },
     "recentCommits": 2,
     "releases": {
@@ -109,12 +116,14 @@
     "repo": {
       "archived": false,
       "createdAt": "2014-06-03T16:58:49Z",
+      "defaultBranch": "main",
       "description": "Regular expression for matching ANSI escape codes",
       "fork": false,
       "forks": 89,
       "hasIssues": true,
       "hasWebsite": false,
       "hasWiki": false,
+      "homepage": null,
       "lastCommitAt": "2026-11-08T11:30:28Z",
       "licenseName": "MIT License",
       "pushedAt": "2026-11-08T11:30:36Z",
