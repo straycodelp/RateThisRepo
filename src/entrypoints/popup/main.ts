@@ -1,6 +1,12 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
-import { formatCount, type IndicatorStatus, popularityStatus } from '@/ui/helpers/indicator-status';
+import {
+  activityStatus,
+  documentationStatus,
+  formatCount,
+  type IndicatorStatus,
+  popularityStatus,
+} from '@/ui/helpers/indicator-status';
 import { applyPageTheme } from '@/ui/helpers/page-theme';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
 import { errorLog } from '@/utils/debug';
@@ -216,7 +222,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const score = parseFloat(analysis.score);
     const measurable = Number.isFinite(score);
     if (scoreValueElement) {
-      scoreValueElement.textContent = measurable ? `${analysis.score}/100` : 'not enough data';
+      scoreValueElement.textContent = measurable
+        ? `${analysis.score}/100`
+        : analysis.notRated
+          ? 'not rated'
+          : 'not enough data';
     }
 
     const progressBar = document.querySelector('.progress-bar') as HTMLElement | null;
@@ -245,12 +255,12 @@ document.addEventListener('DOMContentLoaded', function () {
       },
       {
         name: 'Activity',
-        status: analysis.isActive,
+        status: activityStatus(analysis),
         value: `Updated ${analysis.metrics.daysSinceLastUpdate} days ago`,
       },
       {
         name: 'Documentation',
-        status: analysis.isWellDocumented,
+        status: documentationStatus(analysis),
         value: analysis.hasReadme ? 'Has README' : 'No README',
       },
     ];

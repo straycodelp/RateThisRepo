@@ -129,6 +129,7 @@ function overviewText(categories: ScoreCategory[], weighting?: ScoreWeighting): 
     'Popularity and community measure size and adoption: with the default weights they make up 40% of the total, so small, well-kept projects score lower than large ones.',
     'Weights can be changed in the extension options.',
     'Projects without code changes for over a year are scaled down progressively (down to half the score after two years, or immediately when archived): their history no longer reflects their current state.',
+    'Forks are compared with the original: a copy without commits of its own is not rated, and the contributors of a fork include those of the original.',
   ]
     .filter(Boolean)
     .join(' ');

@@ -1,6 +1,11 @@
 import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
-import { type MissingData, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import {
+  type ForkInfo,
+  type MissingData,
+  type RepositorySnapshot,
+} from '@/interfaces/snapshot.interface';
+import { formatCount } from '@/ui/helpers/indicator-status';
 
 import {
   adjustedRates,
@@ -24,9 +29,6 @@ const OUTSIDE_GITHUB_NOTICE =
 
 const ARCHIVED_NOTICE =
   '🗄️ This repository is archived - it is read-only and no longer actively maintained';
-const FORK_NOTICE =
-  'ℹ️ This repository is a fork - metrics describe the fork, not the upstream project';
-
 /**
  * Score a repository snapshot: metrics, category scores, indicators and insights.
  * Pure: the same snapshot and date always give the same result.
@@ -43,7 +45,37 @@ export function analyzeSnapshot(
   const metrics = deriveMetrics(s, now);
   const scoreInputs = buildScoreInputs(s, metrics);
   const score = new ScoreCalculator(scoreInputs).calculate();
+
+  const notRated = notRatedReason(s.forkOf);
+  if (notRated) {
+    // Only the fork's own stars are its own: everything else is the original's
+    const result = buildResult(s, metrics, score, repoName);
+    return {
+      ...result,
+      categories: result.categories.map(c =>
+        c.name === 'Popularity'
+          ? c
+          : { ...c, description: `Not rated: inherited from ${s.forkOf?.parent}`, score: 'N/A' }
+      ),
+      inactivityFactor: 1,
+      isActive: false,
+      isWellDocumented: false,
+      isWellMaintained: false,
+      notRated,
+      recommendations: [`ℹ️ ${notRated}`],
+      score: 'N/A',
+      scoreInputs,
+      strengths: [],
+    };
+  }
   return { ...buildResult(s, metrics, score, repoName), scoreInputs };
+}
+
+/** A fork without commits of its own has nothing of its own to rate */
+export function notRatedReason(forkOf: ForkInfo | undefined): null | string {
+  return forkOf?.aheadBy === 0
+    ? `Copy of ${forkOf.parent} without changes of its own: rate the original instead`
+    : null;
 }
 
 function buildInsights(
@@ -56,7 +88,7 @@ function buildInsights(
 
   const notices = [
     ...(s.repo.archived ? [ARCHIVED_NOTICE] : []),
-    ...(s.repo.fork ? [FORK_NOTICE] : []),
+    ...(s.repo.fork ? [s.forkOf ? forkNotice(s.forkOf) : FORK_NOTICE] : []),
     ...(s.contributors === null ? [UNLISTABLE_CONTRIBUTORS_NOTICE] : []),
     ...(s.contributionsOutsideGitHub ? [OUTSIDE_GITHUB_NOTICE] : []),
     ...(s.missingData?.length ? [missingDataNotice(s.missingData)] : []),
@@ -81,6 +113,7 @@ function buildResult(
     // Some secondary data could not be retrieved: cached only briefly
     dataIncomplete: (s.missingData?.length ?? 0) > 0,
     description: s.repo.description,
+    fork: s.forkOf,
     hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
     hasReadme: m.hasReadme,
     hasWebsite: s.repo.hasWebsite,
@@ -126,6 +159,19 @@ function buildResult(
     score: score.total,
     strengths,
   };
+}
+
+/** A fork whose original could not be identified */
+const FORK_NOTICE =
+  "ℹ️ This repository is a fork - contributor figures may include the original project's history";
+
+/** A fork with commits of its own: scored, but its contributor list includes the original's history */
+function forkNotice({ aheadBy, behindBy, parent }: ForkInfo): string {
+  const divergence =
+    aheadBy === null || behindBy === null
+      ? ''
+      : `: ${formatCount(aheadBy)} commits ahead, ${formatCount(behindBy)} behind`;
+  return `ℹ️ Fork of ${parent}${divergence} - contributor figures include the history of ${parent}`;
 }
 
 function missingDataNotice(missing: MissingData[]): string {

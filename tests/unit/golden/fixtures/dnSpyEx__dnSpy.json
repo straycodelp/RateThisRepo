@@ -1,0 +1,354 @@
+{
+  "kind": "active fork, maintained continuation",
+  "recordedAt": "2026-12-05T14:49:15.280Z",
+  "repo": "dnSpyEx/dnSpy",
+  "snapshot": {
+    "contributors": [
+      {
+        "contributions": 3874,
+        "id": 1,
+        "login": "contributor-1"
+      },
+      {
+        "contributions": 625,
+        "id": 2,
+        "login": "contributor-2"
+      },
+      {
+        "contributions": 64,
+        "id": 3,
+        "login": "dependabot[bot]"
+      },
+      {
+        "contributions": 20,
+        "id": 4,
+        "login": "contributor-4"
+      },
+      {
+        "contributions": 15,
+        "id": 5,
+        "login": "contributor-5"
+      },
+      {
+        "contributions": 10,
+        "id": 6,
+        "login": "contributor-6"
+      },
+      {
+        "contributions": 5,
+        "id": 7,
+        "login": "contributor-7"
+      },
+      {
+        "contributions": 3,
+        "id": 8,
+        "login": "contributor-8"
+      },
+      {
+        "contributions": 3,
+        "id": 9,
+        "login": "contributor-9"
+      },
+      {
+        "contributions": 2,
+        "id": 10,
+        "login": "contributor-10"
+      },
+      {
+        "contributions": 2,
+        "id": 11,
+        "login": "contributor-11"
+      },
+      {
+        "contributions": 2,
+        "id": 12,
+        "login": "contributor-12"
+      },
+      {
+        "contributions": 2,
+        "id": 13,
+        "login": "contributor-13"
+      },
+      {
+        "contributions": 2,
+        "id": 14,
+        "login": "contributor-14"
+      },
+      {
+        "contributions": 2,
+        "id": 15,
+        "login": "contributor-15"
+      },
+      {
+        "contributions": 2,
+        "id": 16,
+        "login": "contributor-16"
+      },
+      {
+        "contributions": 2,
+        "id": 17,
+        "login": "contributor-17"
+      },
+      {
+        "contributions": 2,
+        "id": 18,
+        "login": "contributor-18"
+      },
+      {
+        "contributions": 1,
+        "id": 19,
+        "login": "contributor-19"
+      },
+      {
+        "contributions": 1,
+        "id": 20,
+        "login": "contributor-20"
+      },
+      {
+        "contributions": 1,
+        "id": 21,
+        "login": "contributor-21"
+      },
+      {
+        "contributions": 1,
+        "id": 22,
+        "login": "contributor-22"
+      },
+      {
+        "contributions": 1,
+        "id": 23,
+        "login": "contributor-23"
+      },
+      {
+        "contributions": 1,
+        "id": 24,
+        "login": "contributor-24"
+      },
+      {
+        "contributions": 1,
+        "id": 25,
+        "login": "contributor-25"
+      },
+      {
+        "contributions": 1,
+        "id": 26,
+        "login": "contributor-26"
+      },
+      {
+        "contributions": 1,
+        "id": 27,
+        "login": "contributor-27"
+      },
+      {
+        "contributions": 1,
+        "id": 28,
+        "login": "contributor-28"
+      },
+      {
+        "contributions": 1,
+        "id": 29,
+        "login": "contributor-29"
+      },
+      {
+        "contributions": 1,
+        "id": 30,
+        "login": "contributor-30"
+      },
+      {
+        "contributions": 1,
+        "id": 31,
+        "login": "contributor-31"
+      },
+      {
+        "contributions": 1,
+        "id": 32,
+        "login": "contributor-32"
+      },
+      {
+        "contributions": 1,
+        "id": 33,
+        "login": "contributor-33"
+      },
+      {
+        "contributions": 1,
+        "id": 34,
+        "login": "contributor-34"
+      },
+      {
+        "contributions": 1,
+        "id": 35,
+        "login": "contributor-35"
+      },
+      {
+        "contributions": 1,
+        "id": 36,
+        "login": "contributor-36"
+      },
+      {
+        "contributions": 1,
+        "id": 37,
+        "login": "contributor-37"
+      },
+      {
+        "contributions": 1,
+        "id": 38,
+        "login": "contributor-38"
+      },
+      {
+        "contributions": 1,
+        "id": 39,
+        "login": "contributor-39"
+      },
+      {
+        "contributions": 1,
+        "id": 40,
+        "login": "contributor-40"
+      },
+      {
+        "contributions": 1,
+        "id": 41,
+        "login": "contributor-41"
+      },
+      {
+        "contributions": 1,
+        "id": 42,
+        "login": "contributor-42"
+      },
+      {
+        "contributions": 1,
+        "id": 43,
+        "login": "contributor-43"
+      },
+      {
+        "contributions": 1,
+        "id": 44,
+        "login": "contributor-44"
+      },
+      {
+        "contributions": 1,
+        "id": 45,
+        "login": "contributor-45"
+      },
+      {
+        "contributions": 1,
+        "id": 46,
+        "login": "contributor-46"
+      },
+      {
+        "contributions": 1,
+        "id": 47,
+        "login": "contributor-47"
+      },
+      {
+        "contributions": 1,
+        "id": 48,
+        "login": "contributor-48"
+      },
+      {
+        "contributions": 1,
+        "id": 49,
+        "login": "contributor-49"
+      },
+      {
+        "contributions": 1,
+        "id": 50,
+        "login": "contributor-50"
+      },
+      {
+        "contributions": 1,
+        "id": 51,
+        "login": "contributor-51"
+      },
+      {
+        "contributions": 1,
+        "id": 52,
+        "login": "contributor-52"
+      },
+      {
+        "contributions": 1,
+        "id": 53,
+        "login": "contributor-53"
+      },
+      {
+        "contributions": 1,
+        "id": 54,
+        "login": "contributor-54"
+      }
+    ],
+    "issues": {
+      "closed": 194,
+      "exact": true,
+      "open": 134,
+      "resolutionRate": "59.15"
+    },
+    "languages": {
+      "C#": 20515252,
+      "IL Assembly": 180613,
+      "Visual Basic .NET": 52790,
+      "PowerShell": 4241,
+      "Batchfile": 673
+    },
+    "pullRequests": {
+      "closed": 146,
+      "exact": true,
+      "mergeRate": "80.14",
+      "open": 14
+    },
+    "readme": {
+      "size": 4824
+    },
+    "recentCommits": 23,
+    "releases": {
+      "publishedDates": [
+        "2026-06-20T17:07:02Z",
+        "2026-05-14T16:50:49Z",
+        "2024-06-26T16:27:10Z",
+        "2024-06-20T20:33:09Z",
+        "2024-02-04T11:41:13Z",
+        "2024-01-25T17:36:13Z",
+        "2024-01-19T18:29:06Z",
+        "2024-01-08T21:45:33Z",
+        "2023-09-08T17:58:57Z",
+        "2023-06-13T18:42:02Z",
+        "2023-06-08T08:02:04Z",
+        "2023-06-01T18:17:15Z",
+        "2023-01-20T18:00:48Z",
+        "2023-01-14T12:07:51Z",
+        "2023-01-07T18:46:48Z",
+        "2022-12-29T18:16:35Z",
+        "2022-06-14T16:55:19Z",
+        "2022-06-07T17:09:15Z",
+        "2022-05-20T18:49:43Z",
+        "2021-06-14T19:45:15Z"
+      ],
+      "total": 20
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2021-05-27T12:04:22Z",
+      "defaultBranch": "master",
+      "description": "Unofficial revival of the well known .NET debugger and assembly editor, dnSpy",
+      "fork": true,
+      "forks": 815,
+      "hasIssues": true,
+      "hasWebsite": false,
+      "hasWiki": true,
+      "lastCommitAt": "2026-12-04T17:39:25Z",
+      "licenseName": "GNU General Public License v3.0",
+      "parent": {
+        "defaultBranch": "master",
+        "fullName": "dnSpy/dnSpy"
+      },
+      "pushedAt": "2026-12-04T17:39:29Z",
+      "stars": 11608,
+      "watchers": 151
+    },
+    "source": "graphql",
+    "missingData": [],
+    "forkOf": {
+      "aheadBy": 745,
+      "behindBy": 0,
+      "parent": "dnSpy/dnSpy"
+    }
+  }
+}

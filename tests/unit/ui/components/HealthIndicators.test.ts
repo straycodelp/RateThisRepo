@@ -122,4 +122,14 @@ describe('HealthIndicators', () => {
     expect(tooltip.className).toContain('rtr-tooltip-wrap');
     expect(tooltip.textContent).toContain('bus factor');
   });
+
+  it('marks every indicator but popularity as inherited for a copy of another repository', () => {
+    const copy = analysis('N/A', false, {
+      fork: { aheadBy: 0, behindBy: 0, parent: 'orig/repo' },
+      notRated: 'Copy of orig/repo without changes of its own',
+    });
+    expect(value(row(copy, 'Activity'))).toBe('Not rated: inherited from orig/repo');
+    expect(value(row(copy, 'Maintenance'))).toBe('Not rated: inherited from orig/repo');
+    expect(value(row(copy, 'Popularity'))).not.toMatch(/inherited/);
+  });
 });

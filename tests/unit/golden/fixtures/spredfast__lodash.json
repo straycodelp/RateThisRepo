@@ -1,6 +1,6 @@
 {
   "kind": "old fork, untouched since 2013",
-  "recordedAt": "2026-12-05T14:04:24.915Z",
+  "recordedAt": "2026-12-05T14:49:13.492Z",
   "repo": "spredfast/lodash",
   "snapshot": {
     "contributors": [
@@ -373,6 +373,7 @@
     "repo": {
       "archived": false,
       "createdAt": "2013-02-20T21:49:38Z",
+      "defaultBranch": "master",
       "description": "An alternative to Underscore.js, delivering consistency, customization, performance, and extra features.",
       "fork": true,
       "forks": 0,
@@ -381,11 +382,20 @@
       "hasWiki": true,
       "lastCommitAt": "2013-02-19T16:08:31Z",
       "licenseName": "Other",
+      "parent": {
+        "defaultBranch": "main",
+        "fullName": "lodash/lodash"
+      },
       "pushedAt": "2013-02-21T23:20:26Z",
       "stars": 0,
       "watchers": 153
     },
     "source": "graphql",
-    "missingData": []
+    "missingData": [],
+    "forkOf": {
+      "aheadBy": 1181,
+      "behindBy": 7043,
+      "parent": "lodash/lodash"
+    }
   }
 }

@@ -66,6 +66,41 @@ exports[`golden scores of real repositories > chalk/chalk 1`] = `
 }
 `;
 
+exports[`golden scores of real repositories > dnSpyEx/dnSpy 1`] = `
+{
+  "categories": {
+    "Activity": "20.00",
+    "Community": "16.66",
+    "Documentation": "20.00",
+    "Maintenance": "15.15",
+    "Popularity": "16.26",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "active fork, maintained continuation",
+  "recommendations": [
+    "ℹ️ Fork of dnSpy/dnSpy: 745 commits ahead, 0 behind - contributor figures include the history of dnSpy/dnSpy",
+  ],
+  "score": "88.07",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "📈 Steady recent development activity",
+    "⚡ Actively maintained with recent updates",
+    "🔀 Strong pull request process with high merge rate",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
 exports[`golden scores of real repositories > expressjs/express 1`] = `
 {
   "categories": {
@@ -101,31 +136,26 @@ exports[`golden scores of real repositories > expressjs/express 1`] = `
 exports[`golden scores of real repositories > facty-dev/express 1`] = `
 {
   "categories": {
-    "Activity": "9.90",
-    "Community": "12.00",
-    "Documentation": "20.00",
-    "Maintenance": "15.00",
+    "Activity": "N/A",
+    "Community": "N/A",
+    "Documentation": "N/A",
+    "Maintenance": "N/A",
     "Popularity": "0.00",
   },
   "inactivityFactor": 1,
   "indicators": {
     "active": false,
     "community": true,
-    "documented": true,
-    "maintained": true,
+    "documented": false,
+    "maintained": false,
     "popular": false,
   },
   "kind": "fresh fork without own activity",
   "recommendations": [
-    "ℹ️ This repository is a fork - metrics describe the fork, not the upstream project",
-    "⚠️ Backlog of open pull requests - more contributions are waiting than have been handled",
+    "ℹ️ Copy of expressjs/express without changes of its own: rate the original instead",
   ],
-  "score": "56.90",
-  "strengths": [
-    "👥 Exceptional contributor base with a large number of developers",
-    "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
-  ],
+  "score": "N/A",
+  "strengths": [],
 }
 `;
 
@@ -162,6 +192,44 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
     "⚡ Actively maintained with recent updates",
     "📜 Clear licensing information",
     "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > git-for-windows/git 1`] = `
+{
+  "categories": {
+    "Activity": "18.71",
+    "Community": "20.00",
+    "Documentation": "20.00",
+    "Maintenance": "17.56",
+    "Popularity": "15.92",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "active fork, downstream distribution",
+  "recommendations": [
+    "ℹ️ Fork of git/git: 99,601 commits ahead, 0 behind - contributor figures include the history of git/git",
+  ],
+  "score": "92.20",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "🔀 Strong pull request process with high merge rate",
+    "📦 Extensive release history demonstrating project maturity",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
   ],
 }
 `;
@@ -329,13 +397,50 @@ exports[`golden scores of real repositories > spredfast/lodash 1`] = `
   },
   "kind": "old fork, untouched since 2013",
   "recommendations": [
-    "ℹ️ This repository is a fork - metrics describe the fork, not the upstream project",
+    "ℹ️ Fork of lodash/lodash: 1,181 commits ahead, 7,043 behind - contributor figures include the history of lodash/lodash",
     "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
   "score": "19.50",
   "strengths": [
     "👥 Exceptional contributor base with a large number of developers",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > stackblitz-labs/bolt.diy 1`] = `
+{
+  "categories": {
+    "Activity": "20.00",
+    "Community": "19.96",
+    "Documentation": "20.00",
+    "Maintenance": "15.14",
+    "Popularity": "17.22",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "active fork, community edition",
+  "recommendations": [
+    "ℹ️ Fork of stackblitz/bolt.new: 1,939 commits ahead, 2 behind - contributor figures include the history of stackblitz/bolt.new",
+  ],
+  "score": "92.32",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "🚀 Several releases published, with new versions at least every 3 months",
     "📜 Clear licensing information",
     "📚 Comprehensive documentation with detailed README and project website",
   ],

@@ -61,19 +61,7 @@ export class RepositoryAnalyzer {
    * not-found errors are surfaced, since REST would fail the same way.
    */
   public async fetchSnapshot(now: Date): Promise<RepositorySnapshot> {
-    if (!this.token) return this.fetchRestSnapshot(now);
-
-    try {
-      return await this.fetchGraphqlSnapshot(this.token, now);
-    } catch (error) {
-      const recoverable =
-        error instanceof GraphqlResponseError ||
-        (error instanceof GitHubApiError && error.status >= 500);
-      if (!recoverable) throw error;
-
-      errorLog('analysis', 'GraphQL request failed, falling back to REST:', error);
-      return this.fetchRestSnapshot(now);
-    }
+    return this.withForkComparison(await this.fetchRepositorySnapshot(now));
   }
 
   /**
@@ -114,6 +102,22 @@ export class RepositoryAnalyzer {
       }),
       missingData: missing,
     };
+  }
+
+  private async fetchRepositorySnapshot(now: Date): Promise<RepositorySnapshot> {
+    if (!this.token) return this.fetchRestSnapshot(now);
+
+    try {
+      return await this.fetchGraphqlSnapshot(this.token, now);
+    } catch (error) {
+      const recoverable =
+        error instanceof GraphqlResponseError ||
+        (error instanceof GitHubApiError && error.status >= 500);
+      if (!recoverable) throw error;
+
+      errorLog('analysis', 'GraphQL request failed, falling back to REST:', error);
+      return this.fetchRestSnapshot(now);
+    }
   }
 
   /**
@@ -170,6 +174,32 @@ export class RepositoryAnalyzer {
       repoData,
     });
     return { ...snapshot, missingData: missing };
+  }
+
+  /**
+   * Forks: compare with the original, so that a copy without changes of its own
+   * is not scored with the original's history. Unknown when the comparison fails.
+   */
+  private async withForkComparison(s: RepositorySnapshot): Promise<RepositorySnapshot> {
+    const { defaultBranch, fork, parent } = s.repo;
+    if (!fork || !parent || !defaultBranch) return s;
+
+    const missing: MissingData[] = [];
+    const comparison = await optional(
+      this.api.compareWith(parent.fullName, parent.defaultBranch, defaultBranch),
+      null,
+      'fork comparison',
+      missing
+    );
+    return {
+      ...s,
+      forkOf: {
+        aheadBy: comparison?.aheadBy ?? null,
+        behindBy: comparison?.behindBy ?? null,
+        parent: parent.fullName,
+      },
+      missingData: [...(s.missingData ?? []), ...missing],
+    };
   }
 }
 

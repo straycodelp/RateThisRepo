@@ -1,3 +1,4 @@
+import { type ForkInfo } from './snapshot.interface';
 import { type SnapshotSource } from './snapshot.interface';
 
 export interface AnalysisResult {
@@ -8,6 +9,8 @@ export interface AnalysisResult {
   /** True when some secondary data could not be retrieved (the result is cached briefly) */
   dataIncomplete?: boolean;
   description: null | string;
+  /** Forks only: the original repository and how far this one has diverged */
+  fork?: ForkInfo;
   hasCommunity: boolean;
   hasReadme: boolean;
   hasWebsite: boolean;
@@ -37,6 +40,8 @@ export interface AnalysisResult {
    * Optional: analyses stored by older versions do not include it.
    */
   metricsSource?: SnapshotSource;
+  /** Why the repository gets no score (e.g. a copy without changes of its own) */
+  notRated?: string;
   readmeLength: number;
   recommendations: string[];
   repoName: string;

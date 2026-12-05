@@ -69,6 +69,7 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
     repo: {
       archived: Boolean(repoData.archived),
       createdAt: repoData.created_at,
+      defaultBranch: repoData.default_branch,
       description: repoData.description,
       fork: Boolean(repoData.fork),
       forks: repoData.forks_count,
@@ -78,6 +79,9 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
       hasWiki: Boolean(repoData.has_wiki),
       lastCommitAt: raw.latestCommitDate ?? null,
       licenseName: repoData.license?.name ?? null,
+      parent: repoData.parent
+        ? { defaultBranch: repoData.parent.default_branch, fullName: repoData.parent.full_name }
+        : undefined,
       // pushed_at reflects code changes; updated_at also changes on stars/metadata edits
       pushedAt: repoData.pushed_at || repoData.updated_at,
       stars: repoData.stargazers_count,

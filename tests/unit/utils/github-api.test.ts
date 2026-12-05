@@ -184,6 +184,25 @@ describe('GitHubAPI', () => {
     });
   });
 
+  describe('compareWith', () => {
+    it("compares the original's branch with this fork's branch", async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ ahead_by: 3, behind_by: 7, commits: [] }));
+      await expect(
+        new GitHubAPI('fork-owner', 'repo').compareWith('orig/repo', 'main', 'feature/x')
+      ).resolves.toEqual({ aheadBy: 3, behindBy: 7 });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(
+        'https://api.github.com/repos/orig/repo/compare/main...fork-owner:feature%2Fx?per_page=1'
+      );
+    });
+
+    it('rejects an unexpected response', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ status: 'diverged' }));
+      await expect(new GitHubAPI('o', 'r').compareWith('a/b', 'main', 'main')).rejects.toThrow(
+        'Unexpected compare response'
+      );
+    });
+  });
+
   describe('searchIssueCount', () => {
     it('returns the exact total of a search', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ incomplete_results: false, total_count: 13983 }));

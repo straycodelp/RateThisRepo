@@ -2,7 +2,9 @@ import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { svgFromMarkup } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import {
+  activityStatus,
   communityStatus,
+  documentationStatus,
   formatCount,
   type IndicatorStatus,
   maintenanceStatus,
@@ -107,7 +109,7 @@ export class HealthIndicators {
       },
       {
         name: 'Activity',
-        status: data.isActive,
+        status: activityStatus(data),
         tooltip: HealthIndicators.TOOLTIPS.activity,
         value: data.activityMessage || this.getActivityMessage(data),
       },
@@ -131,13 +133,22 @@ export class HealthIndicators {
       },
       {
         name: 'Documentation',
-        status: data.isWellDocumented,
+        status: documentationStatus(data),
         tooltip: HealthIndicators.TOOLTIPS.documentation,
         value: this.getDocumentationMessage(data),
       },
     ];
 
-    indicators.forEach(indicator => {
+    // A copy of another repository: only its own popularity is rated
+    const inherited =
+      data.notRated && data.fork ? `Not rated: inherited from ${data.fork.parent}` : null;
+    const shown = inherited
+      ? indicators.map(i =>
+          i.name === 'Popularity' ? i : { ...i, status: null, value: inherited }
+        )
+      : indicators;
+
+    shown.forEach(indicator => {
       const indicatorElement = document.createElement('div');
 
       indicatorElement.className = combineClasses(

@@ -4,6 +4,21 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+### Changed
+- Forks are compared with the original repository. A copy without commits of its own is not
+  rated (only its own stars are shown) and the panel links to the original; forks with commits
+  of their own show how far they have diverged.
+- Projects that review code outside GitHub (pull requests closed without merging, at least 50)
+  have no merge rate even when they use GitHub issues, as golang/go.
+- Bots are left out of the contributor count and the bus factor.
+- Insights and the maintenance indicator use the same small-sample adjustment as the score.
+
+### Fixed
+- Any 403 answer to the contributors request was read as "too many contributors to list" and
+  scored as a very large community; secondary rate limits are now reported as rate limiting.
+- A failed README or releases request was reported as "No README" or "No GitHub releases" and
+  lowered the score; it is now unknown. Results with missing data are cached for 10 minutes.
+
 ## [0.4.3] - 2026-12-05
 
 ### Changed

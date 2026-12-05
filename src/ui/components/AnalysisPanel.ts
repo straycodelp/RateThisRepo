@@ -5,10 +5,12 @@ import {
 } from 'wxt/utils/content-script-ui/shadow-root';
 
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type ForkInfo } from '@/interfaces/snapshot.interface';
 import { StateManager } from '@/services/StateManager';
 import { brandMarkSvg } from '@/ui/helpers/brand-logo';
 import { element, svgFromMarkup } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import { formatCount } from '@/ui/helpers/indicator-status';
 import { type AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
 import { ThemeService } from '@/ui/services/ThemeService';
@@ -234,6 +236,8 @@ export class AnalysisPanel {
     description.textContent = resultData.description || 'No description provided';
     this.contentContainer.appendChild(description);
 
+    if (resultData.fork) this.contentContainer.appendChild(forkLine(resultData.fork));
+
     // When the analysis was run (results may come from the cache) and how precise it is
     const metaLines = [
       formatRelativeTime(resultData.analyzedAt),
@@ -256,15 +260,23 @@ export class AnalysisPanel {
       this.contentContainer.appendChild(meta);
     }
 
-    this.scoreDisplay.setScore(parseFloat(resultData.score));
+    if (resultData.notRated) {
+      this.scoreDisplay.setScore(Number.NaN, 'not rated');
+    } else {
+      this.scoreDisplay.setScore(parseFloat(resultData.score));
+    }
     this.scoreDisplay.setWeighting(resultData.weighting);
-    this.scoreDisplay.setInactivityNote(
-      describeInactivity(
-        resultData.inactivityFactor ?? 1,
-        resultData.metrics.daysSinceLastUpdate,
-        resultData.isArchived ?? false
-      )
-    );
+    if (resultData.notRated) {
+      this.scoreDisplay.setInactivityNote(resultData.notRated, 'ℹ️');
+    } else {
+      this.scoreDisplay.setInactivityNote(
+        describeInactivity(
+          resultData.inactivityFactor ?? 1,
+          resultData.metrics.daysSinceLastUpdate,
+          resultData.isArchived ?? false
+        )
+      );
+    }
     this.contentContainer.appendChild(this.scoreDisplay.getElement());
 
     this.healthIndicators.setData(resultData);
@@ -358,6 +370,18 @@ export class AnalysisPanel {
     this.healthIndicators = new HealthIndicators();
     this.detailedMetricsPanel = new DetailedMetricsPanel();
   }
+}
+
+/** "Fork of owner/repo · N commits ahead, M behind", linking to the original */
+function forkLine({ aheadBy, behindBy, parent }: ForkInfo): HTMLElement {
+  const line = element('div', 'text-sm text-gray-600 -mt-2 mb-4', 'Fork of ');
+  const link = element('a', 'text-blue-600 hover:underline', parent);
+  link.href = `https://github.com/${parent}`;
+  line.appendChild(link);
+  if (aheadBy !== null && behindBy !== null) {
+    line.append(` · ${formatCount(aheadBy)} commits ahead, ${formatCount(behindBy)} behind`);
+  }
+  return line;
 }
 
 /** Older cached analyses have no metricsExact: REST ones were always estimated */

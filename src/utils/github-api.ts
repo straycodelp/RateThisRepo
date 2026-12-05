@@ -28,6 +28,31 @@ export class GitHubAPI {
   }
 
   /**
+   * How far this repository's branch has diverged from another repository's branch
+   * (both in the same fork network). One request: the commit list is not needed.
+   * @param base "owner/repo" of the original repository
+   * @param baseBranch Branch of the original
+   * @param headBranch Branch of this repository
+   */
+  public async compareWith(
+    base: string,
+    baseBranch: string,
+    headBranch: string
+  ): Promise<{ aheadBy: number; behindBy: number }> {
+    const [baseOwner = '', baseRepo = ''] = base.split('/');
+    const range = `${encodeURIComponent(baseBranch)}...${encodeURIComponent(this.username)}:${encodeURIComponent(headBranch)}`;
+    const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(baseOwner)}/${encodeURIComponent(baseRepo)}/compare/${range}?per_page=1`;
+    const body = (await (await this.request(url)).json()) as {
+      ahead_by?: unknown;
+      behind_by?: unknown;
+    };
+    if (typeof body.ahead_by !== 'number' || typeof body.behind_by !== 'number') {
+      throw new GitHubApiError(200, 'Unexpected compare response');
+    }
+    return { aheadBy: body.ahead_by, behindBy: body.behind_by };
+  }
+
+  /**
    * Exact number of commits on the default branch since a date.
    * One request: with one commit per page, the last page number is the count.
    */

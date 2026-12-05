@@ -74,8 +74,8 @@ export class ScoreDisplay {
    * Explain why the total was reduced for inactivity
    * @param note The explanation, or null when the score is not adjusted
    */
-  public setInactivityNote(note: null | string): void {
-    this.inactivityLabel.textContent = note ? `⚠️ ${note}` : '';
+  public setInactivityNote(note: null | string, icon = '⚠️'): void {
+    this.inactivityLabel.textContent = note ? `${icon} ${note}` : '';
     this.inactivityLabel.classList.toggle('hidden', note === null);
   }
 
@@ -83,12 +83,12 @@ export class ScoreDisplay {
    * Set the score to display
    * @param score Score value (0-100)
    */
-  public setScore(score: number | string): void {
+  public setScore(score: number | string, unknownLabel = 'not enough data'): void {
     const numericScore = typeof score === 'number' ? score : parseFloat(score);
 
     // Never invent a score: 'N/A' (nothing measurable) or invalid input shows as unknown
     if (!Number.isFinite(numericScore)) {
-      this.scoreLabel.textContent = 'Quality Score: not enough data';
+      this.scoreLabel.textContent = `Quality Score: ${unknownLabel}`;
       this.bar.className = 'rtr-bar bg-gray-400';
       this.bar.style.width = '0%';
       this.scorePercentLabel.textContent = '';

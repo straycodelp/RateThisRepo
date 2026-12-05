@@ -3,6 +3,7 @@
  * Skipped unless RTR_RECORD=1. With RTR_TOKEN set, data comes from GraphQL.
  *
  *   RTR_RECORD=1 RTR_TOKEN=... pnpm exec vitest run tests/unit/golden/record.test.ts
+ *   (RTR_ONLY=owner/repo,... records only those repositories)
  *
  * Contributor logins are anonymized (bots excepted): only the counts are scored.
  */
@@ -32,7 +33,9 @@ export function anonymize(snapshot: RepositorySnapshot): RepositorySnapshot {
 describe.skipIf(!process.env.RTR_RECORD)('record golden fixtures', () => {
   mkdirSync(FIXTURES, { recursive: true });
 
-  for (const { kind, repo } of repos) {
+  // RTR_ONLY=owner/repo,owner/repo records only those (the others keep their data)
+  const only = process.env.RTR_ONLY?.split(',');
+  for (const { kind, repo } of repos.filter(r => !only || only.includes(r.repo))) {
     it(`records ${repo}`, { timeout: 60_000 }, async () => {
       const [owner, name] = repo.split('/') as [string, string];
       const now = new Date();
