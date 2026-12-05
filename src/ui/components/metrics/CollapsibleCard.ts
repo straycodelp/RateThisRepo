@@ -56,10 +56,10 @@ export class CollapsibleCard {
     this.iconSpan.className = 'text-gray-700 mr-2 flex-shrink-0'; // Added flex-shrink-0 to prevent icon shrinking
 
     if (IconHelper.hasIcon(icon)) {
-      this.iconSpan.innerHTML = IconHelper.getSvgIconString(icon);
+      this.iconSpan.replaceChildren(IconHelper.createSvgIcon(icon));
     } else {
       errorLog('ui', `Icon "${icon}" not found, using default icon`);
-      this.iconSpan.innerHTML = IconHelper.getSvgIconString('repo'); // Default icon
+      this.iconSpan.replaceChildren(IconHelper.createSvgIcon('repo'));
     }
 
     this.titleText = document.createElement('span');
@@ -70,9 +70,9 @@ export class CollapsibleCard {
 
     this.chevron = document.createElement('span');
     this.chevron.className = 'transform transition-transform duration-200 flex-shrink-0';
-    this.chevron.innerHTML = this.isCollapsed
-      ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 01.53-.22h6.5a.75.75 0 01.53.22l.5.5a.75.75 0 010 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.72 7.78a.75.75 0 010-1.06l.5-.5z"></path></svg>`
-      : `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M7.22 11.22a.75.75 0 001.06 0l3.25-3.25a.75.75 0 000-1.06l-.5-.5a.75.75 0 00-1.06 0L7 9.38 4.03 6.41a.75.75 0 00-1.06 0l-.5.5a.75.75 0 000 1.06l3.25 3.25z"></path></svg>`;
+    this.chevron.replaceChildren(
+      IconHelper.createSvgIcon(this.isCollapsed ? 'caretDown' : 'chevronDown')
+    );
 
     this.header.appendChild(this.titleContainer);
     this.header.appendChild(this.chevron);
@@ -133,8 +133,8 @@ export class CollapsibleCard {
       this.header.classList.add('border-b', 'border-gray-200');
     }
 
-    this.chevron.innerHTML = this.isCollapsed
-      ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 01.53-.22h6.5a.75.75 0 01.53.22l.5.5a.75.75 0 010 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.72 7.78a.75.75 0 010-1.06l.5-.5z"></path></svg>`
-      : `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M7.22 11.22a.75.75 0 001.06 0l3.25-3.25a.75.75 0 000-1.06l-.5-.5a.75.75 0 00-1.06 0L7 9.38 4.03 6.41a.75.75 0 00-1.06 0l-.5.5a.75.75 0 000 1.06l3.25 3.25z"></path></svg>`;
+    this.chevron.replaceChildren(
+      IconHelper.createSvgIcon(this.isCollapsed ? 'caretDown' : 'chevronDown')
+    );
   }
 }

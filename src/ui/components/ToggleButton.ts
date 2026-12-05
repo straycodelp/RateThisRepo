@@ -5,6 +5,7 @@ import {
 } from 'wxt/utils/content-script-ui/shadow-root';
 
 import { brandMarkSvg } from '@/ui/helpers/brand-logo';
+import { svgFromMarkup } from '@/ui/helpers/dom';
 import { type ToggleButtonMountData } from '@/ui/interfaces/ui-interfaces';
 import { ThemeService } from '@/ui/services/ThemeService';
 import { BUTTON_CLASSES, combineClasses } from '@/ui/styles/button-animations';
@@ -81,7 +82,7 @@ export class ToggleButton {
             [BUTTON_CLASSES.DEFAULT]
           );
 
-          this.button.innerHTML = brandMarkSvg(48);
+          this.button.replaceChildren(svgFromMarkup(brandMarkSvg(48)));
           this.button.setAttribute('aria-label', 'Analyze Repository');
 
           // Only add click handler - tooltips use CSS hover instead of JS events
@@ -175,7 +176,7 @@ export class ToggleButton {
         this.button.classList.remove(BUTTON_CLASSES.ACTIVE);
         this.button.classList.add(BUTTON_CLASSES.DEFAULT);
       }
-      this.button.innerHTML = brandMarkSvg(48, active);
+      this.button.replaceChildren(svgFromMarkup(brandMarkSvg(48, active)));
 
       setTimeout(() => logUIState(`button-state-changed-${active ? 'active' : 'inactive'}`), 100);
     }

@@ -7,6 +7,7 @@ import {
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StateManager } from '@/services/StateManager';
 import { brandMarkSvg } from '@/ui/helpers/brand-logo';
+import { element, svgFromMarkup } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { type AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
@@ -212,19 +213,20 @@ export class AnalysisPanel {
       return;
     }
 
-    this.contentContainer.innerHTML = '';
+    this.contentContainer.replaceChildren();
 
-    // Create a header with repository title
-    // Static markup only: repository data is always inserted as text
-    const header = document.createElement('div');
-    header.innerHTML = `
-      <h2 class="flex items-center text-xl font-semibold mt-6 mb-4 pb-2 border-b border-gray-200 text-gray-800">
-        ${IconHelper.getSvgIconString('repo')}
-        <span class="ml-2 min-w-0 [overflow-wrap:anywhere]"></span>
-      </h2>
-    `;
-    const title = header.querySelector('span');
-    if (title) title.textContent = `Repository Analysis: ${resultData.repoName}`;
+    const header = element(
+      'h2',
+      'flex items-center text-xl font-semibold mt-6 mb-4 pb-2 border-b border-gray-200 text-gray-800'
+    );
+    header.append(
+      IconHelper.createSvgIcon('repo'),
+      element(
+        'span',
+        'ml-2 min-w-0 [overflow-wrap:anywhere]',
+        `Repository Analysis: ${resultData.repoName}`
+      )
+    );
     this.contentContainer.appendChild(header);
 
     const description = document.createElement('div');
@@ -273,10 +275,14 @@ export class AnalysisPanel {
 
     const footer = document.createElement('div');
     footer.className = 'mt-6 pt-4 border-t border-gray-200 text-xs text-gray-600';
-    footer.innerHTML = `
-      <p class="mb-1">⚠️ Note: This is an automated evaluation based on repository metrics.</p>
-      <p>For a complete assessment, also consider code quality, community engagement, and the project's specific goals.</p>
-    `;
+    footer.append(
+      element('p', 'mb-1', '⚠️ Note: This is an automated evaluation based on repository metrics.'),
+      element(
+        'p',
+        '',
+        "For a complete assessment, also consider code quality, community engagement, and the project's specific goals."
+      )
+    );
 
     this.contentContainer.appendChild(footer);
   }
@@ -310,14 +316,14 @@ export class AnalysisPanel {
     const headerTitle = document.createElement('div');
     headerTitle.className = 'font-semibold text-sm flex items-center text-gray-800';
 
-    headerTitle.innerHTML = `
-      ${brandMarkSvg(20)}
-      <span class="ml-2">RateThisRepo Analysis</span>
-    `;
+    headerTitle.append(
+      svgFromMarkup(brandMarkSvg(20)),
+      element('span', 'ml-2', 'RateThisRepo Analysis')
+    );
     this.headerBar.appendChild(headerTitle);
 
     const closeBtn = document.createElement('button');
-    closeBtn.innerHTML = '✕';
+    closeBtn.textContent = '✕';
     closeBtn.className =
       'w-6 h-6 text-lg leading-6 text-center cursor-pointer text-gray-600 bg-gray-100/80 rounded-full transition-all hover:bg-gray-200 hover:text-gray-800';
     closeBtn.setAttribute('aria-label', 'Close panel');
