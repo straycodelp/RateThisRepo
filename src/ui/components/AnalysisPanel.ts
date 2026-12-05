@@ -9,6 +9,7 @@ import { type ForkInfo } from '@/interfaces/snapshot.interface';
 import { StateManager } from '@/services/StateManager';
 import { brandMarkSvg } from '@/ui/helpers/brand-logo';
 import { element, svgFromMarkup } from '@/ui/helpers/dom';
+import { closesPanel } from '@/ui/helpers/escape-close';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { formatCount } from '@/ui/helpers/indicator-status';
 import { type AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
@@ -42,7 +43,6 @@ export class AnalysisPanel {
   private scoreDisplay!: ScoreDisplay;
   private themeRoot: HTMLElement | null = null;
   private ui: null | ShadowRootContentScriptUi<AnalysisPanelMountData> = null;
-
   /**
    * Create a new analysis panel
    * @param closeCallback Optional callback that will be called when the panel is closed
@@ -112,6 +112,8 @@ export class AnalysisPanel {
           this.dragService = new DragService(panelContainer, this.headerBar);
 
           container.id = 'repo-evaluator-panel';
+
+          document.addEventListener('keydown', this.onKeydown);
 
           // Handle wheel events to prevent page scrolling when interacting with the panel
           // while allowing scrolling within the content container
@@ -190,6 +192,7 @@ export class AnalysisPanel {
    * Remove the panel from the DOM
    */
   public remove(): void {
+    document.removeEventListener('keydown', this.onKeydown);
     if (this.themeRoot) {
       ThemeService.getInstance().unregister(this.themeRoot);
       this.themeRoot = null;
@@ -317,6 +320,16 @@ export class AnalysisPanel {
     }
   }
 
+  /** Close the panel (✕ button or Escape) and remember it as closed */
+  private close(): void {
+    StateManager.getInstance()
+      .setPanelVisibility(false)
+      .catch(error => {
+        errorLog('ui', 'Error closing the panel:', error);
+      });
+    this.closeCallback?.();
+  }
+
   /**
    * Create panel elements inside the shadow DOM
    */
@@ -340,16 +353,7 @@ export class AnalysisPanel {
       'w-6 h-6 text-lg leading-6 text-center cursor-pointer text-gray-600 bg-gray-100/80 rounded-full transition-all hover:bg-gray-200 hover:text-gray-800';
     closeBtn.setAttribute('aria-label', 'Close panel');
 
-    closeBtn.onclick = () => {
-      const stateManager = StateManager.getInstance();
-      stateManager.setPanelVisibility(false).catch(error => {
-        errorLog('ui', 'Error closing panel via X button:', error);
-      });
-
-      if (this.closeCallback) {
-        this.closeCallback();
-      }
-    };
+    closeBtn.onclick = () => this.close();
 
     this.headerBar.appendChild(closeBtn);
 
@@ -370,6 +374,14 @@ export class AnalysisPanel {
     this.healthIndicators = new HealthIndicators();
     this.detailedMetricsPanel = new DetailedMetricsPanel();
   }
+
+  /** Escape closes the visible panel (see closesPanel) */
+  private readonly onKeydown = (event: KeyboardEvent): void => {
+    const host = this.ui?.shadowHost;
+    if (!host || host.hasAttribute('data-rtr-hidden') || !closesPanel(event, host)) return;
+    event.preventDefault();
+    this.close();
+  };
 }
 
 /** "Fork of owner/repo · N commits ahead, M behind", linking to the original */

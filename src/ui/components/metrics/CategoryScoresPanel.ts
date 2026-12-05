@@ -1,11 +1,17 @@
-import { type ScoreCategory } from '@/interfaces/analysis.interface';
+import { type ScoreCategory, type ScorePart } from '@/interfaces/analysis.interface';
 import { element } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import { scoreStatus, setMeter, shownScore } from '@/ui/helpers/score-format';
 import { combineClasses } from '@/ui/styles/button-animations';
 import { debugLog } from '@/utils/debug';
 
 /** Share of each category with the default (equal) weights */
 const EQUAL_SHARE = 20;
+
+/** Points of a category */
+const CATEGORY_MAX = 20;
+
+const BAR_COLORS = { error: 'bg-red-500', success: 'bg-green-500', warning: 'bg-yellow-500' };
 
 /**
  * Panel for displaying category scores with progress bars
@@ -52,71 +58,58 @@ export class CategoryScoresPanel {
   }
 
   /**
-   * Add a single category row with score visualization
+   * Add a single category row: name and score, bar, description and the parts of the score
    * @param category Category data
+   * @param showShare Whether to show the category's share of the total
    */
   private addCategoryRow(category: ScoreCategory, showShare: boolean): void {
-    const scoreRow = document.createElement('div');
-    scoreRow.className = 'mb-3';
+    const shown = shownScore(category.score);
+    const row = element('div', 'mb-6');
 
-    const nameScoreContainer = document.createElement('div');
-    nameScoreContainer.className = 'flex justify-between items-center mb-1';
-
-    const nameElement = document.createElement('div');
-    nameElement.className = 'font-semibold text-black';
-    nameElement.textContent = category.name;
-    nameScoreContainer.appendChild(nameElement);
-
-    const scoreValue = document.createElement('div');
-    scoreValue.className = 'text-black font-medium';
-    const measurable = Number.isFinite(parseFloat(category.score));
-    scoreValue.textContent = measurable ? `${category.score}/20` : 'Not measurable';
-
-    if (showShare && category.weight !== undefined) {
-      const share = document.createElement('span');
-      share.className = 'ml-2 text-xs font-normal text-gray-600';
-      share.textContent = `${category.weight}% of total`;
-      scoreValue.appendChild(share);
-    }
-    nameScoreContainer.appendChild(scoreValue);
-
-    scoreRow.appendChild(nameScoreContainer);
-
-    const barContainer = document.createElement('div');
-    barContainer.className = 'w-full h-4 bg-gray-200 rounded overflow-hidden mb-2';
-
-    const percent = measurable ? (parseFloat(category.score) / 20) * 100 : 0;
-
-    const bar = document.createElement('div');
-
-    let bgColorClass = 'bg-red-500'; // Default for low scores
-    if (percent >= 80) {
-      bgColorClass = 'bg-green-500';
-    } else if (percent >= 60) {
-      bgColorClass = 'bg-yellow-500';
-    }
-
-    bar.className = combineClasses(
-      [bgColorClass, 'h-full', 'rounded', 'transition-all', 'duration-300'],
-      [] // No custom classes needed
+    const heading = element('div', 'flex justify-between items-center mb-1');
+    heading.appendChild(element('div', 'font-semibold text-black', category.name));
+    const scoreValue = element(
+      'div',
+      'text-black font-medium',
+      shown === null ? 'Not measurable' : `${shown}/${CATEGORY_MAX}`
     );
+    if (showShare && category.weight !== undefined) {
+      scoreValue.appendChild(
+        element('span', 'ml-2 text-xs font-normal text-gray-600', `${category.weight}% of total`)
+      );
+    }
+    heading.appendChild(scoreValue);
+    row.appendChild(heading);
 
-    bar.style.width = `${percent}%`;
-
+    const barContainer = element('div', 'w-full h-4 bg-gray-200 rounded overflow-hidden mb-2');
+    const bar = element(
+      'div',
+      combineClasses(
+        [
+          shown === null ? 'bg-gray-400' : BAR_COLORS[scoreStatus(shown, CATEGORY_MAX)],
+          'h-full',
+          'rounded',
+          'transition-all',
+          'duration-300',
+        ],
+        []
+      )
+    );
+    bar.style.width = `${shown === null ? 0 : (shown / CATEGORY_MAX) * 100}%`;
+    if (shown !== null) setMeter(barContainer, category.name, shown, CATEGORY_MAX);
     barContainer.appendChild(bar);
-    scoreRow.appendChild(barContainer);
+    row.appendChild(barContainer);
 
-    const scoreDesc = document.createElement('div');
-    scoreDesc.className = 'text-gray-700 text-sm';
-    scoreDesc.textContent =
-      category.description || this.getCategoryDefaultDescription(category.name);
+    row.appendChild(
+      element(
+        'div',
+        'text-gray-700 text-sm',
+        category.description || this.getCategoryDefaultDescription(category.name)
+      )
+    );
+    if (shown !== null && category.parts?.length) row.appendChild(partsList(category.parts));
 
-    this.container.appendChild(scoreRow);
-    this.container.appendChild(scoreDesc);
-
-    const spacer = document.createElement('div');
-    spacer.className = 'mb-6';
-    this.container.appendChild(spacer);
+    this.container.appendChild(row);
   }
 
   /**
@@ -129,11 +122,35 @@ export class CategoryScoresPanel {
       Activity: 'Based on recency of updates and development pace',
       Community: 'Based on contributor count, forks, and bus factor',
       Documentation:
-        'Based on README quality, website/wiki presence, and overall project documentation',
+        'Based on the README, a documentation site, the description and contributor files',
       Maintenance: 'Based on issue resolution, PR handling, and licensing',
       Popularity: 'Based on star count and community adoption',
     };
 
     return descriptions[categoryName] || 'Score based on repository metrics';
   }
+}
+
+/**
+ * The parts of a score ("License: 4/4"), noting when unknown parts were left out
+ * and the known ones scaled to 20
+ */
+function partsList(parts: ScorePart[]): HTMLElement {
+  const container = element('div', 'mt-2 text-sm text-gray-700');
+  const list = element('ul', 'list-disc pl-5 space-y-0.5');
+  for (const part of parts) {
+    list.appendChild(element('li', '', `${part.label}: ${Math.round(part.points)}/${part.max}`));
+  }
+  container.appendChild(list);
+  const max = parts.reduce((sum, part) => sum + part.max, 0);
+  if (max < CATEGORY_MAX) {
+    container.appendChild(
+      element(
+        'p',
+        'mt-1 text-xs text-gray-600',
+        `Parts without data are left out; the rest is scaled to ${CATEGORY_MAX}.`
+      )
+    );
+  }
+  return container;
 }

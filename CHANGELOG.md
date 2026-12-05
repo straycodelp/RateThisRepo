@@ -4,7 +4,15 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+### Added
+- Each category in the panel lists the parts of its score (for example "Stars (84,428): 20/20"
+  or "Pull requests merged (75% of 9,329): 6/8") and says when parts without data were left out.
+- Accessibility: the panel's cards open and close from the keyboard and announce their state,
+  Escape closes the panel (unless a field or dialog of the page has the focus), score bars are
+  exposed as meters, and screen readers read each health indicator's verdict.
+
 ### Changed
+- Scores are shown as whole numbers (73/100, 16/20).
 - Documentation measures the README in words of prose (badges, code and links left out) rather
   than bytes; a documentation site counts as much as a detailed README, the wiki no longer counts
   (it is enabled by default), a homepage on github.com is not a documentation site, and the

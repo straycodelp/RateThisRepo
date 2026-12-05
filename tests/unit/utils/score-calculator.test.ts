@@ -339,4 +339,110 @@ describe('ScoreCalculator', () => {
       expect(calc({ hasReadme: false, readmeLength: 5000 }).details.documentation).toBe(0);
     });
   });
+
+  describe('parts', () => {
+    const sum = (parts: Array<{ max: number; points: number }>) =>
+      parts.reduce((total, part) => total + part.points, 0);
+
+    it('explains every category with the points that make up its score', () => {
+      const { details, parts } = calc({
+        busFactor: 2,
+        contributorsCount: 12,
+        daysSinceLastUpdate: 3,
+        description: 'Parses dates',
+        forks: 40,
+        hasReadme: true,
+        issueResolutionRate: '90.00',
+        issuesCount: 1000,
+        license: true,
+        prMergeRate: '50.00',
+        prsClosedCount: 1000,
+        readmeWords: 225,
+        recentCommits: 8,
+        stars: 1234,
+      });
+
+      expect(parts.popularity).toEqual([
+        { label: 'Stars (1,234)', max: 20, points: details.popularity },
+      ]);
+      expect(parts.activity.map(p => [p.label, p.max])).toEqual([
+        ['Last commit 3 days ago', 15],
+        ['Commits in the last 30 days (8)', 5],
+      ]);
+      expect(sum(parts.activity)).toBeCloseTo(details.activity);
+      expect(parts.community.map(p => p.label)).toEqual([
+        'Contributors (12)',
+        'Forks (40)',
+        'Bus factor (2)',
+      ]);
+      expect(sum(parts.community)).toBeCloseTo(details.community ?? NaN);
+      expect(parts.maintenance.map(p => [p.label, p.max])).toEqual([
+        ['Issues closed (90% of 1,000)', 8],
+        ['Pull requests merged (50% of 1,000)', 8],
+        ['License', 4],
+      ]);
+      expect(sum(parts.maintenance)).toBeCloseTo(details.maintenance ?? NaN);
+      expect(parts.documentation.map(p => [p.label, p.max])).toEqual([
+        ['README', 4],
+        ['README of 225 words, no documentation site', 8],
+        ['Description', 4],
+      ]);
+      // 225 words: halfway between 50 and 400
+      expect(parts.documentation[1]?.points).toBeCloseTo(4);
+    });
+
+    it('names what is missing', () => {
+      const { parts } = calc({ issueResolutionRate: '10.00' });
+      expect(parts.maintenance.at(-1)).toEqual({ label: 'No license', max: 4, points: 0 });
+      expect(parts.documentation.map(p => p.label)).toEqual([
+        'No README',
+        'No README or documentation site',
+        'No description',
+      ]);
+    });
+
+    it('credits the documentation site when it outweighs the README', () => {
+      const { parts } = calc({ hasDocumentationSite: true, hasReadme: true, readmeWords: 20 });
+      expect(parts.documentation[1]).toEqual({ label: 'Documentation site', max: 8, points: 8 });
+    });
+
+    it('lists the contributor files found', () => {
+      const { parts } = calc({
+        contributorFiles: {
+          codeOfConduct: true,
+          contributing: true,
+          issueTemplate: false,
+          pullRequestTemplate: false,
+        },
+      });
+      expect(parts.documentation.at(-1)).toEqual({
+        label: 'Contributor files: contributing guide, code of conduct',
+        max: 4,
+        points: 3,
+      });
+    });
+
+    it('leaves out unknown parts, so their maximums sum to less than 20', () => {
+      const { parts } = calc({
+        prMergeRate: '80.00',
+        readmeUnavailable: true,
+        recentCommitsUnavailable: true,
+      });
+      expect(parts.activity.map(p => p.label)).toEqual(['Last commit 1,000 days ago']);
+      expect(parts.maintenance.map(p => p.label)).toEqual([
+        'Pull requests merged (80%)',
+        'No license',
+      ]);
+      expect(parts.documentation.map(p => p.label)).toEqual([
+        'No documentation site',
+        'No description',
+      ]);
+    });
+
+    it('has no parts for unmeasurable categories', () => {
+      const { parts } = calc({ contributorsUnavailable: true });
+      expect(parts.community).toEqual([]);
+      expect(parts.maintenance).toEqual([]);
+    });
+  });
 });

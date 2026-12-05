@@ -1,5 +1,6 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import { shownScore } from '@/ui/helpers/score-format';
 import { debugLog } from '@/utils/debug';
 
 /**
@@ -296,15 +297,14 @@ export class InsightsPanel {
     if (lowestCategory) {
       // Category scores are out of 20: compare as a percentage
       const score = (parseFloat(lowestCategory.score) / 20) * 100;
+      const shown = shownScore(lowestCategory.score);
 
       if (score < 50) {
         insights.push(
-          `📊 ${lowestCategory.name} is the weakest category (${lowestCategory.score}/20) and lowers the overall score the most`
+          `📊 ${lowestCategory.name} is the weakest category (${shown}/20) and lowers the overall score the most`
         );
       } else if (score < 70) {
-        insights.push(
-          `📊 ${lowestCategory.name} is the weakest category (${lowestCategory.score}/20)`
-        );
+        insights.push(`📊 ${lowestCategory.name} is the weakest category (${shown}/20)`);
       }
     }
 

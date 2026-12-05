@@ -3,6 +3,7 @@ import {
   type ScoreCategory,
   type ScoreDetails,
   type ScoreInputs,
+  type ScorePart,
 } from '@/interfaces/analysis.interface';
 import { type LanguageData } from '@/interfaces/repository.interface';
 import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
@@ -114,40 +115,41 @@ export function buildLanguageDistribution(languages: LanguageData): Record<strin
   );
 }
 
-export function buildScoreCategories(details: ScoreDetails): ScoreCategory[] {
+export function buildScoreCategories(
+  details: ScoreDetails,
+  parts?: Record<keyof ScoreDetails, ScorePart[]>
+): ScoreCategory[] {
+  const category = (
+    key: keyof ScoreDetails,
+    name: string,
+    description: string,
+    unmeasurable?: string
+  ): ScoreCategory => {
+    const score = details[key];
+    return score === null
+      ? { description: unmeasurable ?? description, name, score: 'N/A' }
+      : { description, name, score: score.toFixed(2), ...(parts ? { parts: parts[key] } : {}) };
+  };
   return [
-    {
-      description: 'Based on star count and community adoption',
-      name: 'Popularity',
-      score: details.popularity.toFixed(2),
-    },
-    {
-      description: 'Based on recency of commits and development pace',
-      name: 'Activity',
-      score: details.activity.toFixed(2),
-    },
-    {
-      description:
-        details.community === null
-          ? 'Not measurable: GitHub did not return the contributors list'
-          : 'Based on contributor count, forks, and bus factor',
-      name: 'Community',
-      score: details.community === null ? 'N/A' : details.community.toFixed(2),
-    },
-    {
-      description:
-        details.maintenance === null
-          ? 'Not measurable: GitHub returned no issue or pull request data for this repository'
-          : 'Based on issue resolution, PR handling, and licensing',
-      name: 'Maintenance',
-      score: details.maintenance === null ? 'N/A' : details.maintenance.toFixed(2),
-    },
-    {
-      description:
-        'Based on README quality, website/wiki presence, and overall project documentation',
-      name: 'Documentation',
-      score: details.documentation.toFixed(2),
-    },
+    category('popularity', 'Popularity', 'Based on star count and community adoption'),
+    category('activity', 'Activity', 'Based on recency of commits and development pace'),
+    category(
+      'community',
+      'Community',
+      'Based on contributor count, forks, and bus factor',
+      'Not measurable: GitHub did not return the contributors list'
+    ),
+    category(
+      'maintenance',
+      'Maintenance',
+      'Based on issue resolution, PR handling, and licensing',
+      'Not measurable: GitHub returned no issue or pull request data for this repository'
+    ),
+    category(
+      'documentation',
+      'Documentation',
+      'Based on the README, a documentation site, the description and contributor files'
+    ),
   ];
 }
 

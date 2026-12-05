@@ -56,7 +56,11 @@ export function analyzeSnapshot(
       categories: result.categories.map(c =>
         c.name === 'Popularity'
           ? c
-          : { ...c, description: `Not rated: inherited from ${s.forkOf?.parent}`, score: 'N/A' }
+          : {
+              description: `Not rated: inherited from ${s.forkOf?.parent}`,
+              name: c.name,
+              score: 'N/A',
+            }
       ),
       inactivityFactor: 1,
       isActive: false,
@@ -110,7 +114,7 @@ function buildResult(
 
   return {
     activityMessage: buildActivityMessage(m.daysSinceLastPush, s.recentCommits, commitsUnavailable),
-    categories: buildScoreCategories(score.details),
+    categories: buildScoreCategories(score.details, score.parts),
     contributorFiles: s.community ?? null,
     // Some secondary data could not be retrieved: cached only briefly
     dataIncomplete: (s.missingData?.length ?? 0) > 0,

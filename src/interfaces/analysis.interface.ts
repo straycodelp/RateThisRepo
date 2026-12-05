@@ -88,6 +88,8 @@ export interface RepositoryMetrics {
 export interface ScoreCategory {
   description: string;
   name: string;
+  /** What the score is made of (optional: absent from older cached results) */
+  parts?: ScorePart[];
   score: string;
   /** Share of the total score (percent) under the current weights */
   weight?: number;
@@ -141,6 +143,14 @@ export interface ScoreInputs {
   /** True when GitHub did not return the commit list (unknown, not zero) */
   recentCommitsUnavailable?: boolean;
   stars: number;
+}
+
+/** One component of a category score, before scaling to 20 */
+export interface ScorePart {
+  /** What was measured, with its value ("Stars (1,234)") */
+  label: string;
+  max: number;
+  points: number;
 }
 
 /** Describes the category weights a score was computed with */

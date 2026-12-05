@@ -1,6 +1,7 @@
 import { type ScoreWeighting } from '@/interfaces/analysis.interface';
 import { element } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import { scoreStatus, setMeter, shownScore } from '@/ui/helpers/score-format';
 
 /**
  * Component for displaying the overall score
@@ -12,7 +13,6 @@ export class ScoreDisplay {
   private inactivityLabel: HTMLElement;
   private scoreElement: HTMLElement;
   private scoreLabel: HTMLElement;
-  private scorePercentLabel: HTMLElement;
   private weightingLabel: HTMLElement;
 
   /**
@@ -43,11 +43,6 @@ export class ScoreDisplay {
     this.bar.style.width = '0%';
     this.barContainer.appendChild(this.bar);
     this.scoreElement.appendChild(this.barContainer);
-
-    this.scorePercentLabel = document.createElement('div');
-    this.scorePercentLabel.className = 'mt-1 text-sm text-gray-600';
-    this.scorePercentLabel.textContent = '0%';
-    this.scoreElement.appendChild(this.scorePercentLabel);
 
     // Shown only when the score uses non-default category weights
     this.weightingLabel = document.createElement('div');
@@ -81,37 +76,28 @@ export class ScoreDisplay {
 
   /**
    * Set the score to display
-   * @param score Score value (0-100)
+   * @param score Score value (0-100); shown as a whole number
+   * @param unknownLabel Shown instead of a number when the score is not a number ('N/A')
    */
   public setScore(score: number | string, unknownLabel = 'not enough data'): void {
-    const numericScore = typeof score === 'number' ? score : parseFloat(score);
+    const shown = shownScore(score);
 
     // Never invent a score: 'N/A' (nothing measurable) or invalid input shows as unknown
-    if (!Number.isFinite(numericScore)) {
+    if (shown === null) {
       this.scoreLabel.textContent = `Quality Score: ${unknownLabel}`;
       this.bar.className = 'rtr-bar bg-gray-400';
       this.bar.style.width = '0%';
-      this.scorePercentLabel.textContent = '';
-      this.scorePercentLabel.className = 'mt-1 text-sm text-gray-600';
+      this.barContainer.removeAttribute('role');
+      this.barContainer.removeAttribute('aria-valuenow');
       return;
     }
 
-    const scorePercent = Math.min(100, Math.max(0, numericScore));
-
-    this.scoreLabel.textContent = `Quality Score: ${scorePercent.toFixed(2)}/100`;
-
-    let status = 'error';
-    if (scorePercent >= 80) {
-      status = 'success';
-    } else if (scorePercent >= 60) {
-      status = 'warning';
-    }
-
-    this.bar.className = `rtr-bar ${status}`;
-    this.bar.style.width = `${scorePercent}%`;
-
-    this.scorePercentLabel.textContent = `${Math.round(scorePercent)}%`;
-    this.scorePercentLabel.className = `mt-1 text-sm font-medium rtr-${status}`;
+    const value = Math.min(100, Math.max(0, shown));
+    this.scoreLabel.textContent = `Quality Score: ${value}/100`;
+    // The bar repeats the number in the label: one announcement is enough
+    setMeter(this.barContainer, 'Quality score', value, 100);
+    this.bar.className = `rtr-bar ${scoreStatus(value, 100)}`;
+    this.bar.style.width = `${value}%`;
   }
 
   /**

@@ -2,6 +2,9 @@ import { IconHelper } from '@/ui/helpers/IconHelper';
 import { combineClasses } from '@/ui/styles/button-animations';
 import { errorLog } from '@/utils/debug';
 
+/** Numbers the cards' content ids, unique within the page */
+let nextCardId = 0;
+
 /**
  * Reusable collapsible card component
  */
@@ -34,10 +37,14 @@ export class CollapsibleCard {
     this.element.className =
       'bg-white rounded-lg border border-gray-200 shadow-sm mb-4 overflow-hidden';
 
-    this.header = document.createElement('div');
+    // A button: reachable with Tab, toggled with Enter or Space
+    this.header = document.createElement('button');
+    this.header.setAttribute('type', 'button');
     this.header.className = combineClasses(
       [
         'flex',
+        'w-full',
+        'text-left',
         'items-center',
         'justify-between',
         'py-3',
@@ -84,6 +91,9 @@ export class CollapsibleCard {
     );
 
     this.body.appendChild(content);
+    this.body.id = `rtr-card-${nextCardId++}`;
+    this.header.setAttribute('aria-controls', this.body.id);
+    this.header.setAttribute('aria-expanded', String(!this.isCollapsed));
 
     this.header.addEventListener('click', () => this.toggle());
 
@@ -136,5 +146,6 @@ export class CollapsibleCard {
     this.chevron.replaceChildren(
       IconHelper.createSvgIcon(this.isCollapsed ? 'caretDown' : 'chevronDown')
     );
+    this.header.setAttribute('aria-expanded', String(!this.isCollapsed));
   }
 }

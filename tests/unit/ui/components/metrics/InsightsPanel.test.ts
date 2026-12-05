@@ -38,7 +38,7 @@ describe('InsightsPanel', () => {
     const texts = items(analysis('8.00'));
     const weakest = texts.find(t => t.includes('weakest category'));
     expect(weakest).toBe(
-      '📊 Maintenance is the weakest category (8.00/20) and lowers the overall score the most'
+      '📊 Maintenance is the weakest category (8/20) and lowers the overall score the most'
     );
     expect(texts.join('')).not.toMatch(/<\/?\w+>/);
   });

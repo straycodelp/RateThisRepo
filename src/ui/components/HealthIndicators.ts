@@ -1,5 +1,5 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
-import { svgFromMarkup } from '@/ui/helpers/dom';
+import { element, svgFromMarkup } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import {
   activityStatus,
@@ -42,7 +42,7 @@ export class HealthIndicators {
     busFactor:
       "The 'bus factor' measures project risk if key contributors leave. A higher number is better, meaning knowledge is well distributed among team members. A lower number indicates high dependency on few contributors.",
     documentation:
-      'README presence and length, plus a wiki (enabled on GitHub) or a project website.',
+      'A README and its length in words of prose, a documentation site, the description, and files for contributors.',
     forks:
       'Copies of the repository made by other users. Suggests reuse and adaptation of the code.',
     maintenance:
@@ -184,7 +184,10 @@ export class HealthIndicators {
         iconSpan.replaceChildren(svgFromMarkup(STATUS_ICON_WEAK));
       }
 
+      iconSpan.firstElementChild?.setAttribute('aria-hidden', 'true');
       indicatorElement.appendChild(iconSpan);
+      // The icon and color carry the verdict visually; screen readers get it in words
+      indicatorElement.appendChild(element('span', 'sr-only', verdictText(indicator.status)));
 
       const valueContainer = document.createElement('div');
       valueContainer.className = 'ml-4 flex-1';
@@ -325,4 +328,10 @@ export class HealthIndicators {
     const forkLabel = forks === 1 ? 'fork' : 'forks';
     return `${formatCount(stars)} ${starLabel}, ${formatCount(forks)} ${forkLabel}`;
   }
+}
+
+/** The verdict of an indicator in words */
+function verdictText(status: IndicatorStatus): string {
+  if (status === null) return 'Not measured';
+  return status ? 'Good' : 'Needs attention';
 }

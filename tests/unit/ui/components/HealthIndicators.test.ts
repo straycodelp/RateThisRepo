@@ -58,6 +58,16 @@ describe('HealthIndicators', () => {
   /** Visible text of a row, without its tooltip */
   const value = (el: Element): string => el.querySelector('.ml-1')?.textContent ?? '';
 
+  it('states each verdict in words for screen readers', () => {
+    const verdict = (el: Element): string => el.querySelector('.sr-only')?.textContent ?? '';
+    expect(verdict(row(analysis('15.00', true), 'Maintenance'))).toBe('Good');
+    expect(verdict(row(analysis('5.00', false), 'Maintenance'))).toBe('Needs attention');
+    expect(verdict(row(analysis('N/A', false), 'Maintenance'))).toBe('Not measured');
+    expect(
+      row(analysis('15.00', true), 'Maintenance').querySelector('svg')?.getAttribute('aria-hidden')
+    ).toBe('true');
+  });
+
   it('shows a measured maintenance result as success or failure', () => {
     expect(row(analysis('15.00', true), 'Maintenance').className).toContain('border-green-400');
     expect(row(analysis('5.00', false), 'Maintenance').className).toContain('border-red-500');
