@@ -1,6 +1,23 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
 
+/**
+ * Firefox (AMO) settings. The ID is permanent. The optional GitHub token is
+ * declared as authentication data: Firefox asks the user before it is used.
+ */
+const FIREFOX_SETTINGS = {
+  browser_specific_settings: {
+    gecko: {
+      data_collection_permissions: {
+        optional: ['authenticationInfo'],
+        required: ['none'],
+      },
+      id: 'ratethisrepo@straycodelp',
+      strict_min_version: '140.0',
+    },
+  },
+};
+
 export default defineConfig({
   imports: {
     // Add directories to auto-import from
@@ -10,7 +27,7 @@ export default defineConfig({
       enabled: true,
     },
   },
-  manifest: {
+  manifest: ({ browser }) => ({
     action: {
       default_icon: {
         '16': 'icon/icon16.png',
@@ -30,7 +47,8 @@ export default defineConfig({
       '48': 'icon/icon48.png',
       '128': 'icon/icon128.png',
     },
-    incognito: 'split',
+    // Firefox supports neither "split" nor the key's other Chrome semantics
+    ...(browser === 'firefox' ? FIREFOX_SETTINGS : { incognito: 'split' as const }),
     name: 'RateThisRepo',
     options_page: 'options.html',
     permissions: ['storage'],
@@ -42,7 +60,7 @@ export default defineConfig({
         resources: ['assets/tailwind.css'],
       },
     ],
-  },
+  }),
   srcDir: 'src',
   vite: () => ({
     // Add enhanced CSS support for Shadow DOM
@@ -53,4 +71,8 @@ export default defineConfig({
     },
     plugins: [tailwindcss()],
   }),
+  zip: {
+    // Sources for the Firefox review: only what is needed to rebuild the extension
+    excludeSources: ['.playwright-mcp/**', 'branding/**/*.png', 'coverage/**'],
+  },
 });

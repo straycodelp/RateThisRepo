@@ -48,6 +48,7 @@ describe('AnalysisService', () => {
   };
   const analyze = vi.fn();
   const createAnalyzer = vi.fn(() => ({ analyze }));
+  const hasTokenConsent = vi.fn();
   let service: AnalysisService;
 
   beforeEach(() => {
@@ -56,7 +57,8 @@ describe('AnalysisService', () => {
     storage.getCachedAnalysis.mockResolvedValue(null);
     storage.getGithubToken.mockResolvedValue(null);
     analyze.mockResolvedValue(fresh);
-    service = new AnalysisService({ createAnalyzer, now: () => NOW, storage });
+    hasTokenConsent.mockResolvedValue(true);
+    service = new AnalysisService({ createAnalyzer, hasTokenConsent, now: () => NOW, storage });
   });
 
   const request = (forceRefresh = false) => ({ forceRefresh, owner: 'owner', repo: 'repo' });
@@ -78,6 +80,15 @@ describe('AnalysisService', () => {
     expect(analyze).toHaveBeenCalledWith(NOW);
     expect(result).toEqual({ ...fresh, analyzedAt: NOW.toISOString() });
     expect(storage.cacheAnalysis).toHaveBeenCalledWith(result);
+  });
+
+  it('analyzes without the token when the user has not allowed sending it (Firefox)', async () => {
+    storage.getGithubToken.mockResolvedValue('ghp_x');
+    hasTokenConsent.mockResolvedValue(false);
+
+    await service.getAnalysis(request());
+
+    expect(createAnalyzer).toHaveBeenCalledWith('owner', 'repo', null);
   });
 
   it('bypasses the cache when forceRefresh is set', async () => {
