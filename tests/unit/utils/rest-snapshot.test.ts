@@ -39,7 +39,7 @@ const raw = (overrides: Partial<RestRawData> = {}): RestRawData =>
       { merged_at: '2022-01-01T00:00:00Z', state: 'closed' },
       { merged_at: null, state: 'closed' },
     ],
-    readme: { name: 'README.md', path: 'README.md', size: 1200 },
+    readme: { size: 1200, words: 180 },
     recentCommitCount: 1,
     releases: [
       { published_at: '2022-12-01T00:00:00Z' },
@@ -69,6 +69,7 @@ describe('snapshotFromRest', () => {
       hasIssues: true,
       hasWebsite: false,
       hasWiki: true,
+      homepage: '',
       lastCommitAt: '2022-12-30T00:00:00Z',
       licenseName: 'MIT',
       pushedAt: '2023-01-01T00:00:00Z',
@@ -172,7 +173,7 @@ describe('snapshotFromRest', () => {
   });
 
   it('keeps README size and handles a missing README', () => {
-    expect(snapshotFromRest(raw()).readme).toEqual({ size: 1200 });
+    expect(snapshotFromRest(raw()).readme).toEqual({ size: 1200, words: 180 });
     expect(snapshotFromRest(raw({ readme: null })).readme).toBeNull();
   });
 });

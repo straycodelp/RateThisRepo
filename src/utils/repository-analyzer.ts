@@ -89,16 +89,18 @@ export class RepositoryAnalyzer {
   private async fetchGraphqlSnapshot(token: string, now: Date): Promise<RepositorySnapshot> {
     const since = recentWindowStart(now);
     const missing: MissingData[] = [];
-    const [repository, contributors, readme] = await Promise.all([
+    const [repository, contributors, readme, community] = await Promise.all([
       fetchGraphqlRepository(this.username, this.repoName, token, since, this.fetchFn),
       optional(this.api.getContributors(), [], 'contributors', missing),
       optional(this.api.getReadme(), null, 'README', missing),
+      optional(this.api.getCommunityFiles(), null, 'community profile', missing),
     ]);
 
     return {
       ...snapshotFromGraphql(repository, {
+        community,
         contributors,
-        readme: readme ? { size: readme.size } : null,
+        readme,
       }),
       missingData: missing,
     };
@@ -137,6 +139,7 @@ export class RepositoryAnalyzer {
       readme,
       recentCommitCount,
       latestCommitDate,
+      community,
     ] = await Promise.all([
       this.api.getRepositoryData(),
       optional(this.api.getContributors(), [], 'contributors', missing),
@@ -150,6 +153,7 @@ export class RepositoryAnalyzer {
         missing
       ),
       optional(this.api.getLatestCommitDate(), null, 'last commit date', missing),
+      optional(this.api.getCommunityFiles(), null, 'community profile', missing),
     ]);
 
     const fullName = repoData.full_name || `${this.username}/${this.repoName}`;
@@ -162,6 +166,7 @@ export class RepositoryAnalyzer {
         ]);
 
     const snapshot = snapshotFromRest({
+      community,
       contributors,
       exactCounts: exactCounts ?? undefined,
       issues: issues ?? [],

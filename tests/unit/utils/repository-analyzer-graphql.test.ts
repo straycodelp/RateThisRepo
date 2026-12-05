@@ -6,6 +6,7 @@ const NOW = new Date('2023-01-10T00:00:00Z');
 
 const rest = vi.hoisted(() => ({
   countCommitsSince: vi.fn(),
+  getCommunityFiles: vi.fn(),
   getContributors: vi.fn(),
   getIssues: vi.fn(),
   getLanguages: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock('@/utils/github-api', async importOriginal => {
     ...original,
     GitHubAPI: class {
       countCommitsSince = rest.countCommitsSince;
+      getCommunityFiles = rest.getCommunityFiles;
       getContributors = rest.getContributors;
       getIssues = rest.getIssues;
       getLanguages = rest.getLanguages;
@@ -84,7 +86,8 @@ describe('RepositoryAnalyzer with a token', () => {
       { contributions: 50, id: 1, login: 'a' },
       { contributions: 50, id: 2, login: 'b' },
     ]);
-    rest.getReadme.mockResolvedValue({ name: 'README.md', path: 'README.md', size: 4000 });
+    rest.getCommunityFiles.mockResolvedValue(null);
+    rest.getReadme.mockResolvedValue({ size: 4000, words: 600 });
     rest.getRepositoryData.mockResolvedValue(defaultRestRepo());
     for (const fn of [rest.getIssues, rest.getPullRequests, rest.getReleases]) {
       fn.mockResolvedValue([]);

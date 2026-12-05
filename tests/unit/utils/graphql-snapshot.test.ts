@@ -100,6 +100,7 @@ describe('snapshotFromGraphql', () => {
       hasIssues: true,
       hasWebsite: true,
       hasWiki: false,
+      homepage: 'https://example.dev',
       lastCommitAt: '2023-01-05T00:00:00Z',
       licenseName: 'MIT License',
       pushedAt: '2023-01-09T00:00:00Z',

@@ -234,12 +234,40 @@ describe('GitHubAPI', () => {
     });
   });
 
+  describe('getCommunityFiles', () => {
+    it('reports the contributor documentation files', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({
+          files: {
+            code_of_conduct: { key: 'x' },
+            contributing: { url: 'u' },
+            issue_template: null,
+          },
+          health_percentage: 75,
+        })
+      );
+      await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toEqual({
+        codeOfConduct: true,
+        contributing: true,
+        issueTemplate: false,
+        pullRequestTemplate: false,
+      });
+    });
+
+    it('is unknown (null) when GitHub does not compute the profile, as for forks', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ files: {}, health_percentage: null }));
+      await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toBeNull();
+    });
+  });
+
   describe('getReadme', () => {
-    it('returns README metadata', async () => {
-      fetchMock.mockResolvedValue(jsonResponse({ name: 'README.md', path: 'README.md', size: 42 }));
+    it('reads the README as text: size in bytes and words of prose', async () => {
+      fetchMock.mockResolvedValue(new Response('# Title\n\nA library for città.', { status: 200 }));
       const readme = await new GitHubAPI('o', 'r').getReadme();
-      expect(readme?.size).toBe(42);
+      expect(readme).toEqual({ size: 30, words: 4 });
       expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/o/r/readme');
+      const headers = fetchMock.mock.calls[0]?.[1].headers as Headers;
+      expect(headers.get('Accept')).toBe('application/vnd.github.raw+json');
     });
 
     it('returns null when the repository has no README', async () => {

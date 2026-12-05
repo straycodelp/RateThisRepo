@@ -1,5 +1,13 @@
 import { type ContributorData, type LanguageData } from './repository.interface';
 
+/** Contributor documentation files reported by GitHub's community profile */
+export interface CommunityFiles {
+  codeOfConduct: boolean;
+  contributing: boolean;
+  issueTemplate: boolean;
+  pullRequestTemplate: boolean;
+}
+
 export interface ForkInfo {
   /** Commits on the fork's default branch that the original does not have; null when unknown */
   aheadBy: null | number;
@@ -17,6 +25,7 @@ export interface ForkParent {
 
 /** Secondary data that may be missing; values double as user-facing labels */
 export type MissingData =
+  | 'community profile'
   | 'contributors'
   | 'fork comparison'
   | 'issues'
@@ -33,11 +42,16 @@ export type MissingData =
  * Metrics, scoring and insights are computed only from this shape.
  */
 export interface RepositorySnapshot {
+  community?: CommunityFiles | null; /**
+   * Contributor documentation; null when GitHub does not report it (forks) or the
+   * request failed, undefined in older snapshots
+   */
   /**
    * True when the project takes code contributions outside GitHub
    * (pull requests closed without merging)
    */
   contributionsOutsideGitHub?: boolean;
+
   /** null when GitHub refuses to list them (repository history too large) */
   contributors: ContributorData[] | null;
   /** Forks only: the original repository and how far this one has diverged */
@@ -47,7 +61,8 @@ export interface RepositorySnapshot {
   /** Secondary data GitHub did not return (e.g. lists refused on huge repositories) */
   missingData?: MissingData[];
   pullRequests: SnapshotPullRequests;
-  readme: null | { size: number };
+  /** Words of prose (optional: absent from older snapshots) */
+  readme: null | { size: number; words?: number };
   /** Commits on the default branch in the recent-activity window */
   recentCommits: number;
   releases: SnapshotReleases;
@@ -94,6 +109,8 @@ export interface SnapshotRepository {
   hasIssues: boolean;
   hasWebsite: boolean;
   hasWiki: boolean;
+  /** Project homepage as set on GitHub (optional: absent from older snapshots) */
+  homepage?: null | string;
   /**
    * Latest commit on the default branch. Activity is measured from it: pushedAt
    * also changes on pushes to any other branch (bots, CI)

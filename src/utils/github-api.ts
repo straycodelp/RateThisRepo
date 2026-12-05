@@ -4,14 +4,21 @@ import {
   type IssueData,
   type LanguageData,
   type PullRequestData,
-  type ReadmeData,
   type ReleaseData,
   type RepositoryData,
 } from '@/interfaces/repository.interface';
+import { type CommunityFiles } from '@/interfaces/snapshot.interface';
 
 import { countFromPagedResponse } from './github-pagination';
+import { countReadmeWords } from './readme-text';
 
 export const GITHUB_API_BASE = 'https://api.github.com';
+
+/** The fields of GET /repos/{owner}/{repo}/community/profile that are read */
+interface CommunityProfile {
+  files?: Record<string, unknown>;
+  health_percentage?: null | number;
+}
 
 /**
  * GitHubAPI class for handling GitHub API requests
@@ -83,6 +90,24 @@ export class GitHubAPI {
   }
 
   /**
+   * Contributor documentation from GitHub's community profile
+   * @returns The files present, or null when GitHub does not compute the profile (forks)
+   */
+  public async getCommunityFiles(): Promise<CommunityFiles | null> {
+    const profile = await this.fetchEndpoint<CommunityProfile>('/community/profile');
+    if (!profile || profile.health_percentage === null || profile.health_percentage === undefined) {
+      return null;
+    }
+    const files = profile.files ?? {};
+    return {
+      codeOfConduct: Boolean(files.code_of_conduct ?? files.code_of_conduct_file),
+      contributing: Boolean(files.contributing),
+      issueTemplate: Boolean(files.issue_template),
+      pullRequestTemplate: Boolean(files.pull_request_template),
+    };
+  }
+
+  /**
    * Fetch repository contributors
    * @returns Contributors (empty for empty repositories), or null when GitHub
    *   refuses to list them because the repository history is too large
@@ -146,12 +171,17 @@ export class GitHubAPI {
   }
 
   /**
-   * Fetch README metadata
-   * @returns Promise with README data, or null when the repository has no README
+   * Fetch the README as text (one request, as for its metadata)
+   * @returns Its size in bytes and words of prose, or null when there is no README
    */
-  public async getReadme(): Promise<null | ReadmeData> {
+  public async getReadme(): Promise<null | { size: number; words: number }> {
     try {
-      return await this.fetchEndpoint<ReadmeData>('/readme');
+      const response = await this.request(
+        `${this.repoUrl()}/readme`,
+        'application/vnd.github.raw+json'
+      );
+      const text = await response.text();
+      return { size: new TextEncoder().encode(text).length, words: countReadmeWords(text) };
     } catch (error) {
       if (error instanceof GitHubApiError && error.status === 404) {
         return null;
@@ -199,8 +229,8 @@ export class GitHubAPI {
   }
 
   /** GET a GitHub API URL with the standard headers; throws on non-2xx responses */
-  private async request(url: string): Promise<Response> {
-    const headers = new Headers({ Accept: 'application/vnd.github+json' });
+  private async request(url: string, accept = 'application/vnd.github+json'): Promise<Response> {
+    const headers = new Headers({ Accept: accept });
     if (this.personalAccessToken) {
       headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
     }

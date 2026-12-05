@@ -1,5 +1,5 @@
 import { type ContributorData } from '@/interfaces/repository.interface';
-import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type CommunityFiles, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { errorFromResponse, GITHUB_API_BASE, GitHubApiError } from './github-api';
 import { formatPercentage } from './repository-metrics';
@@ -46,9 +46,11 @@ export const REPOSITORY_QUERY = `query RepositoryAnalysis($owner: String!, $name
 
 /** Data that GraphQL cannot provide and is fetched from REST */
 export interface GraphqlExtras {
+  /** Contributor documentation (null: unknown; optional for callers without it) */
+  community?: CommunityFiles | null;
   /** null when GitHub refuses to list them */
   contributors: ContributorData[] | null;
-  readme: null | { size: number };
+  readme: null | { size: number; words?: number };
 }
 
 /** Shape of `data.repository` returned by REPOSITORY_QUERY */
@@ -155,6 +157,7 @@ export function snapshotFromGraphql(
   const closedPRs = repo.closedPRs.totalCount + merged;
 
   return {
+    community: extras.community,
     contributors: extras.contributors,
     issues: {
       closed: closedIssues,
@@ -188,6 +191,7 @@ export function snapshotFromGraphql(
       hasIssues: repo.hasIssuesEnabled !== false,
       hasWebsite: (repo.homepageUrl ?? '').length > 0,
       hasWiki: repo.hasWikiEnabled,
+      homepage: repo.homepageUrl,
       lastCommitAt: repo.defaultBranchRef?.target?.committedDate ?? null,
       licenseName: repo.licenseInfo?.name ?? null,
       parent: repo.parent?.defaultBranchRef
