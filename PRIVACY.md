@@ -15,6 +15,7 @@ Adding a token is optional. If you add one:
 - It is sent only to `api.github.com` (REST and GraphQL endpoints), as the authorization header of the requests made to analyze a repository
 - It is read only by the extension's background script; it is not loaded into the scripts that run on github.com pages
 - It is never shown in full in the extension's interface, and you can remove it at any time from the options page
+- In Firefox, it is used only after you allow the extension to send authentication information; you can withdraw this permission at any time in about:addons
 
 For public repositories a fine-grained token with read-only public access is enough; no additional permissions are needed.
 
