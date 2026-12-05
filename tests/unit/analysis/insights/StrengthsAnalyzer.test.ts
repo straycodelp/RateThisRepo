@@ -22,8 +22,10 @@ const plain: InsightInputs = {
   openPRs: 0,
   prMergeRate: 'N/A',
   readmeLength: 0,
+  readmeUnavailable: false,
   recentCommits: 0,
   releaseCount: 0,
+  releasesUnavailable: false,
   stars: 0,
   totalIssues: 0,
 };

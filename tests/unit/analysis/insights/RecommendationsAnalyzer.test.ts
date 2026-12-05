@@ -22,8 +22,10 @@ const healthy: InsightInputs = {
   openPRs: 3,
   prMergeRate: '90.00',
   readmeLength: 2000,
+  readmeUnavailable: false,
   recentCommits: 20,
   releaseCount: 12,
+  releasesUnavailable: false,
   stars: 1000,
   totalIssues: 100,
 };
@@ -95,5 +97,20 @@ describe('RecommendationsAnalyzer', () => {
   it('suggests a README only once when it is missing', () => {
     const recommendations = generate({ hasReadme: false, readmeLength: 0 });
     expect(recommendations.filter(r => r.includes('README'))).toHaveLength(1);
+  });
+});
+
+describe('RecommendationsAnalyzer with missing data', () => {
+  it('does not report a missing README or releases when the requests failed', () => {
+    const messages = RecommendationsAnalyzer.generate({
+      ...healthy,
+      daysSinceCreation: 1000,
+      hasReadme: false,
+      readmeLength: 0,
+      readmeUnavailable: true,
+      releaseCount: 0,
+      releasesUnavailable: true,
+    });
+    expect(messages.join(' ')).not.toMatch(/No README|No GitHub releases/);
   });
 });

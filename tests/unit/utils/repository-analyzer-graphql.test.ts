@@ -322,7 +322,7 @@ describe('RepositoryAnalyzer with a token', () => {
     // gcc-mirror/gcc, git/git: issues disabled, pull requests closed without merging
     rest.getRepositoryData.mockResolvedValue({ ...defaultRestRepo(), has_issues: false });
     rest.getPullRequests.mockResolvedValue([
-      ...Array.from({ length: 40 }, () => ({ merged_at: null, state: 'closed' })),
+      ...Array.from({ length: 60 }, () => ({ merged_at: null, state: 'closed' })),
       { merged_at: '2022-01-01T00:00:00Z', state: 'closed' },
     ]);
 

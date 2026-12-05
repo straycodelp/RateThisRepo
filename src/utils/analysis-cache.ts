@@ -19,6 +19,9 @@ export const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 /** Upper bound on cached repositories, to keep storage usage small */
 export const CACHE_MAX_ENTRIES = 30;
 
+/** Results with missing data (a request failed) are retried sooner */
+export const INCOMPLETE_CACHE_TTL_MS = 10 * 60 * 1000;
+
 /**
  * Get a fresh cached result, with `analyzedAt` set to the analysis date
  * @returns The cached result, or null if missing, expired or malformed
@@ -74,8 +77,9 @@ const CLOCK_SKEW_MS = 60_000;
 
 function isFresh(entry: AnalysisCacheEntry, now: number, ttlMs: number): boolean {
   const age = now - entry.analyzedAt;
+  const maxAge = entry.result.dataIncomplete ? Math.min(ttlMs, INCOMPLETE_CACHE_TTL_MS) : ttlMs;
   // An entry far in the future (clock changed) would otherwise stay fresh forever
-  return age >= -CLOCK_SKEW_MS && age <= ttlMs;
+  return age >= -CLOCK_SKEW_MS && age <= maxAge;
 }
 
 function isValidEntry(entry: unknown): entry is AnalysisCacheEntry {

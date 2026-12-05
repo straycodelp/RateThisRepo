@@ -6,6 +6,7 @@ import {
   CACHE_MAX_ENTRIES,
   CACHE_TTL_MS,
   getFreshResult,
+  INCOMPLETE_CACHE_TTL_MS,
   repoCacheKey,
   withCachedResult,
 } from '@/utils/analysis-cache';
@@ -51,6 +52,16 @@ describe('getFreshResult', () => {
   it('returns null for unknown repositories and empty caches', () => {
     expect(getFreshResult(cache, 'b/missing', NOW)).toBeNull();
     expect(getFreshResult(null, 'a/fresh', NOW)).toBeNull();
+  });
+
+  it('keeps results with missing data for a short time only', () => {
+    const incomplete = { ...result('a/partial'), dataIncomplete: true };
+    const partial: AnalysisCache = {
+      'a/old': { analyzedAt: NOW - INCOMPLETE_CACHE_TTL_MS - 1, result: incomplete },
+      'a/recent': { analyzedAt: NOW - 1000, result: incomplete },
+    };
+    expect(getFreshResult(partial, 'a/recent', NOW)).not.toBeNull();
+    expect(getFreshResult(partial, 'a/old', NOW)).toBeNull();
   });
 
   it('ignores malformed entries', () => {

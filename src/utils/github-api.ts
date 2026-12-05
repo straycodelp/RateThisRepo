@@ -68,10 +68,12 @@ export class GitHubAPI {
         (await this.fetchEndpoint<ContributorData[] | null>('/contributors?per_page=100')) ?? []
       );
     } catch (error) {
+      // Only this answer means "too large"; other 403s (SSO, abuse limits) are failures
       const tooLarge =
         error instanceof GitHubApiError &&
         !error.isRateLimit &&
-        (error.status === 403 || error.status === 422);
+        (error.status === 403 || error.status === 422) &&
+        /too large/i.test(error.detail);
       if (tooLarge) return null;
       throw error;
     }
@@ -180,7 +182,11 @@ export class GitHubAPI {
 
     const response = await fetch(url, { headers });
     if (!response.ok) {
-      throw errorFromResponse(response, Boolean(this.personalAccessToken));
+      throw errorFromResponse(
+        response,
+        Boolean(this.personalAccessToken),
+        await bodyMessage(response)
+      );
     }
     return response;
   }
@@ -190,24 +196,32 @@ export class GitHubAPI {
  * Error raised for non-successful GitHub API responses
  */
 export class GitHubApiError extends Error {
-  /** True when the request was rejected because the rate limit is exhausted */
+  /** GitHub's own message from the response body, if any */
+  public readonly detail: string;
+  /** True when the request was rejected because a rate limit is exhausted */
   public readonly isRateLimit: boolean;
   public readonly status: number;
 
-  constructor(status: number, message: string, isRateLimit = false) {
+  constructor(status: number, message: string, isRateLimit = false, detail = '') {
     super(message);
     this.name = 'GitHubApiError';
     this.status = status;
     this.isRateLimit = isRateLimit;
+    this.detail = detail;
   }
 }
 
 /** Build the error for a failed response */
-export function errorFromResponse(response: Response, hasToken: boolean): GitHubApiError {
+export function errorFromResponse(
+  response: Response,
+  hasToken: boolean,
+  detail = ''
+): GitHubApiError {
   return new GitHubApiError(
     response.status,
     errorMessageFor(response, hasToken),
-    isRateLimited(response)
+    isRateLimited(response),
+    detail
   );
 }
 
@@ -215,6 +229,12 @@ export function errorFromResponse(response: Response, hasToken: boolean): GitHub
  * Build a user-friendly message for a failed response
  */
 export function errorMessageFor(response: Response, hasToken: boolean): string {
+  const retryAfter = parseInt(response.headers.get('Retry-After') || '', 10);
+  if (isRateLimited(response) && Number.isFinite(retryAfter)) {
+    const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+    return `GitHub is limiting requests. Try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+  }
+
   if (isRateLimited(response)) {
     const reset = parseInt(response.headers.get('X-RateLimit-Reset') || '0', 10) * 1000;
     const minutes = Math.max(1, Math.round((reset - Date.now()) / 60000));
@@ -235,9 +255,22 @@ export function errorMessageFor(response: Response, hasToken: boolean): string {
   return `API Error: ${response.status}`;
 }
 
+/** The "message" field of a GitHub error body, or '' when absent or unreadable */
+async function bodyMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: unknown };
+    return typeof body.message === 'string' ? body.message : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Primary limit (no requests left) or secondary limit (Retry-After), as GitHub documents them */
 function isRateLimited(response: Response): boolean {
+  if (response.status !== 403 && response.status !== 429) return false;
   return (
-    (response.status === 403 || response.status === 429) &&
-    response.headers.get('X-RateLimit-Remaining') === '0'
+    response.status === 429 ||
+    response.headers.get('X-RateLimit-Remaining') === '0' ||
+    response.headers.has('Retry-After')
   );
 }

@@ -3,6 +3,7 @@ import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { type MissingData, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import {
+  adjustedRates,
   buildActivityMessage,
   buildInsightInputs,
   buildScoreCategories,
@@ -19,7 +20,7 @@ const UNLISTABLE_CONTRIBUTORS_NOTICE =
   'ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base';
 
 const OUTSIDE_GITHUB_NOTICE =
-  'ℹ️ This project takes contributions outside GitHub (issues disabled, pull requests closed without merging) - maintenance is not measured from GitHub data';
+  'ℹ️ This project takes code contributions outside GitHub (pull requests are closed without merging) - its merge rate is left out of the maintenance score';
 
 const ARCHIVED_NOTICE =
   '🗄️ This repository is archived - it is read-only and no longer actively maintained';
@@ -77,6 +78,8 @@ function buildResult(
   return {
     activityMessage: buildActivityMessage(m.daysSinceLastPush, s.recentCommits, commitsUnavailable),
     categories: buildScoreCategories(score.details),
+    // Some secondary data could not be retrieved: cached only briefly
+    dataIncomplete: (s.missingData?.length ?? 0) > 0,
     description: s.repo.description,
     hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
     hasReadme: m.hasReadme,
@@ -91,7 +94,7 @@ function buildResult(
     isFork: s.repo.fork,
     isPopular: s.repo.stars > 100,
     isWellDocumented: m.hasReadme && (m.readmeLength > 300 || s.repo.hasWiki || s.repo.hasWebsite),
-    isWellMaintained: isWellMaintained(resolutionRate, s.pullRequests.mergeRate),
+    isWellMaintained: isWellMaintained(adjustedRates(s).issues, adjustedRates(s).pullRequests),
     metrics: {
       avgIssuesPerMonth: m.avgIssuesPerMonth,
       avgReleaseFrequency: m.avgReleaseFrequency,

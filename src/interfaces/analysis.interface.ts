@@ -5,6 +5,8 @@ export interface AnalysisResult {
   /** ISO date of the analysis; set when the result is served from the cache */
   analyzedAt?: string;
   categories: ScoreCategory[];
+  /** True when some secondary data could not be retrieved (the result is cached briefly) */
+  dataIncomplete?: boolean;
   description: null | string;
   hasCommunity: boolean;
   hasReadme: boolean;
@@ -118,6 +120,8 @@ export interface ScoreInputs {
   /** Closed pull requests the merge rate is based on (optional, as issuesCount) */
   prsClosedCount?: number;
   readmeLength: number;
+  /** True when the README request failed (unknown, not absent) */
+  readmeUnavailable?: boolean;
   recentCommits: number;
   /** True when GitHub did not return the commit list (unknown, not zero) */
   recentCommitsUnavailable?: boolean;

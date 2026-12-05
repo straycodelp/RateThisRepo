@@ -10,7 +10,7 @@ const RECOMMENDATION_RULES: InsightEntry[] = [
   [
     {
       message: '⚠️ No README - there is no documentation on how to install or use the project',
-      when: i => !i.hasReadme,
+      when: i => !i.hasReadme && !i.readmeUnavailable,
     },
     {
       message:
@@ -75,7 +75,7 @@ const RECOMMENDATION_RULES: InsightEntry[] = [
     {
       message:
         'ℹ️ No GitHub releases - versions may be published only as tags or on a package registry',
-      when: i => i.releaseCount === 0 && i.daysSinceCreation > 90,
+      when: i => i.releaseCount === 0 && !i.releasesUnavailable && i.daysSinceCreation > 90,
     },
     {
       message: '⚠️ Infrequent releases - more than 6 months between releases on average',

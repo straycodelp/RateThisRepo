@@ -13,6 +13,7 @@ import {
   calculateAvgReleaseIntervalFromDates,
   daysBetween,
 } from './repository-metrics';
+import { sampleAdjusted } from './score-calculator';
 
 /**
  * Pure functions that turn a repository snapshot into the values used by
@@ -43,6 +44,21 @@ export interface DerivedMetrics {
  */
 export const UNLISTABLE_CONTRIBUTORS = { busFactor: 4, count: 100 };
 
+/**
+ * Issue and merge rates adjusted for sample size, as the Maintenance score uses
+ * them, so insights and indicators agree with the score
+ */
+export function adjustedRates(s: RepositorySnapshot): { issues: string; pullRequests: string } {
+  const adjust = (rate: string, count: number): string => {
+    const value = sampleAdjusted(parseFloat(rate), count);
+    return value === null || !Number.isFinite(value) ? 'N/A' : value.toFixed(2);
+  };
+  return {
+    issues: adjust(s.issues.resolutionRate, s.issues.open + s.issues.closed),
+    pullRequests: adjust(s.pullRequests.mergeRate, s.pullRequests.closed),
+  };
+}
+
 export function buildActivityMessage(
   daysSinceLastPush: number,
   recentCommits: number,
@@ -71,13 +87,15 @@ export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): In
     hasReadme: m.hasReadme,
     hasWebsite: s.repo.hasWebsite,
     hasWiki: s.repo.hasWiki,
-    issueResolutionRate: s.issues.resolutionRate,
+    issueResolutionRate: adjustedRates(s).issues,
     openIssues: s.issues.open,
     openPRs: s.pullRequests.open,
-    prMergeRate: s.pullRequests.mergeRate,
+    prMergeRate: adjustedRates(s).pullRequests,
     readmeLength: m.readmeLength,
+    readmeUnavailable: s.missingData?.includes('README') ?? false,
     recentCommits: s.recentCommits,
     releaseCount: s.releases.total,
+    releasesUnavailable: s.missingData?.includes('releases') ?? false,
     stars: s.repo.stars,
     totalIssues: m.totalIssues,
   };
@@ -149,10 +167,16 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
     prMergeRate: s.pullRequests.mergeRate,
     prsClosedCount: s.pullRequests.closed,
     readmeLength: m.readmeLength,
+    readmeUnavailable: s.missingData?.includes('README') ?? false,
     recentCommits: s.recentCommits,
     recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
     stars: s.repo.stars,
   };
+}
+
+/** GitHub App and bot accounts (dependabot[bot], renovate[bot], ...) */
+export function isBot(login: string): boolean {
+  return login.endsWith('[bot]');
 }
 
 /** Share (%) above which the measured maintenance rates count as good */
@@ -168,8 +192,10 @@ export function isWellMaintained(resolutionRate: string, mergeRate: string): boo
   return rates.reduce((sum, rate) => sum + rate, 0) / rates.length > WELL_MAINTAINED_MIN_RATE;
 }
 
-/** Below this share of merged pull requests, a project with issues disabled is a mirror */
+/** Below this share of merged pull requests, a project takes contributions outside GitHub */
 const OUTSIDE_GITHUB_MAX_MERGE_RATE = 5;
+/** Enough closed pull requests to tell such a workflow from a few rejected ones */
+const OUTSIDE_GITHUB_MIN_CLOSED_PRS = 50;
 
 /** Derive the metrics that are not directly part of the snapshot */
 export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
@@ -178,16 +204,14 @@ export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics 
   const lastPushDate = new Date(s.repo.lastCommitAt ?? s.repo.pushedAt);
   const daysSinceCreation = daysBetween(creationDate, now);
   const totalIssues = s.issues.open + s.issues.closed;
+  const people = s.contributors?.filter(c => !isBot(c.login)) ?? null;
 
   return {
     avgIssuesPerMonth: calculateAvgIssuesPerMonth(totalIssues, daysSinceCreation),
     avgReleaseFrequency: calculateAvgReleaseIntervalFromDates(s.releases.publishedDates, now),
     busFactor:
-      s.contributors === null
-        ? UNLISTABLE_CONTRIBUTORS.busFactor
-        : BusFactorCalculator.calculate(s.contributors),
-    contributorsCount:
-      s.contributors === null ? UNLISTABLE_CONTRIBUTORS.count : s.contributors.length,
+      people === null ? UNLISTABLE_CONTRIBUTORS.busFactor : BusFactorCalculator.calculate(people),
+    contributorsCount: people === null ? UNLISTABLE_CONTRIBUTORS.count : people.length,
     creationDate,
     daysSinceCreation,
     daysSinceLastPush: daysBetween(lastPushDate, now),
@@ -205,17 +229,18 @@ export function formatRate(rate: string): string {
 }
 
 /**
- * Projects with issues disabled that close pull requests without merging them
- * (e.g. gcc-mirror/gcc: 0 of 76, git/git: 4 of 1758) take contributions
- * elsewhere: their merge rate says nothing about maintenance, so it becomes unknown
+ * Projects that close pull requests without merging them take code contributions
+ * elsewhere (gcc-mirror/gcc: 0 of 76 with issues disabled; golang/go: 1 of 5014,
+ * reviewed on Gerrit): their merge rate says nothing about maintenance, so it
+ * becomes unknown. A large sample is required, so that a fork or a small
+ * project with a few rejected pull requests is not mistaken for one.
  */
 export function withExternalContributionWorkflow(s: RepositorySnapshot): RepositorySnapshot {
   const mergeRate = parseFloat(s.pullRequests.mergeRate);
   const outside =
-    !s.repo.hasIssues &&
-    s.pullRequests.closed > 0 &&
     Number.isFinite(mergeRate) &&
-    mergeRate < OUTSIDE_GITHUB_MAX_MERGE_RATE;
+    mergeRate < OUTSIDE_GITHUB_MAX_MERGE_RATE &&
+    s.pullRequests.closed >= OUTSIDE_GITHUB_MIN_CLOSED_PRS;
   if (!outside) return s;
 
   return {

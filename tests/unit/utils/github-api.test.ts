@@ -105,6 +105,30 @@ describe('GitHubAPI', () => {
       await expect(new GitHubAPI('o', 'r').getContributors()).resolves.toBeNull();
     });
 
+    it('treats other 403s on contributors as failures, not as a huge repository', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ message: 'Resource protected by organization SAML enforcement' }, 403, {
+          'X-RateLimit-Remaining': '4000',
+        })
+      );
+      await expect(new GitHubAPI('o', 'r').getContributors()).rejects.toMatchObject({
+        isRateLimit: false,
+        status: 403,
+      });
+    });
+
+    it('reports a secondary rate limit (Retry-After) as rate limiting', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ message: 'You have exceeded a secondary rate limit' }, 403, {
+          'Retry-After': '90',
+          'X-RateLimit-Remaining': '4000',
+        })
+      );
+      const error = await new GitHubAPI('o', 'r').getContributors().catch((e: unknown) => e);
+      expect(error).toMatchObject({ isRateLimit: true });
+      expect((error as GitHubApiError).message).toMatch(/Try again in about 2 minutes/);
+    });
+
     it('still reports rate limiting on contributors', async () => {
       fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
       await expect(new GitHubAPI('o', 'r').getContributors()).rejects.toMatchObject({

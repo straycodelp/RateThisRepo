@@ -278,6 +278,17 @@ describe('ScoreCalculator', () => {
       expect(documentation).toBe(20);
     });
 
+    it('scores the known parts when the README could not be retrieved', () => {
+      const { documentation } = calc({
+        description: 'A description that is definitely longer than fifty characters',
+        hasReadme: false,
+        hasWiki: true,
+        readmeUnavailable: true,
+      }).details;
+      // Description and wiki are complete: unknown README does not lower the score
+      expect(documentation).toBe(20);
+    });
+
     it('ignores README length when there is no README', () => {
       expect(calc({ hasReadme: false, readmeLength: 5000 }).details.documentation).toBe(0);
     });

@@ -169,10 +169,20 @@ export class ScoreCalculator {
 
   private documentationScore(): number {
     const d = SCORING.documentation;
-    const { hasReadme, hasWebsite, hasWiki, readmeLength } = this.data;
+    const { hasReadme, hasWebsite, hasWiki, readmeLength, readmeUnavailable } = this.data;
+    const wikiOrWebsite = hasWiki || hasWebsite ? d.wikiOrWebsiteCap : 0;
+
+    // README not retrieved (request failed): score the known parts, scaled to the full range
+    if (readmeUnavailable) {
+      const known = wikiOrWebsite + this.descriptionScore();
+      return clamp(
+        (known / (d.wikiOrWebsiteCap + d.descriptionCap)) * CATEGORY_MAX,
+        0,
+        CATEGORY_MAX
+      );
+    }
 
     const readme = hasReadme ? d.readmeCap : 0;
-    const wikiOrWebsite = hasWiki || hasWebsite ? d.wikiOrWebsiteCap : 0;
     const readmeLengthScore = hasReadme
       ? clamp(
           (d.readmeLengthCap * (readmeLength - d.readmeLengthMin)) /
@@ -227,7 +237,7 @@ export class ScoreCalculator {
  * @param rate Measured percentage, or null when unknown
  * @param count Number of items it was measured on (undefined: use the rate as is)
  */
-function sampleAdjusted(rate: null | number, count: number | undefined): null | number {
+export function sampleAdjusted(rate: null | number, count: number | undefined): null | number {
   if (rate === null || count === undefined || count <= 0) return rate;
   const { priorRate, priorWeight } = SCORING.maintenance;
   return (rate * count + priorRate * priorWeight) / (count + priorWeight);
