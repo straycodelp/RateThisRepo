@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const indicators = document.querySelector('.indicators');
     if (!indicators) return;
 
-    indicators.innerHTML = '';
+    indicators.replaceChildren();
 
     const indicatorsToShow: Array<{ name: string; status: IndicatorStatus; value: string }> = [
       {
