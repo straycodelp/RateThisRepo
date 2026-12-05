@@ -4,6 +4,7 @@ import { ACTIONS } from '@/utils/constants';
 import { debugLog, errorLog } from '@/utils/debug';
 import { parseRepoFromUrl } from '@/utils/github-url';
 import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
+import { hasTokenConsent } from '@/utils/token-consent';
 
 import { StorageService } from './StorageService';
 
@@ -22,6 +23,8 @@ export interface RunAnalysisRequest {
 
 interface AnalysisServiceDeps {
   createAnalyzer: (owner: string, repo: string, token: null | string) => Analyzer;
+  /** Whether the user allows sending the token (Firefox data collection consent) */
+  hasTokenConsent: () => Promise<boolean>;
   now: () => Date;
   storage: Pick<typeof StorageService, 'cacheAnalysis' | 'getCachedAnalysis' | 'getGithubToken'>;
 }
@@ -32,6 +35,7 @@ interface Analyzer {
 
 const defaultDeps: AnalysisServiceDeps = {
   createAnalyzer: (owner, repo, token) => new RepositoryAnalyzer(owner, repo, token),
+  hasTokenConsent: () => hasTokenConsent(),
   now: () => new Date(),
   storage: StorageService,
 };
@@ -69,7 +73,11 @@ export class AnalysisService {
   }
 
   private async runAnalysis({ owner, repo }: RunAnalysisRequest): Promise<AnalysisResult> {
-    const token = await this.deps.storage.getGithubToken();
+    const [savedToken, consent] = await Promise.all([
+      this.deps.storage.getGithubToken(),
+      this.deps.hasTokenConsent(),
+    ]);
+    const token = consent ? savedToken : null;
     const now = this.deps.now();
 
     debugLog('analysis', `Analyzing ${owner}/${repo} (${token ? 'GraphQL' : 'REST'})`);

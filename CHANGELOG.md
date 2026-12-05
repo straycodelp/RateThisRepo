@@ -4,6 +4,17 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-05
+
+### Added
+- Firefox support (Firefox 140 and later, desktop). The optional GitHub token is used only
+  after the user allows Firefox to send authentication information; without that consent the
+  extension works without a token.
+
+### Fixed
+- Builds included CSS classes found in local files outside the source folder, so they differed
+  between machines.
+
 ## [0.4.1] - 2026-11-29
 
 ### Changed

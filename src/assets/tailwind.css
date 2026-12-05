@@ -1,5 +1,6 @@
 /* RateThisRepo TailwindCSS integration for Shadow DOM */
-@import "tailwindcss";
+/* Scan only the extension sources for class names, so builds do not depend on other local files */
+@import "tailwindcss" source("..");
 
 /* Shadow DOM reset for proper style containment */
 :host {
