@@ -1,0 +1,127 @@
+{
+  "kind": "small library, few issues",
+  "recordedAt": "2026-12-05T14:04:17.766Z",
+  "repo": "chalk/ansi-regex",
+  "snapshot": {
+    "contributors": [
+      {
+        "contributions": 52,
+        "id": 1,
+        "login": "contributor-1"
+      },
+      {
+        "contributions": 9,
+        "id": 2,
+        "login": "contributor-2"
+      },
+      {
+        "contributions": 1,
+        "id": 3,
+        "login": "contributor-3"
+      },
+      {
+        "contributions": 1,
+        "id": 4,
+        "login": "contributor-4"
+      },
+      {
+        "contributions": 1,
+        "id": 5,
+        "login": "contributor-5"
+      },
+      {
+        "contributions": 1,
+        "id": 6,
+        "login": "contributor-6"
+      },
+      {
+        "contributions": 1,
+        "id": 7,
+        "login": "contributor-7"
+      },
+      {
+        "contributions": 1,
+        "id": 8,
+        "login": "contributor-8"
+      },
+      {
+        "contributions": 1,
+        "id": 9,
+        "login": "contributor-9"
+      },
+      {
+        "contributions": 1,
+        "id": 10,
+        "login": "contributor-10"
+      },
+      {
+        "contributions": 1,
+        "id": 11,
+        "login": "contributor-11"
+      },
+      {
+        "contributions": 1,
+        "id": 12,
+        "login": "contributor-12"
+      },
+      {
+        "contributions": 1,
+        "id": 13,
+        "login": "contributor-13"
+      }
+    ],
+    "issues": {
+      "closed": 38,
+      "exact": true,
+      "open": 1,
+      "resolutionRate": "97.44"
+    },
+    "languages": {
+      "JavaScript": 52111
+    },
+    "pullRequests": {
+      "closed": 25,
+      "exact": true,
+      "mergeRate": "60.00",
+      "open": 0
+    },
+    "readme": {
+      "size": 3471
+    },
+    "recentCommits": 2,
+    "releases": {
+      "publishedDates": [
+        "2026-11-08T11:30:40Z",
+        "2026-10-29T13:34:13Z",
+        "2026-09-27T03:34:17Z",
+        "2026-08-12T14:30:25Z",
+        "2025-09-08T14:48:25Z",
+        "2025-08-17T16:49:47Z",
+        "2024-09-09T13:58:12Z",
+        "2021-09-14T15:59:00Z",
+        "2021-09-10T20:26:28Z",
+        "2021-04-16T06:02:39Z",
+        "2019-10-04T11:29:41Z",
+        "2019-03-08T06:15:10Z"
+      ],
+      "total": 12
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2014-06-03T16:58:49Z",
+      "description": "Regular expression for matching ANSI escape codes",
+      "fork": false,
+      "forks": 89,
+      "hasIssues": true,
+      "hasWebsite": false,
+      "hasWiki": false,
+      "lastCommitAt": "2026-11-08T11:30:28Z",
+      "licenseName": "MIT License",
+      "pushedAt": "2026-11-08T11:30:36Z",
+      "stars": 206,
+      "watchers": 14
+    },
+    "source": "graphql",
+    "missingData": []
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "huge history, contributors not listable",
+  "recordedAt": "2026-12-05T14:04:23.603Z",
+  "repo": "torvalds/linux",
+  "snapshot": {
+    "contributors": null,
+    "issues": {
+      "closed": 0,
+      "exact": true,
+      "open": 0,
+      "resolutionRate": "N/A"
+    },
+    "languages": {
+      "C": 1484038760,
+      "Assembly": 9497805,
+      "Rust": 7259896,
+      "Shell": 6646929,
+      "Python": 5223599,
+      "Makefile": 3049867,
+      "Perl": 1119781,
+      "C++": 191265,
+      "SmPL": 186413,
+      "Yacc": 111756,
+      "Roff": 103428,
+      "HLASM": 90344,
+      "Awk": 84927,
+      "Lex": 64812,
+      "Jinja": 36976,
+      "UnrealScript": 16071,
+      "Gherkin": 10903,
+      "Linker Script": 10069,
+      "SWIG": 6319,
+      "RPC": 4632
+    },
+    "pullRequests": {
+      "closed": 0,
+      "exact": true,
+      "mergeRate": "N/A",
+      "open": 0
+    },
+    "readme": {
+      "size": 6034
+    },
+    "recentCommits": 3211,
+    "releases": {
+      "publishedDates": [],
+      "total": 0
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2011-09-04T22:48:12Z",
+      "description": "Linux kernel source tree",
+      "fork": false,
+      "forks": 67054,
+      "hasIssues": false,
+      "hasWebsite": false,
+      "hasWiki": false,
+      "lastCommitAt": "2026-12-05T02:34:39Z",
+      "licenseName": "Other",
+      "pushedAt": "2026-12-05T04:20:24Z",
+      "stars": 257173,
+      "watchers": 8557
+    },
+    "source": "graphql",
+    "missingData": []
+  }
+}

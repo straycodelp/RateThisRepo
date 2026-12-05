@@ -1,0 +1,374 @@
+{
+  "kind": "popular library, small team",
+  "recordedAt": "2026-12-05T14:04:17.271Z",
+  "repo": "chalk/chalk",
+  "snapshot": {
+    "contributors": [
+      {
+        "contributions": 212,
+        "id": 1,
+        "login": "contributor-1"
+      },
+      {
+        "contributions": 37,
+        "id": 2,
+        "login": "contributor-2"
+      },
+      {
+        "contributions": 15,
+        "id": 3,
+        "login": "contributor-3"
+      },
+      {
+        "contributions": 7,
+        "id": 4,
+        "login": "contributor-4"
+      },
+      {
+        "contributions": 3,
+        "id": 5,
+        "login": "contributor-5"
+      },
+      {
+        "contributions": 3,
+        "id": 6,
+        "login": "contributor-6"
+      },
+      {
+        "contributions": 3,
+        "id": 7,
+        "login": "contributor-7"
+      },
+      {
+        "contributions": 3,
+        "id": 8,
+        "login": "contributor-8"
+      },
+      {
+        "contributions": 3,
+        "id": 9,
+        "login": "contributor-9"
+      },
+      {
+        "contributions": 2,
+        "id": 10,
+        "login": "contributor-10"
+      },
+      {
+        "contributions": 2,
+        "id": 11,
+        "login": "contributor-11"
+      },
+      {
+        "contributions": 2,
+        "id": 12,
+        "login": "contributor-12"
+      },
+      {
+        "contributions": 2,
+        "id": 13,
+        "login": "contributor-13"
+      },
+      {
+        "contributions": 2,
+        "id": 14,
+        "login": "contributor-14"
+      },
+      {
+        "contributions": 2,
+        "id": 15,
+        "login": "contributor-15"
+      },
+      {
+        "contributions": 2,
+        "id": 16,
+        "login": "contributor-16"
+      },
+      {
+        "contributions": 2,
+        "id": 17,
+        "login": "contributor-17"
+      },
+      {
+        "contributions": 1,
+        "id": 18,
+        "login": "contributor-18"
+      },
+      {
+        "contributions": 1,
+        "id": 19,
+        "login": "contributor-19"
+      },
+      {
+        "contributions": 1,
+        "id": 20,
+        "login": "contributor-20"
+      },
+      {
+        "contributions": 1,
+        "id": 21,
+        "login": "contributor-21"
+      },
+      {
+        "contributions": 1,
+        "id": 22,
+        "login": "contributor-22"
+      },
+      {
+        "contributions": 1,
+        "id": 23,
+        "login": "contributor-23"
+      },
+      {
+        "contributions": 1,
+        "id": 24,
+        "login": "contributor-24"
+      },
+      {
+        "contributions": 1,
+        "id": 25,
+        "login": "contributor-25"
+      },
+      {
+        "contributions": 1,
+        "id": 26,
+        "login": "contributor-26"
+      },
+      {
+        "contributions": 1,
+        "id": 27,
+        "login": "contributor-27"
+      },
+      {
+        "contributions": 1,
+        "id": 28,
+        "login": "contributor-28"
+      },
+      {
+        "contributions": 1,
+        "id": 29,
+        "login": "contributor-29"
+      },
+      {
+        "contributions": 1,
+        "id": 30,
+        "login": "contributor-30"
+      },
+      {
+        "contributions": 1,
+        "id": 31,
+        "login": "contributor-31"
+      },
+      {
+        "contributions": 1,
+        "id": 32,
+        "login": "contributor-32"
+      },
+      {
+        "contributions": 1,
+        "id": 33,
+        "login": "contributor-33"
+      },
+      {
+        "contributions": 1,
+        "id": 34,
+        "login": "contributor-34"
+      },
+      {
+        "contributions": 1,
+        "id": 35,
+        "login": "contributor-35"
+      },
+      {
+        "contributions": 1,
+        "id": 36,
+        "login": "contributor-36"
+      },
+      {
+        "contributions": 1,
+        "id": 37,
+        "login": "contributor-37"
+      },
+      {
+        "contributions": 1,
+        "id": 38,
+        "login": "contributor-38"
+      },
+      {
+        "contributions": 1,
+        "id": 39,
+        "login": "contributor-39"
+      },
+      {
+        "contributions": 1,
+        "id": 40,
+        "login": "contributor-40"
+      },
+      {
+        "contributions": 1,
+        "id": 41,
+        "login": "contributor-41"
+      },
+      {
+        "contributions": 1,
+        "id": 42,
+        "login": "contributor-42"
+      },
+      {
+        "contributions": 1,
+        "id": 43,
+        "login": "contributor-43"
+      },
+      {
+        "contributions": 1,
+        "id": 44,
+        "login": "contributor-44"
+      },
+      {
+        "contributions": 1,
+        "id": 45,
+        "login": "contributor-45"
+      },
+      {
+        "contributions": 1,
+        "id": 46,
+        "login": "contributor-46"
+      },
+      {
+        "contributions": 1,
+        "id": 47,
+        "login": "contributor-47"
+      },
+      {
+        "contributions": 1,
+        "id": 48,
+        "login": "contributor-48"
+      },
+      {
+        "contributions": 1,
+        "id": 49,
+        "login": "contributor-49"
+      },
+      {
+        "contributions": 1,
+        "id": 50,
+        "login": "contributor-50"
+      },
+      {
+        "contributions": 1,
+        "id": 51,
+        "login": "contributor-51"
+      },
+      {
+        "contributions": 1,
+        "id": 52,
+        "login": "contributor-52"
+      },
+      {
+        "contributions": 1,
+        "id": 53,
+        "login": "contributor-53"
+      },
+      {
+        "contributions": 1,
+        "id": 54,
+        "login": "contributor-54"
+      },
+      {
+        "contributions": 1,
+        "id": 55,
+        "login": "contributor-55"
+      },
+      {
+        "contributions": 1,
+        "id": 56,
+        "login": "contributor-56"
+      },
+      {
+        "contributions": 1,
+        "id": 57,
+        "login": "contributor-57"
+      },
+      {
+        "contributions": 1,
+        "id": 58,
+        "login": "contributor-58"
+      }
+    ],
+    "issues": {
+      "closed": 395,
+      "exact": true,
+      "open": 1,
+      "resolutionRate": "99.75"
+    },
+    "languages": {
+      "JavaScript": 33703
+    },
+    "pullRequests": {
+      "closed": 209,
+      "exact": true,
+      "mergeRate": "53.11",
+      "open": 0
+    },
+    "readme": {
+      "size": 13891
+    },
+    "recentCommits": 0,
+    "releases": {
+      "publishedDates": [
+        "2026-09-27T03:37:47Z",
+        "2026-07-26T14:51:47Z",
+        "2025-09-08T14:48:05Z",
+        "2025-08-17T07:27:53Z",
+        "2025-08-03T23:22:16Z",
+        "2024-12-21T17:05:00Z",
+        "2024-12-18T18:00:52Z",
+        "2023-06-29T10:58:37Z",
+        "2022-12-08T18:47:48Z",
+        "2022-10-12T16:31:58Z",
+        "2022-10-12T09:38:51Z",
+        "2022-10-05T14:46:46Z",
+        "2022-03-08T18:44:58Z",
+        "2021-11-26T10:13:19Z",
+        "2021-07-30T12:04:55Z",
+        "2021-04-21T10:10:10Z",
+        "2020-06-09T07:44:28Z",
+        "2020-04-02T08:23:22Z",
+        "2019-11-09T07:15:42Z",
+        "2019-10-08T09:33:49Z",
+        "2019-09-27T05:09:22Z",
+        "2019-01-05T15:47:46Z",
+        "2018-04-26T05:16:38Z",
+        "2018-04-17T04:45:24Z",
+        "2018-03-02T17:50:01Z",
+        "2018-02-11T13:20:39Z",
+        "2017-10-24T04:17:40Z",
+        "2017-10-18T03:17:25Z",
+        "2017-06-29T23:52:49Z",
+        "2015-08-19T20:13:29Z",
+        "2015-07-01T13:39:03Z",
+        "2015-02-23T07:43:05Z",
+        "2014-07-09T20:35:06Z",
+        "2014-07-04T21:32:58Z"
+      ],
+      "total": 34
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2013-08-03T00:20:12Z",
+      "description": "🖍 Terminal string styling done right",
+      "fork": false,
+      "forks": 1706,
+      "hasIssues": true,
+      "hasWebsite": false,
+      "hasWiki": true,
+      "lastCommitAt": "2026-10-22T21:24:38Z",
+      "licenseName": "MIT License",
+      "pushedAt": "2026-10-22T21:24:45Z",
+      "stars": 23345,
+      "watchers": 143
+    },
+    "source": "graphql",
+    "missingData": []
+  }
+}

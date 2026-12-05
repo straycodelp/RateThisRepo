@@ -1,0 +1,415 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden scores of real repositories > chalk/ansi-regex 1`] = `
+{
+  "categories": {
+    "Activity": "10.76",
+    "Community": "13.59",
+    "Documentation": "14.93",
+    "Maintenance": "16.59",
+    "Popularity": "9.26",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "small library, few issues",
+  "recommendations": [
+    "⚠️ No wiki or website - documentation is limited to the README",
+    "⚠️ Infrequent releases - more than 6 months between releases on average",
+  ],
+  "score": "65.14",
+  "strengths": [
+    "⭐ Good popularity with the developer community",
+    "👥 Strong contributor base with multiple developers contributing to the codebase",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > chalk/chalk 1`] = `
+{
+  "categories": {
+    "Activity": "9.35",
+    "Community": "18.85",
+    "Documentation": "19.13",
+    "Maintenance": "16.25",
+    "Popularity": "17.47",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": false,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "popular library, small team",
+  "recommendations": [],
+  "score": "81.06",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "📦 Extensive release history demonstrating project maturity",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > expressjs/express 1`] = `
+{
+  "categories": {
+    "Activity": "9.90",
+    "Community": "18.00",
+    "Documentation": "20.00",
+    "Maintenance": "13.57",
+    "Popularity": "19.38",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": false,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "mature, slowly maintained",
+  "recommendations": [],
+  "score": "80.85",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "📦 Extensive release history demonstrating project maturity",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > facty-dev/express 1`] = `
+{
+  "categories": {
+    "Activity": "9.90",
+    "Community": "12.00",
+    "Documentation": "20.00",
+    "Maintenance": "N/A",
+    "Popularity": "0.00",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": false,
+    "community": true,
+    "documented": true,
+    "maintained": false,
+    "popular": false,
+  },
+  "kind": "fresh fork without own activity",
+  "recommendations": [
+    "ℹ️ This repository is a fork - metrics describe the fork, not the upstream project",
+    "ℹ️ This project takes contributions outside GitHub (issues disabled, pull requests closed without merging) - maintenance is not measured from GitHub data",
+    "⚠️ Backlog of open pull requests - more contributions are waiting than have been handled",
+  ],
+  "score": "52.37",
+  "strengths": [
+    "👥 Exceptional contributor base with a large number of developers",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
+{
+  "categories": {
+    "Activity": "20.00",
+    "Community": "20.00",
+    "Documentation": "15.00",
+    "Maintenance": "N/A",
+    "Popularity": "16.23",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": false,
+    "popular": true,
+  },
+  "kind": "mirror, issues disabled",
+  "recommendations": [
+    "ℹ️ This project takes contributions outside GitHub (issues disabled, pull requests closed without merging) - maintenance is not measured from GitHub data",
+    "⚠️ No meaningful description - the project's purpose is not stated on GitHub",
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "89.04",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > github/gitignore 1`] = `
+{
+  "categories": {
+    "Activity": "20.00",
+    "Community": "20.00",
+    "Documentation": "14.53",
+    "Maintenance": "11.80",
+    "Popularity": "20.00",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": false,
+    "popular": true,
+  },
+  "kind": "content repository, many external pull requests",
+  "recommendations": [
+    "⚠️ No wiki or website - documentation is limited to the README",
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "86.34",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > golang/go 1`] = `
+{
+  "categories": {
+    "Activity": "20.00",
+    "Community": "20.00",
+    "Documentation": "18.47",
+    "Maintenance": "11.03",
+    "Popularity": "20.00",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": false,
+    "popular": true,
+  },
+  "kind": "contributions outside GitHub, issues enabled",
+  "recommendations": [
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "89.49",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > jonschlinkert/is-number 1`] = `
+{
+  "categories": {
+    "Activity": "0.00",
+    "Community": "8.37",
+    "Documentation": "20.00",
+    "Maintenance": "11.95",
+    "Popularity": "9.86",
+  },
+  "inactivityFactor": 0.5,
+  "indicators": {
+    "active": false,
+    "community": false,
+    "documented": true,
+    "maintained": false,
+    "popular": true,
+  },
+  "kind": "finished library, widely used",
+  "recommendations": [
+    "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
+    "⚠️ High bus factor risk - most of the work comes from a single contributor, although the project is used by others",
+    "⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed",
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "25.09",
+  "strengths": [
+    "⭐ Good popularity with the developer community",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > request/request 1`] = `
+{
+  "categories": {
+    "Activity": "0.00",
+    "Community": "20.00",
+    "Documentation": "14.07",
+    "Maintenance": "16.05",
+    "Popularity": "17.62",
+  },
+  "inactivityFactor": 0.5,
+  "indicators": {
+    "active": false,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "deprecated, no commits for years",
+  "recommendations": [
+    "⚠️ No wiki or website - documentation is limited to the README",
+    "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
+    "⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed",
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "33.87",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > spredfast/lodash 1`] = `
+{
+  "categories": {
+    "Activity": "0.00",
+    "Community": "11.19",
+    "Documentation": "20.00",
+    "Maintenance": "N/A",
+    "Popularity": "0.00",
+  },
+  "inactivityFactor": 0.5,
+  "indicators": {
+    "active": false,
+    "community": true,
+    "documented": true,
+    "maintained": false,
+    "popular": false,
+  },
+  "kind": "old fork, untouched since 2013",
+  "recommendations": [
+    "ℹ️ This repository is a fork - metrics describe the fork, not the upstream project",
+    "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "19.50",
+  "strengths": [
+    "👥 Exceptional contributor base with a large number of developers",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > torvalds/linux 1`] = `
+{
+  "categories": {
+    "Activity": "20.00",
+    "Community": "20.00",
+    "Documentation": "13.27",
+    "Maintenance": "N/A",
+    "Popularity": "20.00",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": false,
+    "popular": true,
+  },
+  "kind": "huge history, contributors not listable",
+  "recommendations": [
+    "ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base",
+    "⚠️ No wiki or website - documentation is limited to the README",
+    "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
+  ],
+  "score": "91.58",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "📜 Clear licensing information",
+    "📄 Detailed README with comprehensive information",
+  ],
+}
+`;
+
+exports[`golden scores of real repositories > vitejs/vite 1`] = `
+{
+  "categories": {
+    "Activity": "19.14",
+    "Community": "20.00",
+    "Documentation": "19.60",
+    "Maintenance": "17.56",
+    "Popularity": "19.71",
+  },
+  "inactivityFactor": 1,
+  "indicators": {
+    "active": true,
+    "community": true,
+    "documented": true,
+    "maintained": true,
+    "popular": true,
+  },
+  "kind": "healthy, large, active",
+  "recommendations": [],
+  "score": "96.01",
+  "strengths": [
+    "⭐ Extremely popular repository with widespread adoption",
+    "🍴 Strong fork count indicating high reuse and adaptation",
+    "👥 Exceptional contributor base with a large number of developers",
+    "🚌 Low bus factor risk - development is well-distributed among contributors",
+    "📈 Exceptionally active development with very frequent commits",
+    "⚡ Actively maintained with recent updates",
+    "🔧 Excellent issue resolution rate (>80%)",
+    "🔀 Strong pull request process with high merge rate",
+    "📦 Extensive release history demonstrating project maturity",
+    "📜 Clear licensing information",
+    "📚 Comprehensive documentation with detailed README and project website",
+  ],
+}
+`;

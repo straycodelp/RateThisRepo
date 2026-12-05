@@ -1,0 +1,560 @@
+{
+  "kind": "contributions outside GitHub, issues enabled",
+  "recordedAt": "2026-12-05T14:04:19.302Z",
+  "repo": "golang/go",
+  "snapshot": {
+    "contributors": [
+      {
+        "contributions": 7580,
+        "id": 1,
+        "login": "contributor-1"
+      },
+      {
+        "contributions": 4663,
+        "id": 2,
+        "login": "contributor-2"
+      },
+      {
+        "contributions": 2993,
+        "id": 3,
+        "login": "contributor-3"
+      },
+      {
+        "contributions": 2881,
+        "id": 4,
+        "login": "contributor-4"
+      },
+      {
+        "contributions": 2420,
+        "id": 5,
+        "login": "contributor-5"
+      },
+      {
+        "contributions": 2149,
+        "id": 6,
+        "login": "contributor-6"
+      },
+      {
+        "contributions": 1862,
+        "id": 7,
+        "login": "contributor-7"
+      },
+      {
+        "contributions": 1848,
+        "id": 8,
+        "login": "contributor-8"
+      },
+      {
+        "contributions": 1710,
+        "id": 9,
+        "login": "contributor-9"
+      },
+      {
+        "contributions": 1521,
+        "id": 10,
+        "login": "contributor-10"
+      },
+      {
+        "contributions": 1192,
+        "id": 11,
+        "login": "contributor-11"
+      },
+      {
+        "contributions": 924,
+        "id": 12,
+        "login": "contributor-12"
+      },
+      {
+        "contributions": 887,
+        "id": 13,
+        "login": "contributor-13"
+      },
+      {
+        "contributions": 841,
+        "id": 14,
+        "login": "contributor-14"
+      },
+      {
+        "contributions": 833,
+        "id": 15,
+        "login": "contributor-15"
+      },
+      {
+        "contributions": 799,
+        "id": 16,
+        "login": "contributor-16"
+      },
+      {
+        "contributions": 796,
+        "id": 17,
+        "login": "contributor-17"
+      },
+      {
+        "contributions": 795,
+        "id": 18,
+        "login": "contributor-18"
+      },
+      {
+        "contributions": 789,
+        "id": 19,
+        "login": "contributor-19"
+      },
+      {
+        "contributions": 717,
+        "id": 20,
+        "login": "contributor-20"
+      },
+      {
+        "contributions": 654,
+        "id": 21,
+        "login": "contributor-21"
+      },
+      {
+        "contributions": 605,
+        "id": 22,
+        "login": "contributor-22"
+      },
+      {
+        "contributions": 564,
+        "id": 23,
+        "login": "contributor-23"
+      },
+      {
+        "contributions": 551,
+        "id": 24,
+        "login": "contributor-24"
+      },
+      {
+        "contributions": 528,
+        "id": 25,
+        "login": "contributor-25"
+      },
+      {
+        "contributions": 524,
+        "id": 26,
+        "login": "contributor-26"
+      },
+      {
+        "contributions": 508,
+        "id": 27,
+        "login": "contributor-27"
+      },
+      {
+        "contributions": 476,
+        "id": 28,
+        "login": "contributor-28"
+      },
+      {
+        "contributions": 472,
+        "id": 29,
+        "login": "contributor-29"
+      },
+      {
+        "contributions": 452,
+        "id": 30,
+        "login": "contributor-30"
+      },
+      {
+        "contributions": 443,
+        "id": 31,
+        "login": "contributor-31"
+      },
+      {
+        "contributions": 415,
+        "id": 32,
+        "login": "contributor-32"
+      },
+      {
+        "contributions": 393,
+        "id": 33,
+        "login": "contributor-33"
+      },
+      {
+        "contributions": 380,
+        "id": 34,
+        "login": "contributor-34"
+      },
+      {
+        "contributions": 358,
+        "id": 35,
+        "login": "contributor-35"
+      },
+      {
+        "contributions": 354,
+        "id": 36,
+        "login": "contributor-36"
+      },
+      {
+        "contributions": 335,
+        "id": 37,
+        "login": "contributor-37"
+      },
+      {
+        "contributions": 334,
+        "id": 38,
+        "login": "contributor-38"
+      },
+      {
+        "contributions": 323,
+        "id": 39,
+        "login": "contributor-39"
+      },
+      {
+        "contributions": 300,
+        "id": 40,
+        "login": "contributor-40"
+      },
+      {
+        "contributions": 283,
+        "id": 41,
+        "login": "contributor-41"
+      },
+      {
+        "contributions": 273,
+        "id": 42,
+        "login": "contributor-42"
+      },
+      {
+        "contributions": 268,
+        "id": 43,
+        "login": "contributor-43"
+      },
+      {
+        "contributions": 261,
+        "id": 44,
+        "login": "contributor-44"
+      },
+      {
+        "contributions": 237,
+        "id": 45,
+        "login": "contributor-45"
+      },
+      {
+        "contributions": 235,
+        "id": 46,
+        "login": "contributor-46"
+      },
+      {
+        "contributions": 227,
+        "id": 47,
+        "login": "contributor-47"
+      },
+      {
+        "contributions": 212,
+        "id": 48,
+        "login": "contributor-48"
+      },
+      {
+        "contributions": 198,
+        "id": 49,
+        "login": "contributor-49"
+      },
+      {
+        "contributions": 194,
+        "id": 50,
+        "login": "contributor-50"
+      },
+      {
+        "contributions": 192,
+        "id": 51,
+        "login": "contributor-51"
+      },
+      {
+        "contributions": 183,
+        "id": 52,
+        "login": "contributor-52"
+      },
+      {
+        "contributions": 177,
+        "id": 53,
+        "login": "contributor-53"
+      },
+      {
+        "contributions": 172,
+        "id": 54,
+        "login": "contributor-54"
+      },
+      {
+        "contributions": 170,
+        "id": 55,
+        "login": "contributor-55"
+      },
+      {
+        "contributions": 161,
+        "id": 56,
+        "login": "contributor-56"
+      },
+      {
+        "contributions": 161,
+        "id": 57,
+        "login": "contributor-57"
+      },
+      {
+        "contributions": 158,
+        "id": 58,
+        "login": "contributor-58"
+      },
+      {
+        "contributions": 158,
+        "id": 59,
+        "login": "contributor-59"
+      },
+      {
+        "contributions": 156,
+        "id": 60,
+        "login": "contributor-60"
+      },
+      {
+        "contributions": 156,
+        "id": 61,
+        "login": "contributor-61"
+      },
+      {
+        "contributions": 154,
+        "id": 62,
+        "login": "contributor-62"
+      },
+      {
+        "contributions": 153,
+        "id": 63,
+        "login": "contributor-63"
+      },
+      {
+        "contributions": 142,
+        "id": 64,
+        "login": "contributor-64"
+      },
+      {
+        "contributions": 140,
+        "id": 65,
+        "login": "contributor-65"
+      },
+      {
+        "contributions": 134,
+        "id": 66,
+        "login": "contributor-66"
+      },
+      {
+        "contributions": 128,
+        "id": 67,
+        "login": "contributor-67"
+      },
+      {
+        "contributions": 128,
+        "id": 68,
+        "login": "contributor-68"
+      },
+      {
+        "contributions": 127,
+        "id": 69,
+        "login": "contributor-69"
+      },
+      {
+        "contributions": 121,
+        "id": 70,
+        "login": "contributor-70"
+      },
+      {
+        "contributions": 117,
+        "id": 71,
+        "login": "contributor-71"
+      },
+      {
+        "contributions": 115,
+        "id": 72,
+        "login": "contributor-72"
+      },
+      {
+        "contributions": 110,
+        "id": 73,
+        "login": "contributor-73"
+      },
+      {
+        "contributions": 110,
+        "id": 74,
+        "login": "contributor-74"
+      },
+      {
+        "contributions": 109,
+        "id": 75,
+        "login": "contributor-75"
+      },
+      {
+        "contributions": 108,
+        "id": 76,
+        "login": "contributor-76"
+      },
+      {
+        "contributions": 108,
+        "id": 77,
+        "login": "contributor-77"
+      },
+      {
+        "contributions": 106,
+        "id": 78,
+        "login": "contributor-78"
+      },
+      {
+        "contributions": 106,
+        "id": 79,
+        "login": "contributor-79"
+      },
+      {
+        "contributions": 105,
+        "id": 80,
+        "login": "contributor-80"
+      },
+      {
+        "contributions": 103,
+        "id": 81,
+        "login": "contributor-81"
+      },
+      {
+        "contributions": 102,
+        "id": 82,
+        "login": "contributor-82"
+      },
+      {
+        "contributions": 99,
+        "id": 83,
+        "login": "contributor-83"
+      },
+      {
+        "contributions": 97,
+        "id": 84,
+        "login": "contributor-84"
+      },
+      {
+        "contributions": 96,
+        "id": 85,
+        "login": "contributor-85"
+      },
+      {
+        "contributions": 90,
+        "id": 86,
+        "login": "contributor-86"
+      },
+      {
+        "contributions": 90,
+        "id": 87,
+        "login": "contributor-87"
+      },
+      {
+        "contributions": 90,
+        "id": 88,
+        "login": "contributor-88"
+      },
+      {
+        "contributions": 89,
+        "id": 89,
+        "login": "contributor-89"
+      },
+      {
+        "contributions": 87,
+        "id": 90,
+        "login": "contributor-90"
+      },
+      {
+        "contributions": 85,
+        "id": 91,
+        "login": "contributor-91"
+      },
+      {
+        "contributions": 83,
+        "id": 92,
+        "login": "contributor-92"
+      },
+      {
+        "contributions": 82,
+        "id": 93,
+        "login": "contributor-93"
+      },
+      {
+        "contributions": 76,
+        "id": 94,
+        "login": "contributor-94"
+      },
+      {
+        "contributions": 75,
+        "id": 95,
+        "login": "contributor-95"
+      },
+      {
+        "contributions": 74,
+        "id": 96,
+        "login": "contributor-96"
+      },
+      {
+        "contributions": 73,
+        "id": 97,
+        "login": "contributor-97"
+      },
+      {
+        "contributions": 73,
+        "id": 98,
+        "login": "contributor-98"
+      },
+      {
+        "contributions": 72,
+        "id": 99,
+        "login": "contributor-99"
+      },
+      {
+        "contributions": 71,
+        "id": 100,
+        "login": "contributor-100"
+      }
+    ],
+    "issues": {
+      "closed": 65875,
+      "exact": true,
+      "open": 9203,
+      "resolutionRate": "87.74"
+    },
+    "languages": {
+      "Go": 60927112,
+      "Assembly": 3474917,
+      "HTML": 2633010,
+      "C": 100133,
+      "Shell": 70394,
+      "Perl": 31837,
+      "Python": 21298,
+      "JavaScript": 20759,
+      "Batchfile": 6114,
+      "Dockerfile": 3563,
+      "Makefile": 1935,
+      "Awk": 450
+    },
+    "pullRequests": {
+      "closed": 5014,
+      "exact": true,
+      "mergeRate": "0.02",
+      "open": 796
+    },
+    "readme": {
+      "size": 1454
+    },
+    "recentCommits": 961,
+    "releases": {
+      "publishedDates": [],
+      "total": 0
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2014-08-19T04:33:40Z",
+      "description": "The Go programming language",
+      "fork": false,
+      "forks": 20102,
+      "hasIssues": true,
+      "hasWebsite": true,
+      "hasWiki": true,
+      "lastCommitAt": "2026-12-05T12:46:36Z",
+      "licenseName": "BSD 3-Clause \"New\" or \"Revised\" License",
+      "pushedAt": "2026-12-05T12:47:08Z",
+      "stars": 139485,
+      "watchers": 3365
+    },
+    "source": "graphql",
+    "missingData": []
+  }
+}

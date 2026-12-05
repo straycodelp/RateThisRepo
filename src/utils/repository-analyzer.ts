@@ -1,18 +1,7 @@
-import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { type MissingData, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
-import {
-  buildActivityMessage,
-  buildInsightInputs,
-  buildScoreCategories,
-  buildScoreInputs,
-  type DerivedMetrics,
-  deriveMetrics,
-  formatRate,
-  isWellMaintained,
-  withExternalContributionWorkflow,
-} from './analysis-builders';
+import { analyzeSnapshot } from './analyze-snapshot';
 import { GitHubAPI, GitHubApiError } from './github-api';
 import {
   fetchGraphqlRepository,
@@ -21,20 +10,8 @@ import {
 } from './graphql-snapshot';
 import { RECENT_COMMITS_WINDOW_DAYS } from './repository-metrics';
 import { type ExactIssueCounts, snapshotFromRest } from './rest-snapshot';
-import { ScoreCalculator, type ScoreResult } from './score-calculator';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-const UNLISTABLE_CONTRIBUTORS_NOTICE =
-  'ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base';
-
-const OUTSIDE_GITHUB_NOTICE =
-  'ℹ️ This project takes contributions outside GitHub (issues disabled, pull requests closed without merging) - maintenance is not measured from GitHub data';
-
-const ARCHIVED_NOTICE =
-  '🗄️ This repository is archived - it is read-only and no longer actively maintained';
-const FORK_NOTICE =
-  'ℹ️ This repository is a fork - metrics describe the fork, not the upstream project';
 
 /**
  * Analyzes a GitHub repository and generates a quality score and insights.
@@ -69,102 +46,34 @@ export class RepositoryAnalyzer {
    */
   public async analyze(now: Date = new Date()): Promise<AnalysisResult> {
     try {
-      const snapshot = withExternalContributionWorkflow(await this.fetchSnapshot(now));
+      const snapshot = await this.fetchSnapshot(now);
       debugLog('analysis', `Repository snapshot fetched (${snapshot.source}):`, snapshot);
-
-      const metrics = deriveMetrics(snapshot, now);
-      const scoreInputs = buildScoreInputs(snapshot, metrics);
-      const score = new ScoreCalculator(scoreInputs).calculate();
-
-      return { ...this.buildResult(snapshot, metrics, score), scoreInputs };
+      return analyzeSnapshot(snapshot, `${this.username}/${this.repoName}`, now);
     } catch (error) {
       errorLog('analysis', 'Error analyzing repository:', error);
       throw error;
     }
   }
 
-  private buildInsights(
-    s: RepositorySnapshot,
-    m: DerivedMetrics
-  ): { recommendations: string[]; strengths: string[] } {
-    const inputs = buildInsightInputs(s, m);
-    const strengths = StrengthsAnalyzer.identify(inputs);
-    const recommendations = RecommendationsAnalyzer.generate(inputs);
+  /**
+   * GraphQL with a token; REST without one, or when GraphQL returns
+   * unexpected data or a server error. Authentication, rate-limit and
+   * not-found errors are surfaced, since REST would fail the same way.
+   */
+  public async fetchSnapshot(now: Date): Promise<RepositorySnapshot> {
+    if (!this.token) return this.fetchRestSnapshot(now);
 
-    const notices = [
-      ...(s.repo.archived ? [ARCHIVED_NOTICE] : []),
-      ...(s.repo.fork ? [FORK_NOTICE] : []),
-      ...(s.contributors === null ? [UNLISTABLE_CONTRIBUTORS_NOTICE] : []),
-      ...(s.contributionsOutsideGitHub ? [OUTSIDE_GITHUB_NOTICE] : []),
-      ...(s.missingData?.length ? [missingDataNotice(s.missingData)] : []),
-    ];
+    try {
+      return await this.fetchGraphqlSnapshot(this.token, now);
+    } catch (error) {
+      const recoverable =
+        error instanceof GraphqlResponseError ||
+        (error instanceof GitHubApiError && error.status >= 500);
+      if (!recoverable) throw error;
 
-    return { recommendations: [...notices, ...recommendations], strengths };
-  }
-
-  private buildResult(
-    s: RepositorySnapshot,
-    m: DerivedMetrics,
-    score: ScoreResult
-  ): AnalysisResult {
-    const { recommendations, strengths } = this.buildInsights(s, m);
-    const commitsUnavailable = s.missingData?.includes('recent commits') ?? false;
-    const resolutionRate = s.issues.resolutionRate;
-
-    return {
-      activityMessage: buildActivityMessage(
-        m.daysSinceLastPush,
-        s.recentCommits,
-        commitsUnavailable
-      ),
-      categories: buildScoreCategories(score.details),
-      description: s.repo.description,
-      hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
-      hasReadme: m.hasReadme,
-      hasWebsite: s.repo.hasWebsite,
-      hasWiki: s.repo.hasWiki,
-      inactivityFactor: score.inactivityFactor,
-      // Without the commit count, judge on push recency alone
-      isActive: commitsUnavailable
-        ? m.daysSinceLastPush < 30
-        : (m.daysSinceLastPush < 30 && s.recentCommits > 0) || s.recentCommits > 5,
-      isArchived: s.repo.archived,
-      isFork: s.repo.fork,
-      isPopular: s.repo.stars > 100,
-      isWellDocumented:
-        m.hasReadme && (m.readmeLength > 300 || s.repo.hasWiki || s.repo.hasWebsite),
-      isWellMaintained: isWellMaintained(resolutionRate, s.pullRequests.mergeRate),
-      metrics: {
-        avgIssuesPerMonth: m.avgIssuesPerMonth,
-        avgReleaseFrequency: m.avgReleaseFrequency,
-        busFactor: m.busFactor,
-        closedIssues: s.issues.closed,
-        closedPRs: s.pullRequests.closed,
-        contributors: m.contributorsCount,
-        creationDate: m.creationDate.toLocaleDateString(),
-        daysSinceLastUpdate: m.daysSinceLastPush,
-        forks: s.repo.forks,
-        issueResolutionRate: formatRate(resolutionRate),
-        languages: m.languageDistribution,
-        lastUpdate: `${m.lastPushDate.toLocaleDateString()} (${m.daysSinceLastPush} days ago)`,
-        license: s.repo.licenseName ?? 'None',
-        openIssues: s.issues.open,
-        openPRs: s.pullRequests.open,
-        prMergeRate: formatRate(s.pullRequests.mergeRate),
-        recentCommits: s.recentCommits,
-        releaseCount: s.releases.total,
-        repoAge: `${m.daysSinceCreation} days`,
-        stars: s.repo.stars,
-        watchers: s.repo.watchers,
-      },
-      metricsExact: s.issues.exact && s.pullRequests.exact,
-      metricsSource: s.source,
-      readmeLength: m.readmeLength,
-      recommendations,
-      repoName: `${this.username}/${this.repoName}`,
-      score: score.total,
-      strengths,
-    };
+      errorLog('analysis', 'GraphQL request failed, falling back to REST:', error);
+      return this.fetchRestSnapshot(now);
+    }
   }
 
   /**
@@ -262,31 +171,6 @@ export class RepositoryAnalyzer {
     });
     return { ...snapshot, missingData: missing };
   }
-
-  /**
-   * GraphQL with a token; REST without one, or when GraphQL returns
-   * unexpected data or a server error. Authentication, rate-limit and
-   * not-found errors are surfaced, since REST would fail the same way.
-   */
-  private async fetchSnapshot(now: Date): Promise<RepositorySnapshot> {
-    if (!this.token) return this.fetchRestSnapshot(now);
-
-    try {
-      return await this.fetchGraphqlSnapshot(this.token, now);
-    } catch (error) {
-      const recoverable =
-        error instanceof GraphqlResponseError ||
-        (error instanceof GitHubApiError && error.status >= 500);
-      if (!recoverable) throw error;
-
-      errorLog('analysis', 'GraphQL request failed, falling back to REST:', error);
-      return this.fetchRestSnapshot(now);
-    }
-  }
-}
-
-function missingDataNotice(missing: MissingData[]): string {
-  return `ℹ️ Some data could not be retrieved from GitHub (${missing.join(', ')}) - related metrics may be underestimated`;
 }
 
 /**
