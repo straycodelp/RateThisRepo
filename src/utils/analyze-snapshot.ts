@@ -16,6 +16,7 @@ import {
   type DerivedMetrics,
   deriveMetrics,
   formatRate,
+  hasDocumentationSite,
   isWellMaintained,
   withExternalContributionWorkflow,
 } from './analysis-builders';
@@ -110,13 +111,14 @@ function buildResult(
   return {
     activityMessage: buildActivityMessage(m.daysSinceLastPush, s.recentCommits, commitsUnavailable),
     categories: buildScoreCategories(score.details),
+    contributorFiles: s.community ?? null,
     // Some secondary data could not be retrieved: cached only briefly
     dataIncomplete: (s.missingData?.length ?? 0) > 0,
     description: s.repo.description,
     fork: s.forkOf,
     hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
     hasReadme: m.hasReadme,
-    hasWebsite: s.repo.hasWebsite,
+    hasWebsite: hasDocumentationSite(s),
     hasWiki: s.repo.hasWiki,
     inactivityFactor: score.inactivityFactor,
     // Without the commit count, judge on push recency alone
@@ -126,7 +128,8 @@ function buildResult(
     isArchived: s.repo.archived,
     isFork: s.repo.fork,
     isPopular: s.repo.stars > 100,
-    isWellDocumented: m.hasReadme && (m.readmeLength > 300 || s.repo.hasWiki || s.repo.hasWebsite),
+    // Same verdict as the Documentation category
+    isWellDocumented: score.details.documentation >= WELL_DOCUMENTED_MIN_SCORE,
     isWellMaintained: isWellMaintained(adjustedRates(s).issues, adjustedRates(s).pullRequests),
     metrics: {
       avgIssuesPerMonth: m.avgIssuesPerMonth,
@@ -154,12 +157,16 @@ function buildResult(
     metricsExact: s.issues.exact && s.pullRequests.exact,
     metricsSource: s.source,
     readmeLength: m.readmeLength,
+    readmeWords: s.readme?.words,
     recommendations,
     repoName,
     score: score.total,
     strengths,
   };
 }
+
+/** Documentation score (out of 20) from which the indicator is good */
+const WELL_DOCUMENTED_MIN_SCORE = 14;
 
 /** A fork whose original could not be identified */
 const FORK_NOTICE =

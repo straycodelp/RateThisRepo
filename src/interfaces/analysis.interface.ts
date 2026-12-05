@@ -1,4 +1,4 @@
-import { type ForkInfo } from './snapshot.interface';
+import { type CommunityFiles, type ForkInfo } from './snapshot.interface';
 import { type SnapshotSource } from './snapshot.interface';
 
 export interface AnalysisResult {
@@ -6,6 +6,8 @@ export interface AnalysisResult {
   /** ISO date of the analysis; set when the result is served from the cache */
   analyzedAt?: string;
   categories: ScoreCategory[];
+  /** Contributor documentation; null or absent when unknown */
+  contributorFiles?: CommunityFiles | null;
   /** True when some secondary data could not be retrieved (the result is cached briefly) */
   dataIncomplete?: boolean;
   description: null | string;
@@ -43,6 +45,8 @@ export interface AnalysisResult {
   /** Why the repository gets no score (e.g. a copy without changes of its own) */
   notRated?: string;
   readmeLength: number;
+  /** Words of prose in the README (optional: absent from older analyses) */
+  readmeWords?: number;
   recommendations: string[];
   repoName: string;
   score: string;
@@ -104,6 +108,8 @@ export interface ScoreInputs {
   /** Archived (read-only) repositories get the full inactivity adjustment */
   archived?: boolean;
   busFactor: number;
+  /** Contributor documentation; null or absent when unknown */
+  contributorFiles?: CommunityFiles | null;
   contributorsCount: number;
   /** True when GitHub did not return the contributors list (unknown, not zero) */
   contributorsUnavailable?: boolean;
@@ -111,6 +117,8 @@ export interface ScoreInputs {
   daysSinceLastUpdate: number;
   description: null | string;
   forks: number;
+  /** Homepage that is not a page on GitHub (optional: older inputs use hasWebsite) */
+  hasDocumentationSite?: boolean;
   hasReadme: boolean;
   hasWebsite: boolean;
   hasWiki: boolean;
@@ -127,6 +135,8 @@ export interface ScoreInputs {
   readmeLength: number;
   /** True when the README request failed (unknown, not absent) */
   readmeUnavailable?: boolean;
+  /** Words of prose in the README (optional: older inputs only have its size) */
+  readmeWords?: number;
   recentCommits: number;
   /** True when GitHub did not return the commit list (unknown, not zero) */
   recentCommitsUnavailable?: boolean;

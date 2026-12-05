@@ -279,16 +279,17 @@ export class HealthIndicators {
    * @returns Formatted documentation message
    */
   private getDocumentationMessage(data: AnalysisResult): string {
-    const readmeStatus = data.hasReadme
-      ? `Has README${data.readmeLength > 300 ? ' (comprehensive)' : ''}`
-      : 'No README';
-
-    const extras = [
-      data.hasWiki ? 'wiki enabled' : null,
-      data.hasWebsite ? 'website' : null,
+    const readme = !data.hasReadme
+      ? 'No README'
+      : data.readmeWords === undefined
+        ? 'Has README'
+        : `README of ${formatCount(data.readmeWords)} words`;
+    const parts = [
+      readme,
+      data.hasWebsite ? 'documentation site' : 'no documentation site',
+      data.contributorFiles?.contributing ? 'contributing guide' : null,
     ].filter(Boolean);
-
-    return `${readmeStatus}, ${extras.length > 0 ? extras.join(', ') : 'no wiki or website'}`;
+    return parts.join(', ');
   }
 
   /**

@@ -281,12 +281,58 @@ describe('ScoreCalculator', () => {
     it('scores the known parts when the README could not be retrieved', () => {
       const { documentation } = calc({
         description: 'A description that is definitely longer than fifty characters',
+        hasDocumentationSite: true,
         hasReadme: false,
-        hasWiki: true,
         readmeUnavailable: true,
       }).details;
-      // Description and wiki are complete: unknown README does not lower the score
+      // Description and site are complete: unknown README does not lower the score
       expect(documentation).toBe(20);
+    });
+
+    it('measures README substance in words of prose when they are known', () => {
+      const base = { description: 'x'.repeat(10), hasReadme: true, readmeLength: 5000 };
+      expect(calc({ ...base, readmeWords: 400 }).details.documentation).toBe(20);
+      // A large README made of badges and links: README points, no substance
+      expect(calc({ ...base, readmeWords: 50 }).details.documentation).toBe(10);
+    });
+
+    it('gives a documentation site the substance points of a full README', () => {
+      const { documentation } = calc({
+        description: 'x'.repeat(10),
+        hasDocumentationSite: true,
+        hasReadme: true,
+        readmeWords: 20,
+      }).details;
+      expect(documentation).toBe(20);
+    });
+
+    it('does not count the wiki as documentation', () => {
+      const base = { description: 'x'.repeat(10), hasReadme: true, readmeWords: 20 };
+      expect(calc({ ...base, hasWiki: true }).details.documentation).toBe(
+        calc(base).details.documentation
+      );
+    });
+
+    it('adds contributor documentation when it is known', () => {
+      const base = { description: 'x'.repeat(10), hasReadme: true, readmeWords: 400 };
+      const none = {
+        codeOfConduct: false,
+        contributing: false,
+        issueTemplate: false,
+        pullRequestTemplate: false,
+      };
+      expect(calc({ ...base, contributorFiles: none }).details.documentation).toBe(16);
+      expect(
+        calc({
+          ...base,
+          contributorFiles: {
+            ...none,
+            codeOfConduct: true,
+            contributing: true,
+            issueTemplate: true,
+          },
+        }).details.documentation
+      ).toBe(20);
     });
 
     it('ignores README length when there is no README', () => {

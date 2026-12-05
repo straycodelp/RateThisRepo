@@ -23,6 +23,7 @@ const plain: InsightInputs = {
   prMergeRate: 'N/A',
   readmeLength: 0,
   readmeUnavailable: false,
+  readmeWords: null,
   recentCommits: 0,
   releaseCount: 0,
   releasesUnavailable: false,
@@ -83,7 +84,7 @@ describe('StrengthsAnalyzer', () => {
     [
       'README and website',
       { hasReadme: true, hasWebsite: true },
-      'both README and project website',
+      'README and a documentation site',
     ],
     ['detailed README', { hasReadme: true, readmeLength: 1001 }, 'Detailed README'],
     ['README', { hasReadme: true }, 'Project provides README'],

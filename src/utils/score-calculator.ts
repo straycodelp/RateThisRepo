@@ -38,13 +38,23 @@ const SCORING = {
     forksCap: 6,
     forksLogFactor: 3, // cap reached at ~100 forks
   },
+  /**
+   * A README, then usage documentation: a substantial README or a documentation
+   * site (vite, go and rust keep short READMEs and document on their sites), a
+   * stated purpose, and files for contributors. Calibrated on 23 real repositories.
+   */
   documentation: {
-    descriptionCap: 5,
-    readmeCap: 5,
-    readmeLengthCap: 5,
-    readmeLengthFull: 500,
-    readmeLengthMin: 100,
-    wikiOrWebsiteCap: 5,
+    contributorsCap: 4,
+    descriptionCap: 4,
+    /** Description length that states a purpose */
+    descriptionFull: 10,
+    /** Older inputs without words: bytes from which the README counts as substantial */
+    readmeBytesFull: 500,
+    readmeBytesMin: 100,
+    readmeCap: 4,
+    readmeWordsFull: 400,
+    readmeWordsMin: 50,
+    usageCap: 8,
   },
   maintenance: {
     issueResolutionCap: 8,
@@ -159,43 +169,54 @@ export class ScoreCalculator {
     return clamp(contributors + forks + busFactor, 0, CATEGORY_MAX);
   }
 
+  /** Files for contributors (CONTRIBUTING 2, code of conduct 1, templates 1); null when unknown */
+  private contributorDocsScore(): null | number {
+    const files = this.data.contributorFiles;
+    if (!files) return null;
+    return (
+      (files.contributing ? 2 : 0) +
+      (files.codeOfConduct ? 1 : 0) +
+      (files.issueTemplate || files.pullRequestTemplate ? 1 : 0)
+    );
+  }
+
   private descriptionScore(): number {
-    const length = this.data.description?.length ?? 0;
-    if (length > 50) return SCORING.documentation.descriptionCap;
-    if (length > 20) return 3 + (2 * (length - 20)) / 30;
-    if (length > 10) return (3 * (length - 10)) / 10;
-    return 0;
+    const d = SCORING.documentation;
+    const length = this.data.description?.trim().length ?? 0;
+    return clamp(length / d.descriptionFull, 0, 1) * d.descriptionCap;
   }
 
   private documentationScore(): number {
     const d = SCORING.documentation;
-    const { hasReadme, hasWebsite, hasWiki, readmeLength, readmeUnavailable } = this.data;
-    const wikiOrWebsite = hasWiki || hasWebsite ? d.wikiOrWebsiteCap : 0;
+    const { hasReadme, readmeLength, readmeUnavailable, readmeWords } = this.data;
+    const site = (this.data.hasDocumentationSite ?? this.data.hasWebsite) ? d.usageCap : 0;
+    const description = this.descriptionScore();
+    const contributors = this.contributorDocsScore();
 
-    // README not retrieved (request failed): score the known parts, scaled to the full range
+    // Unknown parts (README request failed, contributor files of forks) are left out
+    // and the known ones are scaled to the full range
+    const scaled = (points: number, max: number): number =>
+      clamp((points / max) * CATEGORY_MAX, 0, CATEGORY_MAX);
+    const contributorPoints = contributors ?? 0;
+    const contributorMax = contributors === null ? 0 : d.contributorsCap;
+
     if (readmeUnavailable) {
-      const known = wikiOrWebsite + this.descriptionScore();
-      return clamp(
-        (known / (d.wikiOrWebsiteCap + d.descriptionCap)) * CATEGORY_MAX,
-        0,
-        CATEGORY_MAX
+      return scaled(
+        site + description + contributorPoints,
+        d.usageCap + d.descriptionCap + contributorMax
       );
     }
 
-    const readme = hasReadme ? d.readmeCap : 0;
-    const readmeLengthScore = hasReadme
-      ? clamp(
-          (d.readmeLengthCap * (readmeLength - d.readmeLengthMin)) /
-            (d.readmeLengthFull - d.readmeLengthMin),
-          0,
-          d.readmeLengthCap
-        )
-      : 0;
+    const substance = !hasReadme
+      ? 0
+      : readmeWords !== undefined
+        ? clamp((readmeWords - d.readmeWordsMin) / (d.readmeWordsFull - d.readmeWordsMin), 0, 1)
+        : clamp((readmeLength - d.readmeBytesMin) / (d.readmeBytesFull - d.readmeBytesMin), 0, 1);
+    const usage = (hasReadme ? d.readmeCap : 0) + Math.max(substance * d.usageCap, site);
 
-    return clamp(
-      readme + wikiOrWebsite + readmeLengthScore + this.descriptionScore(),
-      0,
-      CATEGORY_MAX
+    return scaled(
+      usage + description + contributorPoints,
+      d.readmeCap + d.usageCap + d.descriptionCap + contributorMax
     );
   }
 

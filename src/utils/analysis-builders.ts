@@ -8,6 +8,7 @@ import { type LanguageData } from '@/interfaces/repository.interface';
 import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { BusFactorCalculator } from './bus-factor';
+import { isDocumentationSite } from './readme-text';
 import {
   calculateAvgIssuesPerMonth,
   calculateAvgReleaseIntervalFromDates,
@@ -85,7 +86,7 @@ export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): In
     forks: s.repo.forks,
     hasLicense: m.hasLicense,
     hasReadme: m.hasReadme,
-    hasWebsite: s.repo.hasWebsite,
+    hasWebsite: hasDocumentationSite(s),
     hasWiki: s.repo.hasWiki,
     issueResolutionRate: adjustedRates(s).issues,
     openIssues: s.issues.open,
@@ -93,6 +94,7 @@ export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): In
     prMergeRate: adjustedRates(s).pullRequests,
     readmeLength: m.readmeLength,
     readmeUnavailable: s.missingData?.includes('README') ?? false,
+    readmeWords: s.readme?.words ?? null,
     recentCommits: s.recentCommits,
     releaseCount: s.releases.total,
     releasesUnavailable: s.missingData?.includes('releases') ?? false,
@@ -153,11 +155,13 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
   return {
     archived: s.repo.archived,
     busFactor: m.busFactor,
+    contributorFiles: s.community ?? null,
     contributorsCount: m.contributorsCount,
     contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
     daysSinceLastUpdate: m.daysSinceLastPush,
     description: s.repo.description,
     forks: s.repo.forks,
+    hasDocumentationSite: hasDocumentationSite(s),
     hasReadme: m.hasReadme,
     hasWebsite: s.repo.hasWebsite,
     hasWiki: s.repo.hasWiki,
@@ -168,10 +172,16 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
     prsClosedCount: s.pullRequests.closed,
     readmeLength: m.readmeLength,
     readmeUnavailable: s.missingData?.includes('README') ?? false,
+    readmeWords: s.readme?.words,
     recentCommits: s.recentCommits,
     recentCommitsUnavailable: s.missingData?.includes('recent commits') ?? false,
     stars: s.repo.stars,
   };
+}
+
+/** A homepage that is not a page on GitHub (older snapshots: any homepage) */
+export function hasDocumentationSite(s: RepositorySnapshot): boolean {
+  return s.repo.homepage === undefined ? s.repo.hasWebsite : isDocumentationSite(s.repo.homepage);
 }
 
 /** GitHub App and bot accounts (dependabot[bot], renovate[bot], ...) */

@@ -5,7 +5,7 @@ exports[`golden scores of real repositories > chalk/ansi-regex 1`] = `
   "categories": {
     "Activity": "10.76",
     "Community": "13.59",
-    "Documentation": "14.93",
+    "Documentation": "16.00",
     "Maintenance": "16.59",
     "Popularity": "9.26",
   },
@@ -19,10 +19,10 @@ exports[`golden scores of real repositories > chalk/ansi-regex 1`] = `
   },
   "kind": "small library, few issues",
   "recommendations": [
-    "⚠️ No wiki or website - documentation is limited to the README",
+    "⚠️ No documentation site - documentation is limited to the README",
     "⚠️ Infrequent releases - more than 6 months between releases on average",
   ],
-  "score": "65.14",
+  "score": "66.21",
   "strengths": [
     "⭐ Good popularity with the developer community",
     "👥 Strong contributor base with multiple developers contributing to the codebase",
@@ -38,7 +38,7 @@ exports[`golden scores of real repositories > chalk/chalk 1`] = `
   "categories": {
     "Activity": "9.35",
     "Community": "18.85",
-    "Documentation": "19.13",
+    "Documentation": "19.00",
     "Maintenance": "16.25",
     "Popularity": "17.47",
   },
@@ -51,8 +51,10 @@ exports[`golden scores of real repositories > chalk/chalk 1`] = `
     "popular": true,
   },
   "kind": "popular library, small team",
-  "recommendations": [],
-  "score": "81.06",
+  "recommendations": [
+    "⚠️ No documentation site - documentation is limited to the README",
+  ],
+  "score": "80.92",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -86,6 +88,7 @@ exports[`golden scores of real repositories > dnSpyEx/dnSpy 1`] = `
   "kind": "active fork, maintained continuation",
   "recommendations": [
     "ℹ️ Fork of dnSpy/dnSpy: 745 commits ahead, 0 behind - contributor figures include the history of dnSpy/dnSpy",
+    "⚠️ No documentation site - documentation is limited to the README",
   ],
   "score": "88.07",
   "strengths": [
@@ -128,7 +131,7 @@ exports[`golden scores of real repositories > expressjs/express 1`] = `
     "🔧 Excellent issue resolution rate (>80%)",
     "📦 Extensive release history demonstrating project maturity",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📚 Comprehensive documentation with a detailed README and a documentation site",
   ],
 }
 `;
@@ -164,7 +167,7 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
   "categories": {
     "Activity": "20.00",
     "Community": "20.00",
-    "Documentation": "15.00",
+    "Documentation": "9.45",
     "Maintenance": "N/A",
     "Popularity": "16.23",
   },
@@ -172,7 +175,7 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
   "indicators": {
     "active": true,
     "community": true,
-    "documented": true,
+    "documented": false,
     "maintained": false,
     "popular": true,
   },
@@ -180,9 +183,10 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
   "recommendations": [
     "ℹ️ This project takes code contributions outside GitHub (pull requests are closed without merging) - its merge rate is left out of the maintenance score",
     "⚠️ No meaningful description - the project's purpose is not stated on GitHub",
+    "⚠️ No documentation site - documentation is limited to the README",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "89.04",
+  "score": "82.09",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -191,7 +195,7 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
     "📈 Exceptionally active development with very frequent commits",
     "⚡ Actively maintained with recent updates",
     "📜 Clear licensing information",
-    "📄 Detailed README with comprehensive information",
+    "📄 Project provides README documentation",
   ],
 }
 `;
@@ -229,7 +233,7 @@ exports[`golden scores of real repositories > git-for-windows/git 1`] = `
     "🔀 Strong pull request process with high merge rate",
     "📦 Extensive release history demonstrating project maturity",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📚 Comprehensive documentation with a detailed README and a documentation site",
   ],
 }
 `;
@@ -239,7 +243,7 @@ exports[`golden scores of real repositories > github/gitignore 1`] = `
   "categories": {
     "Activity": "20.00",
     "Community": "20.00",
-    "Documentation": "14.53",
+    "Documentation": "20.00",
     "Maintenance": "11.80",
     "Popularity": "20.00",
   },
@@ -253,10 +257,10 @@ exports[`golden scores of real repositories > github/gitignore 1`] = `
   },
   "kind": "content repository, many external pull requests",
   "recommendations": [
-    "⚠️ No wiki or website - documentation is limited to the README",
+    "⚠️ No documentation site - documentation is limited to the README",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "86.34",
+  "score": "91.80",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -275,7 +279,7 @@ exports[`golden scores of real repositories > golang/go 1`] = `
   "categories": {
     "Activity": "20.00",
     "Community": "20.00",
-    "Documentation": "18.47",
+    "Documentation": "20.00",
     "Maintenance": "18.37",
     "Popularity": "20.00",
   },
@@ -292,7 +296,7 @@ exports[`golden scores of real repositories > golang/go 1`] = `
     "ℹ️ This project takes code contributions outside GitHub (pull requests are closed without merging) - its merge rate is left out of the maintenance score",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "96.83",
+  "score": "98.37",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -302,7 +306,7 @@ exports[`golden scores of real repositories > golang/go 1`] = `
     "⚡ Actively maintained with recent updates",
     "🔧 Excellent issue resolution rate (>80%)",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📚 Well-documented with a README and a documentation site",
   ],
 }
 `;
@@ -312,7 +316,7 @@ exports[`golden scores of real repositories > jonschlinkert/is-number 1`] = `
   "categories": {
     "Activity": "0.00",
     "Community": "8.37",
-    "Documentation": "20.00",
+    "Documentation": "15.29",
     "Maintenance": "11.95",
     "Popularity": "9.86",
   },
@@ -331,12 +335,12 @@ exports[`golden scores of real repositories > jonschlinkert/is-number 1`] = `
     "⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "25.09",
+  "score": "22.73",
   "strengths": [
     "⭐ Good popularity with the developer community",
     "🔧 Good issue handling with consistent resolution",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📄 Project provides README documentation",
   ],
 }
 `;
@@ -346,7 +350,7 @@ exports[`golden scores of real repositories > request/request 1`] = `
   "categories": {
     "Activity": "0.00",
     "Community": "20.00",
-    "Documentation": "14.07",
+    "Documentation": "19.00",
     "Maintenance": "16.05",
     "Popularity": "17.62",
   },
@@ -360,12 +364,12 @@ exports[`golden scores of real repositories > request/request 1`] = `
   },
   "kind": "deprecated, no commits for years",
   "recommendations": [
-    "⚠️ No wiki or website - documentation is limited to the README",
+    "⚠️ No documentation site - documentation is limited to the README",
     "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
     "⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "33.87",
+  "score": "36.34",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -405,7 +409,7 @@ exports[`golden scores of real repositories > spredfast/lodash 1`] = `
   "strengths": [
     "👥 Exceptional contributor base with a large number of developers",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📚 Comprehensive documentation with a detailed README and a documentation site",
   ],
 }
 `;
@@ -442,7 +446,7 @@ exports[`golden scores of real repositories > stackblitz-labs/bolt.diy 1`] = `
     "🔧 Excellent issue resolution rate (>80%)",
     "🚀 Several releases published, with new versions at least every 3 months",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📚 Comprehensive documentation with a detailed README and a documentation site",
   ],
 }
 `;
@@ -452,7 +456,7 @@ exports[`golden scores of real repositories > torvalds/linux 1`] = `
   "categories": {
     "Activity": "20.00",
     "Community": "20.00",
-    "Documentation": "13.27",
+    "Documentation": "16.00",
     "Maintenance": "N/A",
     "Popularity": "20.00",
   },
@@ -467,10 +471,10 @@ exports[`golden scores of real repositories > torvalds/linux 1`] = `
   "kind": "huge history, contributors not listable",
   "recommendations": [
     "ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base",
-    "⚠️ No wiki or website - documentation is limited to the README",
+    "⚠️ No documentation site - documentation is limited to the README",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "91.58",
+  "score": "95.00",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -489,7 +493,7 @@ exports[`golden scores of real repositories > vitejs/vite 1`] = `
   "categories": {
     "Activity": "19.14",
     "Community": "19.96",
-    "Documentation": "19.60",
+    "Documentation": "20.00",
     "Maintenance": "17.56",
     "Popularity": "19.71",
   },
@@ -503,7 +507,7 @@ exports[`golden scores of real repositories > vitejs/vite 1`] = `
   },
   "kind": "healthy, large, active",
   "recommendations": [],
-  "score": "95.96",
+  "score": "96.36",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -515,7 +519,7 @@ exports[`golden scores of real repositories > vitejs/vite 1`] = `
     "🔀 Strong pull request process with high merge rate",
     "📦 Extensive release history demonstrating project maturity",
     "📜 Clear licensing information",
-    "📚 Comprehensive documentation with detailed README and project website",
+    "📚 Well-documented with a README and a documentation site",
   ],
 }
 `;

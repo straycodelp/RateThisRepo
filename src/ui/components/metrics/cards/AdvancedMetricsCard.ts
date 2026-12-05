@@ -1,4 +1,6 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type CommunityFiles } from '@/interfaces/snapshot.interface';
+import { formatCount } from '@/ui/helpers/indicator-status';
 
 import { CollapsibleCard } from '../CollapsibleCard';
 
@@ -57,15 +59,18 @@ export class AdvancedMetricsCard {
         data.metrics.avgReleaseFrequency ? `${data.metrics.avgReleaseFrequency} days` : 'N/A',
       ],
       [
-        'README Score',
-        data.readmeLength && data.hasReadme
-          ? this.getReadmeQualityLabel(data.readmeLength)
-          : data.hasReadme
-            ? 'Basic'
-            : 'No README',
+        'README',
+        !data.hasReadme
+          ? 'No README'
+          : data.readmeWords === undefined
+            ? this.getReadmeQualityLabel(data.readmeLength)
+            : `${formatCount(data.readmeWords)} words`,
       ],
-      ['Wiki Enabled', data.hasWiki ? 'Yes' : 'No'],
-      ['Has Website', data.hasWebsite ? 'Yes' : 'No'],
+      ['Documentation Site', data.hasWebsite ? 'Yes' : 'No'],
+      [
+        'Contributor Docs',
+        data.contributorFiles ? contributorDocsLabel(data.contributorFiles) : 'Unknown',
+      ],
     ];
 
     advancedMetrics.forEach(([key, value], index) => {
@@ -101,4 +106,16 @@ export class AdvancedMetricsCard {
     if (length > 300) return 'Basic';
     return 'Minimal';
   }
+}
+
+/** "Contributing guide, code of conduct, templates", or "None" */
+function contributorDocsLabel(files: CommunityFiles): string {
+  const present = [
+    files.contributing ? 'contributing guide' : null,
+    files.codeOfConduct ? 'code of conduct' : null,
+    files.issueTemplate || files.pullRequestTemplate ? 'templates' : null,
+  ].filter(Boolean);
+  if (present.length === 0) return 'None';
+  const text = present.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

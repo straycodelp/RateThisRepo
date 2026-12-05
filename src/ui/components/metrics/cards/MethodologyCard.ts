@@ -28,7 +28,7 @@ const CATEGORY_METHODOLOGY: Array<{ description: string; name: string }> = [
   },
   {
     description:
-      'README presence and length (full marks from 500 bytes), a wiki (enabled on GitHub, even if empty) or a website, and the repository description.',
+      'A README, then usage documentation: a README with at least 400 words of prose (badges, code and links left out) or a documentation site; a stated purpose (the repository description); and files for contributors (contributing guide, code of conduct, issue or pull request templates).',
     name: 'Documentation',
   },
 ];

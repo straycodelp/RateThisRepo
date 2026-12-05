@@ -14,13 +14,13 @@ const RECOMMENDATION_RULES: InsightEntry[] = [
     },
     {
       message:
-        '⚠️ Very short README (under 300 bytes) - installation and usage are probably not documented',
-      when: i => i.readmeLength < 300,
+        '⚠️ Very short README (under 100 words) - installation and usage are probably not documented',
+      when: i => (i.readmeWords === null ? i.readmeLength < 300 : i.readmeWords < 100),
     },
   ],
   {
-    message: '⚠️ No wiki or website - documentation is limited to the README',
-    when: i => !i.hasWiki && !i.hasWebsite && i.contributorsCount > 3,
+    message: '⚠️ No documentation site - documentation is limited to the README',
+    when: i => !i.hasWebsite && i.contributorsCount > 3,
   },
 
   // License

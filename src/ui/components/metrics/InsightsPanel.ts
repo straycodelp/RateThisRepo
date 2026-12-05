@@ -309,7 +309,7 @@ export class InsightsPanel {
     }
 
     if (!data.hasWebsite) {
-      insights.push('🌐 No project website: documentation lives on GitHub only');
+      insights.push('🌐 No documentation site: documentation lives on GitHub only');
     }
 
     const communityMeasured = Number.isFinite(
@@ -323,8 +323,8 @@ export class InsightsPanel {
       insights.push('⏱️ Activity has slowed: no code changes in the last month');
     }
 
-    if (data.hasReadme && data.readmeLength < 500) {
-      insights.push('📝 The README is fairly short (under 500 bytes)');
+    if (data.hasReadme && (data.readmeWords ?? data.readmeLength / 5) < 200) {
+      insights.push('📝 The README is fairly short (under 200 words)');
     }
 
     if (data.metrics.releaseCount === 0) {

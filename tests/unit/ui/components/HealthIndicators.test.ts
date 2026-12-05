@@ -85,16 +85,27 @@ describe('HealthIndicators', () => {
     expect(text).toBe('issues not measured, 60.00% of pull requests merged');
   });
 
-  it('lists the wiki and the website as they are', () => {
+  it('describes the README, the documentation site and the contributing guide', () => {
     expect(value(row(analysis('15', true, { hasWiki: true }), 'Documentation'))).toBe(
-      'Has README (comprehensive), wiki enabled'
+      'Has README, no documentation site'
     );
     expect(
-      value(row(analysis('15', true, { hasWebsite: true, hasWiki: true }), 'Documentation'))
-    ).toBe('Has README (comprehensive), wiki enabled, website');
-    expect(value(row(analysis('15', true), 'Documentation'))).toBe(
-      'Has README (comprehensive), no wiki or website'
-    );
+      value(
+        row(
+          analysis('15', true, {
+            contributorFiles: {
+              codeOfConduct: false,
+              contributing: true,
+              issueTemplate: false,
+              pullRequestTemplate: false,
+            },
+            hasWebsite: true,
+            readmeWords: 1234,
+          }),
+          'Documentation'
+        )
+      )
+    ).toBe('README of 1,234 words, documentation site, contributing guide');
   });
 
   it('does not mark a repository with few stars as a weakness', () => {

@@ -5,6 +5,10 @@ All notable changes to RateThisRepo.
 ## [Unreleased]
 
 ### Changed
+- Documentation measures the README in words of prose (badges, code and links left out) rather
+  than bytes; a documentation site counts as much as a detailed README, the wiki no longer counts
+  (it is enabled by default), a homepage on github.com is not a documentation site, and the
+  contributing guide, code of conduct and issue or pull request templates add points.
 - Forks are compared with the original repository. A copy without commits of its own is not
   rated (only its own stars are shown) and the panel links to the original; forks with commits
   of their own show how far they have diverged.
