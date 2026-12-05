@@ -4,6 +4,12 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-05
+
+### Changed
+- The panel is built with DOM nodes instead of HTML strings, as required by the Firefox Add-ons
+  review. No visible change.
+
 ## [0.4.2] - 2026-12-05
 
 ### Added

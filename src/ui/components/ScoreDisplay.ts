@@ -1,4 +1,5 @@
 import { type ScoreWeighting } from '@/interfaces/analysis.interface';
+import { element } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 
 /**
@@ -23,7 +24,7 @@ export class ScoreDisplay {
 
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-3 text-gray-800';
-    header.innerHTML = `${IconHelper.getSvgIconString('chart')} <span class="ml-2">Summary</span>`;
+    header.append(IconHelper.createSvgIcon('chart'), element('span', 'ml-2', 'Summary'));
     this.container.appendChild(header);
 
     this.scoreElement = document.createElement('div');

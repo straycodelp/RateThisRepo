@@ -29,18 +29,16 @@ export class InsightsPanel {
    * @param data Analysis result data
    */
   public setData(data: AnalysisResult): void {
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-4 text-black';
 
-    const svgIcon = IconHelper.getSvgIconString('lightbulb');
     const headerContent = document.createElement('span');
     headerContent.className = 'ml-2';
     headerContent.textContent = 'Key Insights';
 
-    header.innerHTML = svgIcon;
-    header.appendChild(headerContent);
+    header.append(IconHelper.createSvgIcon('lightbulb'), headerContent);
 
     this.container.appendChild(header);
 
@@ -83,7 +81,7 @@ export class InsightsPanel {
 
     const iconSpan = document.createElement('span');
     iconSpan.className = 'text-yellow-600 mr-2';
-    iconSpan.innerHTML = IconHelper.getSvgIconString('warning');
+    iconSpan.replaceChildren(IconHelper.createSvgIcon('warning'));
 
     const headerText = document.createElement('span');
     headerText.className = 'font-medium text-black';
@@ -140,7 +138,7 @@ export class InsightsPanel {
 
     const iconSpan = document.createElement('span');
     iconSpan.className = 'text-yellow-600 mr-2';
-    iconSpan.innerHTML = IconHelper.getSvgIconString('warning');
+    iconSpan.replaceChildren(IconHelper.createSvgIcon('warning'));
 
     const headerText = document.createElement('span');
     headerText.className = 'font-medium text-black';
@@ -195,7 +193,7 @@ export class InsightsPanel {
 
     const iconSpan = document.createElement('span');
     iconSpan.className = 'text-blue-600 mr-2';
-    iconSpan.innerHTML = IconHelper.getSvgIconString('check');
+    iconSpan.replaceChildren(IconHelper.createSvgIcon('check'));
 
     const headerText = document.createElement('span');
     headerText.className = 'font-medium text-black';
@@ -238,7 +236,7 @@ export class InsightsPanel {
 
     const iconSpan = document.createElement('span');
     iconSpan.className = 'text-green-600 mr-2';
-    iconSpan.innerHTML = IconHelper.getSvgIconString('check');
+    iconSpan.replaceChildren(IconHelper.createSvgIcon('check'));
 
     const headerText = document.createElement('span');
     headerText.className = 'font-medium text-black';

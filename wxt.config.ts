@@ -52,7 +52,7 @@ export default defineConfig({
     name: 'RateThisRepo',
     options_page: 'options.html',
     permissions: ['storage'],
-    version: '0.4.2',
+    version: '0.4.3',
     web_accessible_resources: [
       {
         // Only GitHub needs it: exposing it everywhere lets any site detect the extension

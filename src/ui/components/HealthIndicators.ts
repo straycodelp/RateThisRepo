@@ -1,4 +1,5 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { svgFromMarkup } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import {
   communityStatus,
@@ -11,6 +12,23 @@ import { combineClasses, COMPONENT_CLASSES } from '@/ui/styles/button-animations
 
 /** The contributors list holds at most one page */
 const MAX_LISTED_CONTRIBUTORS = 100;
+
+/** Status icons (constant markup, parsed into nodes) */
+const STATUS_ICON_UNKNOWN = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#8b949e" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 10H13" stroke="#8b949e" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+
+const STATUS_ICON_GOOD = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#2ea44f" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 10L9 12L13 8" stroke="#2ea44f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+
+const STATUS_ICON_WEAK = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#d73a49" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 8L8 12" stroke="#d73a49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 8L12 12" stroke="#d73a49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
 
 /**
  * Component for displaying health indicators
@@ -44,13 +62,11 @@ export class HealthIndicators {
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-4 text-gray-900';
 
-    const svgIcon = IconHelper.getSvgIconString('calendar');
     const headerContent = document.createElement('span');
     headerContent.className = 'ml-2';
     headerContent.textContent = 'Health Indicators';
 
-    header.innerHTML = svgIcon;
-    header.appendChild(headerContent);
+    header.append(IconHelper.createSvgIcon('calendar'), headerContent);
 
     this.container.appendChild(header);
 
@@ -72,7 +88,7 @@ export class HealthIndicators {
    * @param data Analysis result data
    */
   public setData(data: AnalysisResult): void {
-    this.indicatorsContainer.innerHTML = '';
+    this.indicatorsContainer.replaceChildren();
 
     // A category without data is unknown (null), not a failure
     const maintenance = maintenanceStatus(data);
@@ -148,23 +164,13 @@ export class HealthIndicators {
 
       if (indicator.status === null) {
         // Neutral icon: unknown, neither good nor bad
-        iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#8b949e" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M7 10H13" stroke="#8b949e" stroke-width="2" stroke-linecap="round"/>
-        </svg>`;
+        iconSpan.replaceChildren(svgFromMarkup(STATUS_ICON_UNKNOWN));
       } else if (indicator.status) {
         // Success icon
-        iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#2ea44f" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M7 10L9 12L13 8" stroke="#2ea44f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`;
+        iconSpan.replaceChildren(svgFromMarkup(STATUS_ICON_GOOD));
       } else {
         // Error icon
-        iconSpan.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#d73a49" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 8L8 12" stroke="#d73a49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8 8L12 12" stroke="#d73a49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`;
+        iconSpan.replaceChildren(svgFromMarkup(STATUS_ICON_WEAK));
       }
 
       indicatorElement.appendChild(iconSpan);

@@ -48,7 +48,7 @@ export class DetailedMetricsPanel {
   public setData(data: AnalysisResult): void {
     debugLog('ui', 'DetailedMetricsPanel setting data', data);
 
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     this.categoryScoresPanel.setData(data.categories);
     this.container.appendChild(this.categoryScoresPanel.getElement());
@@ -65,18 +65,16 @@ export class DetailedMetricsPanel {
    * @param data Analysis result data
    */
   private createDetailedMetricsSection(data: AnalysisResult): void {
-    this.detailedMetricsSection.innerHTML = '';
+    this.detailedMetricsSection.replaceChildren();
 
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-4 text-black';
 
-    const svgIcon = IconHelper.getSvgIconString('code');
     const headerContent = document.createElement('span');
     headerContent.className = 'ml-2';
     headerContent.textContent = 'Detailed Metrics';
 
-    header.innerHTML = svgIcon;
-    header.appendChild(headerContent);
+    header.append(IconHelper.createSvgIcon('code'), headerContent);
 
     this.detailedMetricsSection.appendChild(header);
 

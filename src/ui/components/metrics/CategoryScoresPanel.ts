@@ -1,4 +1,5 @@
 import { type ScoreCategory } from '@/interfaces/analysis.interface';
+import { element } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import { combineClasses } from '@/ui/styles/button-animations';
 import { debugLog } from '@/utils/debug';
@@ -35,11 +36,11 @@ export class CategoryScoresPanel {
   public setData(categories: ScoreCategory[]): void {
     debugLog('ui', 'CategoryScoresPanel setting data', categories);
 
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     const header = document.createElement('h3');
     header.className = 'flex items-center text-lg font-semibold mb-4 text-gray-800';
-    header.innerHTML = `${IconHelper.getSvgIconString('graph')} <span class="ml-2">Detailed Scores</span>`;
+    header.append(IconHelper.createSvgIcon('graph'), element('span', 'ml-2', 'Detailed Scores'));
     this.container.appendChild(header);
 
     // With non-default weights, show every category's share of the total
