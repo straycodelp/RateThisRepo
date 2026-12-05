@@ -27,9 +27,13 @@ export class IconHelper {
   private static readonly ICON_PATHS = {
     calendar:
       'M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 7.5v6.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V7.5Zm10.75-4H2.75a.25.25 0 0 0-.25.25V6h11V3.75a.25.25 0 0 0-.25-.25Z',
+    caretDown:
+      'M4.22 6.22a.75.75 0 01.53-.22h6.5a.75.75 0 01.53.22l.5.5a.75.75 0 010 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.72 7.78a.75.75 0 010-1.06l.5-.5z',
     chart: 'M16 14v1H0V0h1v14h15ZM5 13H3V8h2v5Zm4 0H7V3h2v10Zm4 0h-2V6h2v7Z',
     check:
       'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z',
+    chevronDown:
+      'M7.22 11.22a.75.75 0 001.06 0l3.25-3.25a.75.75 0 000-1.06l-.5-.5a.75.75 0 00-1.06 0L7 9.38 4.03 6.41a.75.75 0 00-1.06 0l-.5.5a.75.75 0 000 1.06l3.25 3.25z',
     code: 'M4.72 3.22a.75.75 0 0 1 1.06 1.06L2.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Zm6.56 0a.75.75 0 1 0-1.06 1.06L13.94 8l-3.72 3.72a.75.75 0 1 0 1.06 1.06l4.25-4.25a.75.75 0 0 0 0-1.06l-4.25-4.25Z',
     graph:
       'M1.5 1.75V13.5h13.75a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 4.28 9.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.25-3.25a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z',
@@ -74,18 +78,6 @@ export class IconHelper {
    */
   public static getAvailableIcons(): string[] {
     return Object.keys(this.ICON_PATHS);
-  }
-
-  /**
-   * Get SVG icon as a string
-   * @param iconName Name of the icon to get
-   * @param viewBox SVG viewBox attribute value
-   * @returns SVG string
-   */
-  public static getSvgIconString(iconName: string, viewBox = '0 0 16 16'): string {
-    const pathData = this.getIconPath(iconName);
-
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="${viewBox}" fill="currentColor"><path d="${pathData}"></path></svg>`;
   }
 
   /**

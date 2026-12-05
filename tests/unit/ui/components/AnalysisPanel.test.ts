@@ -69,7 +69,7 @@ vi.mock('@/ui/styles/button-animations', () => ({
 // Mock IconHelper
 vi.mock('@/ui/helpers/IconHelper', () => ({
   IconHelper: {
-    getSvgIconString: vi.fn().mockReturnValue('<svg></svg>'),
+    createSvgIcon: vi.fn(() => ({ setAttribute: vi.fn() })),
   },
 }));
 

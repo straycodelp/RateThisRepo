@@ -53,6 +53,7 @@ export const setPrivateMember = <T, V>(instance: T, property: PropertyKey, value
 export const createElementMockFactory = () => {
   return () => ({
     addEventListener: vi.fn(),
+    append: vi.fn(),
     appendChild: vi.fn(),
     blur: vi.fn(),
     childNodes: [],
@@ -90,6 +91,7 @@ export const createElementMockFactory = () => {
     querySelector: vi.fn().mockReturnValue(null),
     querySelectorAll: vi.fn().mockReturnValue([]),
     removeEventListener: vi.fn(),
+    replaceChildren: vi.fn(),
     scrollHeight: 1000,
     scrollTop: 0,
     setAttribute: vi.fn(),
