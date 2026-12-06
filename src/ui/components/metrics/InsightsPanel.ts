@@ -1,5 +1,6 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import { shownScore } from '@/ui/helpers/score-format';
 import { debugLog } from '@/utils/debug';
 
 /**
@@ -296,20 +297,19 @@ export class InsightsPanel {
     if (lowestCategory) {
       // Category scores are out of 20: compare as a percentage
       const score = (parseFloat(lowestCategory.score) / 20) * 100;
+      const shown = shownScore(lowestCategory.score);
 
       if (score < 50) {
         insights.push(
-          `📊 ${lowestCategory.name} is the weakest category (${lowestCategory.score}/20) and lowers the overall score the most`
+          `📊 ${lowestCategory.name} is the weakest category (${shown}/20) and lowers the overall score the most`
         );
       } else if (score < 70) {
-        insights.push(
-          `📊 ${lowestCategory.name} is the weakest category (${lowestCategory.score}/20)`
-        );
+        insights.push(`📊 ${lowestCategory.name} is the weakest category (${shown}/20)`);
       }
     }
 
     if (!data.hasWebsite) {
-      insights.push('🌐 No project website: documentation lives on GitHub only');
+      insights.push('🌐 No documentation site linked from the repository');
     }
 
     const communityMeasured = Number.isFinite(
@@ -323,8 +323,8 @@ export class InsightsPanel {
       insights.push('⏱️ Activity has slowed: no code changes in the last month');
     }
 
-    if (data.hasReadme && data.readmeLength < 500) {
-      insights.push('📝 The README is fairly short (under 500 bytes)');
+    if (data.hasReadme && (data.readmeWords ?? data.readmeLength / 5) < 200) {
+      insights.push('📝 The README is fairly short (under 200 words)');
     }
 
     if (data.metrics.releaseCount === 0) {

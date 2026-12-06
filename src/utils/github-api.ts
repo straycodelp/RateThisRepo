@@ -4,14 +4,21 @@ import {
   type IssueData,
   type LanguageData,
   type PullRequestData,
-  type ReadmeData,
   type ReleaseData,
   type RepositoryData,
 } from '@/interfaces/repository.interface';
+import { type CommunityFiles } from '@/interfaces/snapshot.interface';
 
 import { countFromPagedResponse } from './github-pagination';
+import { countReadmeWords, hasDeprecationNotice } from './readme-text';
 
 export const GITHUB_API_BASE = 'https://api.github.com';
+
+/** The fields of GET /repos/{owner}/{repo}/community/profile that are read */
+interface CommunityProfile {
+  files?: Record<string, unknown>;
+  health_percentage?: null | number;
+}
 
 /**
  * GitHubAPI class for handling GitHub API requests
@@ -25,6 +32,31 @@ export class GitHubAPI {
     this.username = username;
     this.repoName = repoName;
     this.personalAccessToken = token;
+  }
+
+  /**
+   * How far this repository's branch has diverged from another repository's branch
+   * (both in the same fork network). One request: the commit list is not needed.
+   * @param base "owner/repo" of the original repository
+   * @param baseBranch Branch of the original
+   * @param headBranch Branch of this repository
+   */
+  public async compareWith(
+    base: string,
+    baseBranch: string,
+    headBranch: string
+  ): Promise<{ aheadBy: number; behindBy: number }> {
+    const [baseOwner = '', baseRepo = ''] = base.split('/');
+    const range = `${encodeURIComponent(baseBranch)}...${encodeURIComponent(this.username)}:${encodeURIComponent(headBranch)}`;
+    const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(baseOwner)}/${encodeURIComponent(baseRepo)}/compare/${range}?per_page=1`;
+    const body = (await (await this.request(url)).json()) as {
+      ahead_by?: unknown;
+      behind_by?: unknown;
+    };
+    if (typeof body.ahead_by !== 'number' || typeof body.behind_by !== 'number') {
+      throw new GitHubApiError(200, 'Unexpected compare response');
+    }
+    return { aheadBy: body.ahead_by, behindBy: body.behind_by };
   }
 
   /**
@@ -58,6 +90,31 @@ export class GitHubAPI {
   }
 
   /**
+   * Contributor documentation from GitHub's community profile
+   * @returns The files present, or null when GitHub does not compute the profile (forks)
+   */
+  public async getCommunityFiles(): Promise<CommunityFiles | null> {
+    let profile: CommunityProfile | null;
+    try {
+      profile = await this.fetchEndpoint<CommunityProfile>('/community/profile');
+    } catch (error) {
+      // Not computed for this repository (forks): unknown, not a failure
+      if (error instanceof GitHubApiError && error.status === 404) return null;
+      throw error;
+    }
+    if (!profile || profile.health_percentage === null || profile.health_percentage === undefined) {
+      return null;
+    }
+    const files = profile.files ?? {};
+    return {
+      codeOfConduct: Boolean(files.code_of_conduct ?? files.code_of_conduct_file),
+      contributing: Boolean(files.contributing),
+      issueTemplate: Boolean(files.issue_template),
+      pullRequestTemplate: Boolean(files.pull_request_template),
+    };
+  }
+
+  /**
    * Fetch repository contributors
    * @returns Contributors (empty for empty repositories), or null when GitHub
    *   refuses to list them because the repository history is too large
@@ -68,10 +125,12 @@ export class GitHubAPI {
         (await this.fetchEndpoint<ContributorData[] | null>('/contributors?per_page=100')) ?? []
       );
     } catch (error) {
+      // Only this answer means "too large"; other 403s (SSO, abuse limits) are failures
       const tooLarge =
         error instanceof GitHubApiError &&
         !error.isRateLimit &&
-        (error.status === 403 || error.status === 422);
+        (error.status === 403 || error.status === 422) &&
+        /too large/i.test(error.detail);
       if (tooLarge) return null;
       throw error;
     }
@@ -119,12 +178,25 @@ export class GitHubAPI {
   }
 
   /**
-   * Fetch README metadata
-   * @returns Promise with README data, or null when the repository has no README
+   * Fetch the README as text (one request, as for its metadata)
+   * @returns Its size in bytes and words of prose, or null when there is no README
    */
-  public async getReadme(): Promise<null | ReadmeData> {
+  public async getReadme(): Promise<null | {
+    deprecated: boolean;
+    size: number;
+    words: number;
+  }> {
     try {
-      return await this.fetchEndpoint<ReadmeData>('/readme');
+      const response = await this.request(
+        `${this.repoUrl()}/readme`,
+        'application/vnd.github.raw+json'
+      );
+      const text = await response.text();
+      return {
+        deprecated: hasDeprecationNotice(text),
+        size: new TextEncoder().encode(text).length,
+        words: countReadmeWords(text),
+      };
     } catch (error) {
       if (error instanceof GitHubApiError && error.status === 404) {
         return null;
@@ -172,15 +244,19 @@ export class GitHubAPI {
   }
 
   /** GET a GitHub API URL with the standard headers; throws on non-2xx responses */
-  private async request(url: string): Promise<Response> {
-    const headers = new Headers({ Accept: 'application/vnd.github+json' });
+  private async request(url: string, accept = 'application/vnd.github+json'): Promise<Response> {
+    const headers = new Headers({ Accept: accept });
     if (this.personalAccessToken) {
       headers.append('Authorization', `Bearer ${this.personalAccessToken}`);
     }
 
     const response = await fetch(url, { headers });
     if (!response.ok) {
-      throw errorFromResponse(response, Boolean(this.personalAccessToken));
+      throw errorFromResponse(
+        response,
+        Boolean(this.personalAccessToken),
+        await bodyMessage(response)
+      );
     }
     return response;
   }
@@ -190,24 +266,32 @@ export class GitHubAPI {
  * Error raised for non-successful GitHub API responses
  */
 export class GitHubApiError extends Error {
-  /** True when the request was rejected because the rate limit is exhausted */
+  /** GitHub's own message from the response body, if any */
+  public readonly detail: string;
+  /** True when the request was rejected because a rate limit is exhausted */
   public readonly isRateLimit: boolean;
   public readonly status: number;
 
-  constructor(status: number, message: string, isRateLimit = false) {
+  constructor(status: number, message: string, isRateLimit = false, detail = '') {
     super(message);
     this.name = 'GitHubApiError';
     this.status = status;
     this.isRateLimit = isRateLimit;
+    this.detail = detail;
   }
 }
 
 /** Build the error for a failed response */
-export function errorFromResponse(response: Response, hasToken: boolean): GitHubApiError {
+export function errorFromResponse(
+  response: Response,
+  hasToken: boolean,
+  detail = ''
+): GitHubApiError {
   return new GitHubApiError(
     response.status,
     errorMessageFor(response, hasToken),
-    isRateLimited(response)
+    isRateLimited(response),
+    detail
   );
 }
 
@@ -215,6 +299,12 @@ export function errorFromResponse(response: Response, hasToken: boolean): GitHub
  * Build a user-friendly message for a failed response
  */
 export function errorMessageFor(response: Response, hasToken: boolean): string {
+  const retryAfter = parseInt(response.headers.get('Retry-After') || '', 10);
+  if (isRateLimited(response) && Number.isFinite(retryAfter)) {
+    const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+    return `GitHub is limiting requests. Try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+  }
+
   if (isRateLimited(response)) {
     const reset = parseInt(response.headers.get('X-RateLimit-Reset') || '0', 10) * 1000;
     const minutes = Math.max(1, Math.round((reset - Date.now()) / 60000));
@@ -235,9 +325,22 @@ export function errorMessageFor(response: Response, hasToken: boolean): string {
   return `API Error: ${response.status}`;
 }
 
+/** The "message" field of a GitHub error body, or '' when absent or unreadable */
+async function bodyMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: unknown };
+    return typeof body.message === 'string' ? body.message : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Primary limit (no requests left) or secondary limit (Retry-After), as GitHub documents them */
 function isRateLimited(response: Response): boolean {
+  if (response.status !== 403 && response.status !== 429) return false;
   return (
-    (response.status === 403 || response.status === 429) &&
-    response.headers.get('X-RateLimit-Remaining') === '0'
+    response.status === 429 ||
+    response.headers.get('X-RateLimit-Remaining') === '0' ||
+    response.headers.has('Retry-After')
   );
 }

@@ -28,7 +28,7 @@ const CATEGORY_METHODOLOGY: Array<{ description: string; name: string }> = [
   },
   {
     description:
-      'README presence and length (full marks from 500 bytes), a wiki (enabled on GitHub, even if empty) or a website, and the repository description.',
+      'A README, then usage documentation: a README with at least 400 words of prose (badges, code and links left out) or a documentation site; a stated purpose (the repository description); and files for contributors (contributing guide, code of conduct, issue or pull request templates).',
     name: 'Documentation',
   },
 ];
@@ -129,6 +129,7 @@ function overviewText(categories: ScoreCategory[], weighting?: ScoreWeighting): 
     'Popularity and community measure size and adoption: with the default weights they make up 40% of the total, so small, well-kept projects score lower than large ones.',
     'Weights can be changed in the extension options.',
     'Projects without code changes for over a year are scaled down progressively (down to half the score after two years, or immediately when archived): their history no longer reflects their current state.',
+    'Forks are compared with the original: a copy without commits of its own is not rated, and the contributors of a fork include those of the original.',
   ]
     .filter(Boolean)
     .join(' ');

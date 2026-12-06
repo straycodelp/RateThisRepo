@@ -1,5 +1,5 @@
 import { type ContributorData } from '@/interfaces/repository.interface';
-import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type CommunityFiles, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import { errorFromResponse, GITHUB_API_BASE, GitHubApiError } from './github-api';
 import { formatPercentage } from './repository-metrics';
@@ -37,16 +37,20 @@ export const REPOSITORY_QUERY = `query RepositoryAnalysis($owner: String!, $name
       edges { size node { name } }
     }
     defaultBranchRef {
+      name
       target { ... on Commit { committedDate history(since: $since) { totalCount } } }
     }
+    parent { nameWithOwner homepageUrl defaultBranchRef { name } }
   }
 }`;
 
 /** Data that GraphQL cannot provide and is fetched from REST */
 export interface GraphqlExtras {
+  /** Contributor documentation (null: unknown; optional for callers without it) */
+  community?: CommunityFiles | null;
   /** null when GitHub refuses to list them */
   contributors: ContributorData[] | null;
-  readme: null | { size: number };
+  readme: null | { deprecated?: boolean; size: number; words?: number };
 }
 
 /** Shape of `data.repository` returned by REPOSITORY_QUERY */
@@ -56,7 +60,10 @@ export interface GraphqlRepository {
   closedPRs: Count;
   createdAt: string;
   /** null for empty repositories */
-  defaultBranchRef: null | { target: null | { committedDate?: string; history?: Count } };
+  defaultBranchRef: null | {
+    name?: string;
+    target: null | { committedDate?: string; history?: Count };
+  };
   description: null | string;
   forkCount: number;
   /** Optional: absent from responses recorded before it was queried */
@@ -70,6 +77,13 @@ export interface GraphqlRepository {
   mergedPRs: Count;
   openIssues: Count;
   openPRs: Count;
+  /** Forks only (optional: absent from responses recorded before it was queried) */
+  parent?: null | {
+    defaultBranchRef: null | { name: string };
+    /** Optional: absent from responses recorded before it was queried */
+    homepageUrl?: null | string;
+    nameWithOwner: string;
+  };
   /** null for repositories that were never pushed to */
   pushedAt: null | string;
   releases: Count & { nodes: Array<{ isDraft: boolean; publishedAt: null | string }> };
@@ -148,6 +162,7 @@ export function snapshotFromGraphql(
   const closedPRs = repo.closedPRs.totalCount + merged;
 
   return {
+    community: extras.community,
     contributors: extras.contributors,
     issues: {
       closed: closedIssues,
@@ -174,14 +189,23 @@ export function snapshotFromGraphql(
     repo: {
       archived: repo.isArchived,
       createdAt: repo.createdAt,
+      defaultBranch: repo.defaultBranchRef?.name,
       description: repo.description,
       fork: repo.isFork,
       forks: repo.forkCount,
       hasIssues: repo.hasIssuesEnabled !== false,
       hasWebsite: (repo.homepageUrl ?? '').length > 0,
       hasWiki: repo.hasWikiEnabled,
+      homepage: repo.homepageUrl,
       lastCommitAt: repo.defaultBranchRef?.target?.committedDate ?? null,
       licenseName: repo.licenseInfo?.name ?? null,
+      parent: repo.parent?.defaultBranchRef
+        ? {
+            defaultBranch: repo.parent.defaultBranchRef.name,
+            fullName: repo.parent.nameWithOwner,
+            homepage: repo.parent.homepageUrl ?? null,
+          }
+        : undefined,
       // Never pushed (empty repository): fall back to the creation date
       pushedAt: repo.pushedAt ?? repo.createdAt,
       stars: repo.stargazerCount,

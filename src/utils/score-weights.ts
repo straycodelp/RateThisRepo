@@ -92,7 +92,7 @@ export function applyWeights(analysis: AnalysisResult, weights: ScoreWeights): A
     }),
     // The inactivity adjustment applies to the total whatever the weights
     score:
-      totalWeight(effective) === 0
+      analysis.notRated || totalWeight(effective) === 0
         ? 'N/A'
         : (weightedTotal(measuredScores, effective) * (analysis.inactivityFactor ?? 1)).toFixed(2),
     weighting: {

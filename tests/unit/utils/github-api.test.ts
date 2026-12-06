@@ -105,6 +105,30 @@ describe('GitHubAPI', () => {
       await expect(new GitHubAPI('o', 'r').getContributors()).resolves.toBeNull();
     });
 
+    it('treats other 403s on contributors as failures, not as a huge repository', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ message: 'Resource protected by organization SAML enforcement' }, 403, {
+          'X-RateLimit-Remaining': '4000',
+        })
+      );
+      await expect(new GitHubAPI('o', 'r').getContributors()).rejects.toMatchObject({
+        isRateLimit: false,
+        status: 403,
+      });
+    });
+
+    it('reports a secondary rate limit (Retry-After) as rate limiting', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ message: 'You have exceeded a secondary rate limit' }, 403, {
+          'Retry-After': '90',
+          'X-RateLimit-Remaining': '4000',
+        })
+      );
+      const error = await new GitHubAPI('o', 'r').getContributors().catch((e: unknown) => e);
+      expect(error).toMatchObject({ isRateLimit: true });
+      expect((error as GitHubApiError).message).toMatch(/Try again in about 2 minutes/);
+    });
+
     it('still reports rate limiting on contributors', async () => {
       fetchMock.mockResolvedValue(jsonResponse({}, 403, { 'X-RateLimit-Remaining': '0' }));
       await expect(new GitHubAPI('o', 'r').getContributors()).rejects.toMatchObject({
@@ -160,6 +184,25 @@ describe('GitHubAPI', () => {
     });
   });
 
+  describe('compareWith', () => {
+    it("compares the original's branch with this fork's branch", async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ ahead_by: 3, behind_by: 7, commits: [] }));
+      await expect(
+        new GitHubAPI('fork-owner', 'repo').compareWith('orig/repo', 'main', 'feature/x')
+      ).resolves.toEqual({ aheadBy: 3, behindBy: 7 });
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(
+        'https://api.github.com/repos/orig/repo/compare/main...fork-owner:feature%2Fx?per_page=1'
+      );
+    });
+
+    it('rejects an unexpected response', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ status: 'diverged' }));
+      await expect(new GitHubAPI('o', 'r').compareWith('a/b', 'main', 'main')).rejects.toThrow(
+        'Unexpected compare response'
+      );
+    });
+  });
+
   describe('searchIssueCount', () => {
     it('returns the exact total of a search', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ incomplete_results: false, total_count: 13983 }));
@@ -191,12 +234,45 @@ describe('GitHubAPI', () => {
     });
   });
 
+  describe('getCommunityFiles', () => {
+    it('reports the contributor documentation files', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({
+          files: {
+            code_of_conduct: { key: 'x' },
+            contributing: { url: 'u' },
+            issue_template: null,
+          },
+          health_percentage: 75,
+        })
+      );
+      await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toEqual({
+        codeOfConduct: true,
+        contributing: true,
+        issueTemplate: false,
+        pullRequestTemplate: false,
+      });
+    });
+
+    it('is unknown (null) when the profile does not exist (404)', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ message: 'Not Found' }, 404));
+      await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toBeNull();
+    });
+
+    it('is unknown (null) when GitHub does not compute the profile, as for forks', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ files: {}, health_percentage: null }));
+      await expect(new GitHubAPI('o', 'r').getCommunityFiles()).resolves.toBeNull();
+    });
+  });
+
   describe('getReadme', () => {
-    it('returns README metadata', async () => {
-      fetchMock.mockResolvedValue(jsonResponse({ name: 'README.md', path: 'README.md', size: 42 }));
+    it('reads the README as text: size in bytes and words of prose', async () => {
+      fetchMock.mockResolvedValue(new Response('# Title\n\nA library for città.', { status: 200 }));
       const readme = await new GitHubAPI('o', 'r').getReadme();
-      expect(readme?.size).toBe(42);
+      expect(readme).toEqual({ deprecated: false, size: 30, words: 4 });
       expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/o/r/readme');
+      const headers = fetchMock.mock.calls[0]?.[1].headers as Headers;
+      expect(headers.get('Accept')).toBe('application/vnd.github.raw+json');
     });
 
     it('returns null when the repository has no README', async () => {

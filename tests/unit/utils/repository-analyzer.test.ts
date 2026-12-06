@@ -39,6 +39,9 @@ vi.mock('@/utils/github-api', () => ({
     countCommitsSince() {
       return Promise.resolve(1);
     }
+    getCommunityFiles() {
+      return Promise.resolve(null);
+    }
     getContributors() {
       return Promise.resolve([
         { contributions: 50, login: 'user1' },

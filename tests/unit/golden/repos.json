@@ -1,0 +1,17 @@
+[
+  {"repo": "vitejs/vite", "kind": "healthy, large, active"},
+  {"repo": "expressjs/express", "kind": "mature, slowly maintained"},
+  {"repo": "chalk/chalk", "kind": "popular library, small team"},
+  {"repo": "chalk/ansi-regex", "kind": "small library, few issues"},
+  {"repo": "jonschlinkert/is-number", "kind": "finished library, widely used"},
+  {"repo": "request/request", "kind": "deprecated, no commits for years"},
+  {"repo": "golang/go", "kind": "contributions outside GitHub, issues enabled"},
+  {"repo": "gcc-mirror/gcc", "kind": "mirror, issues disabled"},
+  {"repo": "torvalds/linux", "kind": "huge history, contributors not listable"},
+  {"repo": "facty-dev/express", "kind": "fresh fork without own activity"},
+  {"repo": "spredfast/lodash", "kind": "old fork, untouched since 2013"},
+  {"repo": "github/gitignore", "kind": "content repository, many external pull requests"},
+  {"repo": "dnSpyEx/dnSpy", "kind": "active fork, maintained continuation"},
+  {"repo": "git-for-windows/git", "kind": "active fork, downstream distribution"},
+  {"repo": "stackblitz-labs/bolt.diy", "kind": "active fork, community edition"}
+]

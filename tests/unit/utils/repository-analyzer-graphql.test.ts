@@ -5,7 +5,9 @@ import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
 const NOW = new Date('2023-01-10T00:00:00Z');
 
 const rest = vi.hoisted(() => ({
+  compareWith: vi.fn(),
   countCommitsSince: vi.fn(),
+  getCommunityFiles: vi.fn(),
   getContributors: vi.fn(),
   getIssues: vi.fn(),
   getLanguages: vi.fn(),
@@ -23,7 +25,9 @@ vi.mock('@/utils/github-api', async importOriginal => {
   return {
     ...original,
     GitHubAPI: class {
+      compareWith = rest.compareWith;
       countCommitsSince = rest.countCommitsSince;
+      getCommunityFiles = rest.getCommunityFiles;
       getContributors = rest.getContributors;
       getIssues = rest.getIssues;
       getLanguages = rest.getLanguages;
@@ -84,7 +88,8 @@ describe('RepositoryAnalyzer with a token', () => {
       { contributions: 50, id: 1, login: 'a' },
       { contributions: 50, id: 2, login: 'b' },
     ]);
-    rest.getReadme.mockResolvedValue({ name: 'README.md', path: 'README.md', size: 4000 });
+    rest.getCommunityFiles.mockResolvedValue(null);
+    rest.getReadme.mockResolvedValue({ size: 4000, words: 600 });
     rest.getRepositoryData.mockResolvedValue(defaultRestRepo());
     for (const fn of [rest.getIssues, rest.getPullRequests, rest.getReleases]) {
       fn.mockResolvedValue([]);
@@ -322,7 +327,7 @@ describe('RepositoryAnalyzer with a token', () => {
     // gcc-mirror/gcc, git/git: issues disabled, pull requests closed without merging
     rest.getRepositoryData.mockResolvedValue({ ...defaultRestRepo(), has_issues: false });
     rest.getPullRequests.mockResolvedValue([
-      ...Array.from({ length: 40 }, () => ({ merged_at: null, state: 'closed' })),
+      ...Array.from({ length: 60 }, () => ({ merged_at: null, state: 'closed' })),
       { merged_at: '2022-01-01T00:00:00Z', state: 'closed' },
     ]);
 
@@ -358,5 +363,84 @@ describe('RepositoryAnalyzer with a token', () => {
 
     expect(fetchFn).not.toHaveBeenCalled();
     expect(result.metricsSource).toBe('rest');
+  });
+
+  describe('forks', () => {
+    const forkRepository = {
+      ...graphqlRepository,
+      defaultBranchRef: { name: 'main', target: { history: { totalCount: 150 } } },
+      isFork: true,
+      parent: {
+        defaultBranchRef: { name: 'master' },
+        homepageUrl: 'https://upstream.dev',
+        nameWithOwner: 'up/stream',
+      },
+    };
+    const forkDetails = {
+      data: {
+        fork: {
+          codeOfConduct: null,
+          contributingGuidelines: { url: 'x' },
+          issueTemplates: [],
+          pullRequestTemplates: [],
+        },
+        parent: {
+          ref: {
+            compare: { aheadBy: 12, behindBy: 3 },
+          },
+        },
+      },
+    };
+
+    it("reads the fork's divergence and contributor files, and its own contributors", async () => {
+      rest.getContributors
+        .mockResolvedValueOnce([
+          { contributions: 50, id: 1, login: 'upstream' },
+          { contributions: 9, id: 2, login: 'me' },
+        ])
+        .mockResolvedValueOnce([{ contributions: 50, id: 1, login: 'upstream' }]);
+      const fetchFn = vi
+        .fn()
+        .mockResolvedValueOnce(json({ data: { repository: forkRepository } }))
+        .mockResolvedValueOnce(json(forkDetails));
+
+      const snapshot = await new RepositoryAnalyzer('o', 'r', 'ghp_token', fetchFn).fetchSnapshot(
+        NOW
+      );
+
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+      expect(rest.compareWith).not.toHaveBeenCalled();
+      expect(snapshot.repo.parent).toEqual({
+        defaultBranch: 'master',
+        fullName: 'up/stream',
+        homepage: 'https://upstream.dev',
+      });
+      expect(rest.getContributors).toHaveBeenCalledTimes(2);
+      expect(snapshot.forkOf).toEqual({
+        aheadBy: 12,
+        behindBy: 3,
+        contributors: [{ contributions: 9, id: 2, login: 'me' }],
+        parent: 'up/stream',
+      });
+      expect(snapshot.community?.contributing).toBe(true);
+    });
+
+    it('compares through REST when GraphQL cannot compare the branches', async () => {
+      const fetchFn = vi
+        .fn()
+        .mockResolvedValueOnce(json({ data: { repository: forkRepository } }))
+        .mockResolvedValueOnce(
+          json({ data: { fork: forkDetails.data.fork, parent: { ref: null } } })
+        );
+      rest.compareWith.mockResolvedValue({ aheadBy: 12, behindBy: 3 });
+
+      const snapshot = await new RepositoryAnalyzer('o', 'r', 'ghp_token', fetchFn).fetchSnapshot(
+        NOW
+      );
+
+      expect(rest.compareWith).toHaveBeenCalledWith('up/stream', 'master', 'main');
+      expect(snapshot.forkOf).toMatchObject({ aheadBy: 12, behindBy: 3, parent: 'up/stream' });
+      expect(snapshot.missingData).not.toContain('fork comparison');
+    });
   });
 });

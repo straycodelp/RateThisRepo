@@ -22,8 +22,11 @@ const healthy: InsightInputs = {
   openPRs: 3,
   prMergeRate: '90.00',
   readmeLength: 2000,
+  readmeUnavailable: false,
+  readmeWords: null,
   recentCommits: 20,
   releaseCount: 12,
+  releasesUnavailable: false,
   stars: 1000,
   totalIssues: 100,
 };
@@ -42,9 +45,9 @@ describe('RecommendationsAnalyzer', () => {
     ['missing README', { hasReadme: false }, 'No README'],
     ['brief README', { readmeLength: 299 }, 'Very short README'],
     [
-      'no wiki or website for a growing team',
-      { contributorsCount: 4, hasWebsite: false, hasWiki: false },
-      'wiki or website',
+      'no documentation site for a growing team',
+      { contributorsCount: 4, hasWebsite: false },
+      'No documentation site linked',
     ],
     ['missing license', { hasLicense: false }, 'No license'],
     ['stale for 6 months', { daysSinceLastUpdate: 181, openIssues: 0 }, 'more than 6 months'],
@@ -95,5 +98,20 @@ describe('RecommendationsAnalyzer', () => {
   it('suggests a README only once when it is missing', () => {
     const recommendations = generate({ hasReadme: false, readmeLength: 0 });
     expect(recommendations.filter(r => r.includes('README'))).toHaveLength(1);
+  });
+});
+
+describe('RecommendationsAnalyzer with missing data', () => {
+  it('does not report a missing README or releases when the requests failed', () => {
+    const messages = RecommendationsAnalyzer.generate({
+      ...healthy,
+      daysSinceCreation: 1000,
+      hasReadme: false,
+      readmeLength: 0,
+      readmeUnavailable: true,
+      releaseCount: 0,
+      releasesUnavailable: true,
+    });
+    expect(messages.join(' ')).not.toMatch(/No README|No GitHub releases/);
   });
 });

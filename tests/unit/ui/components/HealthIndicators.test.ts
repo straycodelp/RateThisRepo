@@ -58,6 +58,32 @@ describe('HealthIndicators', () => {
   /** Visible text of a row, without its tooltip */
   const value = (el: Element): string => el.querySelector('.ml-1')?.textContent ?? '';
 
+  it('states each verdict in words for screen readers', () => {
+    const verdict = (el: Element): string => el.querySelector('.sr-only')?.textContent ?? '';
+    expect(verdict(row(analysis('15.00', true), 'Maintenance'))).toBe('Good');
+    expect(verdict(row(analysis('5.00', false), 'Maintenance'))).toBe('Needs attention');
+    expect(verdict(row(analysis('N/A', false), 'Maintenance'))).toBe('Not measured');
+    expect(
+      row(analysis('15.00', true), 'Maintenance').querySelector('svg')?.getAttribute('aria-hidden')
+    ).toBe('true');
+  });
+
+  it('gives the reason a category could not be measured', () => {
+    const data = analysis('15.00', true, {
+      categories: [{ description: 'Not measurable: the reason', name: 'Community', score: 'N/A' }],
+    });
+    expect(value(row(data, 'Community'))).toBe('Not measurable: the reason');
+  });
+
+  it("counts a rated fork's contributors to its own commits", () => {
+    const fork = analysis('15.00', true, {
+      fork: { aheadBy: 10, behindBy: 0, parent: 'up/stream' },
+    });
+    expect(value(row(fork, 'Community'))).toBe(
+      "5 contributors to the fork's own commits, bus factor of 2"
+    );
+  });
+
   it('shows a measured maintenance result as success or failure', () => {
     expect(row(analysis('15.00', true), 'Maintenance').className).toContain('border-green-400');
     expect(row(analysis('5.00', false), 'Maintenance').className).toContain('border-red-500');
@@ -85,16 +111,27 @@ describe('HealthIndicators', () => {
     expect(text).toBe('issues not measured, 60.00% of pull requests merged');
   });
 
-  it('lists the wiki and the website as they are', () => {
+  it('describes the README, the documentation site and the contributing guide', () => {
     expect(value(row(analysis('15', true, { hasWiki: true }), 'Documentation'))).toBe(
-      'Has README (comprehensive), wiki enabled'
+      'Has README, no documentation site'
     );
     expect(
-      value(row(analysis('15', true, { hasWebsite: true, hasWiki: true }), 'Documentation'))
-    ).toBe('Has README (comprehensive), wiki enabled, website');
-    expect(value(row(analysis('15', true), 'Documentation'))).toBe(
-      'Has README (comprehensive), no wiki or website'
-    );
+      value(
+        row(
+          analysis('15', true, {
+            contributorFiles: {
+              codeOfConduct: false,
+              contributing: true,
+              issueTemplate: false,
+              pullRequestTemplate: false,
+            },
+            hasWebsite: true,
+            readmeWords: 1234,
+          }),
+          'Documentation'
+        )
+      )
+    ).toBe('README of 1,234 words, documentation site, contributing guide');
   });
 
   it('does not mark a repository with few stars as a weakness', () => {
@@ -121,5 +158,15 @@ describe('HealthIndicators', () => {
     expect(tooltip.id).toBe(name.getAttribute('aria-describedby'));
     expect(tooltip.className).toContain('rtr-tooltip-wrap');
     expect(tooltip.textContent).toContain('bus factor');
+  });
+
+  it('marks every indicator but popularity as inherited for a copy of another repository', () => {
+    const copy = analysis('N/A', false, {
+      fork: { aheadBy: 0, behindBy: 0, parent: 'orig/repo' },
+      notRated: 'Copy of orig/repo without changes of its own',
+    });
+    expect(value(row(copy, 'Activity'))).toBe('Not rated: inherited from orig/repo');
+    expect(value(row(copy, 'Maintenance'))).toBe('Not rated: inherited from orig/repo');
+    expect(value(row(copy, 'Popularity'))).not.toMatch(/inherited/);
   });
 });

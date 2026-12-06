@@ -88,19 +88,23 @@ const STRENGTH_RULES: InsightEntry[] = [
   ],
 
   // Documentation
-  { message: '📜 Clear licensing information', when: i => i.hasLicense },
+  // The license is scored with maintenance: not a strength when that is not measurable
+  {
+    message: '📜 Clear licensing information',
+    when: i => i.hasLicense && [i.issueResolutionRate, i.prMergeRate].some(r => r !== 'N/A'),
+  },
   [
     {
-      message: '📚 Comprehensive documentation with detailed README and project website',
-      when: i => i.hasWebsite && i.hasReadme && i.readmeLength > 1000,
+      message: '📚 Comprehensive documentation with a detailed README and a documentation site',
+      when: i => i.hasWebsite && i.hasReadme && detailedReadme(i),
     },
     {
-      message: '📚 Well-documented with both README and project website',
+      message: '📚 Well-documented with a README and a documentation site',
       when: i => i.hasWebsite && i.hasReadme,
     },
     {
       message: '📄 Detailed README with comprehensive information',
-      when: i => i.hasReadme && i.readmeLength > 1000,
+      when: i => i.hasReadme && detailedReadme(i),
     },
     { message: '📄 Project provides README documentation', when: i => i.hasReadme },
   ],
@@ -118,4 +122,9 @@ export class StrengthsAnalyzer {
   public static identify(inputs: InsightInputs): string[] {
     return evaluateRules(STRENGTH_RULES, inputs);
   }
+}
+
+/** At least 400 words of prose (older analyses: over 1000 bytes) */
+function detailedReadme(i: InsightInputs): boolean {
+  return i.readmeWords === null ? i.readmeLength > 1000 : i.readmeWords >= 400;
 }

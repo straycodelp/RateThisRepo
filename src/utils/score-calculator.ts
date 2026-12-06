@@ -1,4 +1,8 @@
-import { type ScoreDetails, type ScoreInputs } from '@/interfaces/analysis.interface';
+import {
+  type ScoreDetails,
+  type ScoreInputs,
+  type ScorePart,
+} from '@/interfaces/analysis.interface';
 
 import { inactivityFactor } from './inactivity';
 
@@ -6,8 +10,15 @@ export interface ScoreResult {
   details: ScoreDetails;
   /** Factor applied to the total for inactivity (1 = none) */
   inactivityFactor: number;
+  /** What each category's score is made of (empty for unmeasurable categories) */
+  parts: Record<keyof ScoreDetails, ScorePart[]>;
   total: string;
 }
+
+/** Parts of each category; null for unmeasurable categories */
+type ScoreParts = {
+  [K in keyof ScoreDetails]: null extends ScoreDetails[K] ? null | ScorePart[] : ScorePart[];
+};
 
 /** Maximum points for each category; the total score is out of 100 */
 export const CATEGORY_MAX = 20;
@@ -38,13 +49,23 @@ const SCORING = {
     forksCap: 6,
     forksLogFactor: 3, // cap reached at ~100 forks
   },
+  /**
+   * A README, then usage documentation: a substantial README or a documentation
+   * site (vite, go and rust keep short READMEs and document on their sites), a
+   * stated purpose, and files for contributors. Calibrated on 23 real repositories.
+   */
   documentation: {
-    descriptionCap: 5,
-    readmeCap: 5,
-    readmeLengthCap: 5,
-    readmeLengthFull: 500,
-    readmeLengthMin: 100,
-    wikiOrWebsiteCap: 5,
+    contributorsCap: 4,
+    descriptionCap: 4,
+    /** Description length that states a purpose */
+    descriptionFull: 10,
+    /** Older inputs without words: bytes from which the README counts as substantial */
+    readmeBytesFull: 500,
+    readmeBytesMin: 100,
+    readmeCap: 4,
+    readmeWordsFull: 400,
+    readmeWordsMin: 50,
+    usageCap: 8,
   },
   maintenance: {
     issueResolutionCap: 8,
@@ -75,6 +96,20 @@ const parseRate = (rate: string): null | number => {
   return Number.isFinite(parsed) ? clamp(parsed, 0, 100) : null;
 };
 
+const count = (value: number): string => Math.round(value).toLocaleString('en-US');
+
+const part = (label: string, points: number, max: number): ScorePart => ({ label, max, points });
+
+/**
+ * A category's score from its known parts, scaled to CATEGORY_MAX: unknown parts are
+ * left out rather than counted as zero (identical when all parts are known)
+ */
+const scoreOf = (parts: ScorePart[]): number => {
+  const max = parts.reduce((sum, p) => sum + p.max, 0);
+  const points = parts.reduce((sum, p) => sum + p.points, 0);
+  return max === 0 ? 0 : clamp((points / max) * CATEGORY_MAX, 0, CATEGORY_MAX);
+};
+
 /**
  * Calculates repository quality score based on various metrics
  */
@@ -87,25 +122,32 @@ export class ScoreCalculator {
 
   /**
    * Calculate the overall score and detailed category scores
-   * @returns Object with total score and category details
+   * @returns Object with total score, category scores and the parts of each
    */
   public calculate(): ScoreResult {
+    const parts: ScoreParts = {
+      activity: this.activityParts(),
+      community: this.communityParts(),
+      documentation: this.documentationParts(),
+      maintenance: this.maintenanceParts(),
+      popularity: this.popularityParts(),
+    };
+    const measured = (p: null | ScorePart[]): null | number => (p === null ? null : scoreOf(p));
     const details: ScoreDetails = {
-      activity: this.activityScore(),
-      community: this.communityScore(),
-      documentation: this.documentationScore(),
-      maintenance: this.maintenanceScore(),
-      popularity: this.popularityScore(),
+      activity: scoreOf(parts.activity),
+      community: measured(parts.community),
+      documentation: scoreOf(parts.documentation),
+      maintenance: measured(parts.maintenance),
+      popularity: scoreOf(parts.popularity),
     };
 
     // Unknown is not bad: unmeasurable categories are left out and the
     // total is scaled over the measurable ones (identical when all are measurable)
-    const measured = Object.values(details).filter((score): score is number => score !== null);
+    const scores = Object.values(details).filter((score): score is number => score !== null);
     const categoriesTotal =
-      measured.length === 0
+      scores.length === 0
         ? 0
-        : (measured.reduce((sum, score) => sum + score, 0) / (measured.length * CATEGORY_MAX)) *
-          100;
+        : (scores.reduce((sum, score) => sum + score, 0) / (scores.length * CATEGORY_MAX)) * 100;
 
     // Community and maintenance describe the whole history: scale the total
     // down for projects without pushes for a long time, or archived
@@ -114,11 +156,16 @@ export class ScoreCalculator {
     return {
       details,
       inactivityFactor: factor,
+      parts: {
+        ...parts,
+        community: parts.community ?? [],
+        maintenance: parts.maintenance ?? [],
+      },
       total: (categoriesTotal * factor).toFixed(2),
     };
   }
 
-  private activityScore(): number {
+  private activityParts(): ScorePart[] {
     const { decay, recentCommitsCap, recentCommitsPerPoint } = SCORING.activity;
     const days = Math.max(0, this.data.daysSinceLastUpdate);
 
@@ -135,90 +182,168 @@ export class ScoreCalculator {
       }
     }
 
-    // Without the commit list, judge on push recency alone, scaled to the full range
-    if (this.data.recentCommitsUnavailable) {
-      const maxBase = decay[0][1];
-      return clamp((base / maxBase) * CATEGORY_MAX, 0, CATEGORY_MAX);
-    }
+    const ago = days === 1 ? '1 day ago' : `${count(days)} days ago`;
+    const recency = part(`Last commit ${ago}`, base, decay[0][1]);
+    // Without the commit list, judge on commit recency alone
+    if (this.data.recentCommitsUnavailable) return [recency];
 
-    const bonus = clamp(this.data.recentCommits / recentCommitsPerPoint, 0, recentCommitsCap);
-    return clamp(base + bonus, 0, CATEGORY_MAX);
+    const commits = this.data.recentCommits;
+    return [
+      recency,
+      part(
+        `Commits in the last 30 days (${count(commits)})`,
+        clamp(commits / recentCommitsPerPoint, 0, recentCommitsCap),
+        recentCommitsCap
+      ),
+    ];
   }
 
-  private communityScore(): null | number {
-    // Unknown is not bad: without the contributors list the community is not measured
+  /** null when not measurable: GitHub did not return the contributors list */
+  private communityParts(): null | ScorePart[] {
     if (this.data.contributorsUnavailable) return null;
     const c = SCORING.community;
-    const contributors = logScore(
-      this.data.contributorsCount,
-      c.contributorsLogFactor,
-      c.contributorsCap
+    const { busFactor, contributorsCount, forks } = this.data;
+    return [
+      part(
+        `Contributors (${count(contributorsCount)})`,
+        logScore(contributorsCount, c.contributorsLogFactor, c.contributorsCap),
+        c.contributorsCap
+      ),
+      part(`Forks (${count(forks)})`, logScore(forks, c.forksLogFactor, c.forksCap), c.forksCap),
+      part(
+        `Bus factor (${count(busFactor)})`,
+        clamp((busFactor - 1) * c.busFactorPerLevel, 0, c.busFactorCap),
+        c.busFactorCap
+      ),
+    ];
+  }
+
+  /** Files for contributors (CONTRIBUTING 2, code of conduct 1, templates 1); null when unknown */
+  private contributorDocsPart(): null | ScorePart {
+    const files = this.data.contributorFiles;
+    if (!files) return null;
+    const found = [
+      files.contributing ? 'contributing guide' : null,
+      files.codeOfConduct ? 'code of conduct' : null,
+      files.issueTemplate || files.pullRequestTemplate ? 'templates' : null,
+    ].filter((name): name is string => name !== null);
+    const points =
+      (files.contributing ? 2 : 0) +
+      (files.codeOfConduct ? 1 : 0) +
+      (files.issueTemplate || files.pullRequestTemplate ? 1 : 0);
+    return part(
+      found.length === 0 ? 'No contributor files' : `Contributor files: ${found.join(', ')}`,
+      points,
+      SCORING.documentation.contributorsCap
     );
-    const forks = logScore(this.data.forks, c.forksLogFactor, c.forksCap);
-    const busFactor = clamp((this.data.busFactor - 1) * c.busFactorPerLevel, 0, c.busFactorCap);
-    return clamp(contributors + forks + busFactor, 0, CATEGORY_MAX);
   }
 
-  private descriptionScore(): number {
-    const length = this.data.description?.length ?? 0;
-    if (length > 50) return SCORING.documentation.descriptionCap;
-    if (length > 20) return 3 + (2 * (length - 20)) / 30;
-    if (length > 10) return (3 * (length - 10)) / 10;
-    return 0;
-  }
-
-  private documentationScore(): number {
+  private descriptionPart(): ScorePart {
     const d = SCORING.documentation;
-    const { hasReadme, hasWebsite, hasWiki, readmeLength } = this.data;
-
-    const readme = hasReadme ? d.readmeCap : 0;
-    const wikiOrWebsite = hasWiki || hasWebsite ? d.wikiOrWebsiteCap : 0;
-    const readmeLengthScore = hasReadme
-      ? clamp(
-          (d.readmeLengthCap * (readmeLength - d.readmeLengthMin)) /
-            (d.readmeLengthFull - d.readmeLengthMin),
-          0,
-          d.readmeLengthCap
-        )
-      : 0;
-
-    return clamp(
-      readme + wikiOrWebsite + readmeLengthScore + this.descriptionScore(),
-      0,
-      CATEGORY_MAX
+    const length = this.data.description?.trim().length ?? 0;
+    return part(
+      length === 0 ? 'No description' : 'Description',
+      clamp(length / d.descriptionFull, 0, 1) * d.descriptionCap,
+      d.descriptionCap
     );
+  }
+
+  /**
+   * A README, then usage documentation (a substantial README or a documentation site),
+   * a description and contributor files. An unknown README or unknown contributor
+   * files are left out.
+   */
+  private documentationParts(): ScorePart[] {
+    const d = SCORING.documentation;
+    const { hasReadme, readmeLength, readmeUnavailable, readmeWords } = this.data;
+    const hasSite = this.data.hasDocumentationSite ?? this.data.hasWebsite;
+    const contributors = this.contributorDocsPart();
+    const rest = [this.descriptionPart(), ...(contributors ? [contributors] : [])];
+
+    if (readmeUnavailable) {
+      return [
+        part(
+          hasSite ? 'Documentation site' : 'No documentation site',
+          hasSite ? d.usageCap : 0,
+          d.usageCap
+        ),
+        ...rest,
+      ];
+    }
+
+    const substance = !hasReadme
+      ? 0
+      : readmeWords !== undefined
+        ? clamp((readmeWords - d.readmeWordsMin) / (d.readmeWordsFull - d.readmeWordsMin), 0, 1)
+        : clamp((readmeLength - d.readmeBytesMin) / (d.readmeBytesFull - d.readmeBytesMin), 0, 1);
+    // A documentation site earns the full usage points, as a detailed README does
+    const usage = hasSite
+      ? part('Documentation site', d.usageCap, d.usageCap)
+      : part(this.readmeUsageLabel(), substance * d.usageCap, d.usageCap);
+
+    return [
+      part(hasReadme ? 'README' : 'No README', hasReadme ? d.readmeCap : 0, d.readmeCap),
+      usage,
+      ...rest,
+    ];
   }
 
   /**
    * Maintenance reflects how issues and contributions are handled.
    * Commit recency is intentionally excluded: it is already part of activity.
-   * Unknown rates (no data) are left out and the rest is scaled to 20;
-   * with neither issue nor pull request data the category is not measurable.
+   * Unknown rates (no data) are left out; with neither issue nor pull request
+   * data the category is not measurable (null).
    */
-  private maintenanceScore(): null | number {
+  private maintenanceParts(): null | ScorePart[] {
     const m = SCORING.maintenance;
-    const components = [
+    const rates = [
       {
         cap: m.issueResolutionCap,
-        rate: sampleAdjusted(parseRate(this.data.issueResolutionRate), this.data.issuesCount),
+        count: this.data.issuesCount,
+        label: 'Issues closed',
+        rate: parseRate(this.data.issueResolutionRate),
       },
       {
         cap: m.prMergeCap,
-        rate: sampleAdjusted(parseRate(this.data.prMergeRate), this.data.prsClosedCount),
+        count: this.data.prsClosedCount,
+        label: 'Pull requests merged',
+        rate: parseRate(this.data.prMergeRate),
       },
-    ].filter((c): c is { cap: number; rate: number } => c.rate !== null);
+    ].filter((r): r is typeof r & { rate: number } => r.rate !== null);
 
-    if (components.length === 0) return null;
+    if (rates.length === 0) return null;
 
-    const points =
-      components.reduce((sum, c) => sum + (c.rate / 100) * c.cap, 0) +
-      (this.data.license ? m.licenseBonus : 0);
-    const available = components.reduce((sum, c) => sum + c.cap, 0) + m.licenseBonus;
-    return clamp((points / available) * CATEGORY_MAX, 0, CATEGORY_MAX);
+    return [
+      ...rates.map(r => {
+        const of = r.count === undefined ? '' : ` of ${count(r.count)}`;
+        const adjusted = sampleAdjusted(r.rate, r.count) ?? r.rate;
+        return part(`${r.label} (${Math.round(r.rate)}%${of})`, (adjusted / 100) * r.cap, r.cap);
+      }),
+      part(
+        this.data.license ? 'License' : 'No license',
+        this.data.license ? m.licenseBonus : 0,
+        m.licenseBonus
+      ),
+    ];
   }
 
-  private popularityScore(): number {
-    return logScore(this.data.stars, SCORING.popularity.logFactor, CATEGORY_MAX);
+  private popularityParts(): ScorePart[] {
+    const { stars } = this.data;
+    return [
+      part(
+        `Stars (${count(stars)})`,
+        logScore(stars, SCORING.popularity.logFactor, CATEGORY_MAX),
+        CATEGORY_MAX
+      ),
+    ];
+  }
+
+  private readmeUsageLabel(): string {
+    const { hasReadme, readmeWords } = this.data;
+    if (!hasReadme) return 'No README or documentation site';
+    return readmeWords === undefined
+      ? 'README, no documentation site'
+      : `README of ${count(readmeWords)} words, no documentation site`;
   }
 }
 
@@ -227,7 +352,7 @@ export class ScoreCalculator {
  * @param rate Measured percentage, or null when unknown
  * @param count Number of items it was measured on (undefined: use the rate as is)
  */
-function sampleAdjusted(rate: null | number, count: number | undefined): null | number {
+export function sampleAdjusted(rate: null | number, count: number | undefined): null | number {
   if (rate === null || count === undefined || count <= 0) return rate;
   const { priorRate, priorWeight } = SCORING.maintenance;
   return (rate * count + priorRate * priorWeight) / (count + priorWeight);

@@ -16,11 +16,22 @@ describe('ScoreDisplay', () => {
 
   const text = (display: ScoreDisplay) => display.getElement().textContent ?? '';
 
-  it('shows the score out of 100', () => {
+  it('shows the score as a whole number out of 100', () => {
     const display = new ScoreDisplay();
     display.setScore('72.50');
-    expect(text(display)).toContain('Quality Score: 72.50/100');
-    expect(text(display)).toContain('73%');
+    expect(text(display)).toContain('Quality Score: 73/100');
+    expect(text(display)).not.toContain('72.50');
+  });
+
+  it('exposes the score bar as a meter to assistive technology', () => {
+    const display = new ScoreDisplay();
+    display.setScore('79.60');
+    const meter = display.getElement().querySelector('[role="meter"]');
+    expect(meter?.getAttribute('aria-valuenow')).toBe('80');
+    expect(meter?.getAttribute('aria-valuemax')).toBe('100');
+    expect(meter?.getAttribute('aria-label')).toBe('Quality score');
+    // The color follows the number shown: 80 is a good score
+    expect(display.getElement().querySelector('.rtr-bar')?.className).toContain('success');
   });
 
   it('never invents a score when nothing is measurable', () => {

@@ -3,11 +3,10 @@ import {
   type IssueData,
   type LanguageData,
   type PullRequestData,
-  type ReadmeData,
   type ReleaseData,
   type RepositoryData,
 } from '@/interfaces/repository.interface';
-import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type CommunityFiles, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 
 import {
   calculateIssueResolutionRate,
@@ -28,6 +27,8 @@ export interface ExactIssueCounts {
 
 /** Raw responses of the REST endpoints used without a token */
 export interface RestRawData {
+  /** Contributor documentation (null: unknown) */
+  community: CommunityFiles | null;
   /** null when GitHub refuses to list them */
   contributors: ContributorData[] | null;
   /** Exact repository-wide totals from the Search API, when available */
@@ -37,7 +38,7 @@ export interface RestRawData {
   /** Latest commit on the default branch (null when unknown or empty) */
   latestCommitDate?: null | string;
   pullRequests: PullRequestData[];
-  readme: null | ReadmeData;
+  readme: null | { deprecated: boolean; size: number; words: number };
   /** Commits in the recent window, counted exactly through the Link header */
   recentCommitCount: number;
   releases: ReleaseData[];
@@ -57,8 +58,9 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
   return {
     contributors: raw.contributors,
     ...(exactCounts ? exactIssueFigures(exactCounts) : sampledIssueFigures(raw)),
+    community: raw.community,
     languages: raw.languages,
-    readme: raw.readme ? { size: raw.readme.size } : null,
+    readme: raw.readme,
     recentCommits: raw.recentCommitCount,
     releases: {
       publishedDates: raw.releases
@@ -69,6 +71,7 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
     repo: {
       archived: Boolean(repoData.archived),
       createdAt: repoData.created_at,
+      defaultBranch: repoData.default_branch,
       description: repoData.description,
       fork: Boolean(repoData.fork),
       forks: repoData.forks_count,
@@ -76,8 +79,16 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
       hasIssues: repoData.has_issues !== false,
       hasWebsite: (repoData.homepage ?? '').length > 0,
       hasWiki: Boolean(repoData.has_wiki),
+      homepage: repoData.homepage,
       lastCommitAt: raw.latestCommitDate ?? null,
       licenseName: repoData.license?.name ?? null,
+      parent: repoData.parent
+        ? {
+            defaultBranch: repoData.parent.default_branch,
+            fullName: repoData.parent.full_name,
+            homepage: repoData.parent.homepage ?? null,
+          }
+        : undefined,
       // pushed_at reflects code changes; updated_at also changes on stars/metadata edits
       pushedAt: repoData.pushed_at || repoData.updated_at,
       stars: repoData.stargazers_count,

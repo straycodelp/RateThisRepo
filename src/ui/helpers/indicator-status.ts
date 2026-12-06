@@ -5,9 +5,19 @@ import { type AnalysisResult } from '@/interfaces/analysis.interface';
 /** true = good, false = a weakness, null = neither (unknown, or not a defect) */
 export type IndicatorStatus = boolean | null;
 
+/** Unknown (null) when the Activity category could not be measured */
+export function activityStatus(data: AnalysisResult): IndicatorStatus {
+  return categoryMeasured(data, 'Activity') ? data.isActive : null;
+}
+
 /** Unknown (null) when the Community category could not be measured */
 export function communityStatus(data: AnalysisResult): IndicatorStatus {
   return categoryMeasured(data, 'Community') ? data.hasCommunity : null;
+}
+
+/** Unknown (null) when the Documentation category could not be measured */
+export function documentationStatus(data: AnalysisResult): IndicatorStatus {
+  return categoryMeasured(data, 'Documentation') ? data.isWellDocumented : null;
 }
 
 /** Whole numbers with thousands separators ("12,345"), in the UI's language */

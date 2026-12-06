@@ -4,6 +4,39 @@ All notable changes to RateThisRepo.
 
 ## [Unreleased]
 
+### Added
+- Each category in the panel lists the parts of its score (for example "Stars (84,428): 20/20"
+  or "Pull requests merged (75% of 9,329): 6/8") and says when parts without data were left out.
+- Accessibility: the panel's cards open and close from the keyboard and announce their state,
+  Escape closes the panel (unless a field or dialog of the page has the focus), score bars are
+  exposed as meters, and screen readers read each health indicator's verdict.
+
+### Changed
+- Scores are shown as whole numbers (73/100, 16/20).
+- Documentation measures the README in words of prose (badges, code and links left out) rather
+  than bytes; a documentation site counts as much as a detailed README, the wiki no longer counts
+  (it is enabled by default), a homepage on github.com is not a documentation site, and the
+  contributing guide, code of conduct and issue or pull request templates add points.
+- Forks are compared with the original repository. A copy without commits of its own is not
+  rated (only its own stars are shown) and the panel links to the original; forks with commits
+  of their own show how far they have diverged and are scored on their own data: the
+  contributors to their own commits, their own files for contributors, and a documentation
+  site only if it is not the original's.
+- A README that opens by declaring the project deprecated or unmaintained is reported first.
+- The license is no longer listed as a strength when maintenance, which scores it, cannot be
+  measured; a missing documentation site no longer claims the documentation is limited to the
+  README.
+- Projects that review code outside GitHub (pull requests closed without merging, at least 50)
+  have no merge rate even when they use GitHub issues, as golang/go.
+- Bots are left out of the contributor count and the bus factor.
+- Insights and the maintenance indicator use the same small-sample adjustment as the score.
+
+### Fixed
+- Any 403 answer to the contributors request was read as "too many contributors to list" and
+  scored as a very large community; secondary rate limits are now reported as rate limiting.
+- A failed README or releases request was reported as "No README" or "No GitHub releases" and
+  lowered the score; it is now unknown. Results with missing data are cached for 10 minutes.
+
 ## [0.4.3] - 2026-12-05
 
 ### Changed

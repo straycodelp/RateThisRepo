@@ -5,10 +5,13 @@ import {
 } from 'wxt/utils/content-script-ui/shadow-root';
 
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type ForkInfo } from '@/interfaces/snapshot.interface';
 import { StateManager } from '@/services/StateManager';
 import { brandMarkSvg } from '@/ui/helpers/brand-logo';
 import { element, svgFromMarkup } from '@/ui/helpers/dom';
+import { closesPanel } from '@/ui/helpers/escape-close';
 import { IconHelper } from '@/ui/helpers/IconHelper';
+import { formatCount } from '@/ui/helpers/indicator-status';
 import { type AnalysisPanelMountData } from '@/ui/interfaces/ui-interfaces';
 import { DragService } from '@/ui/services/DragService';
 import { ThemeService } from '@/ui/services/ThemeService';
@@ -40,7 +43,6 @@ export class AnalysisPanel {
   private scoreDisplay!: ScoreDisplay;
   private themeRoot: HTMLElement | null = null;
   private ui: null | ShadowRootContentScriptUi<AnalysisPanelMountData> = null;
-
   /**
    * Create a new analysis panel
    * @param closeCallback Optional callback that will be called when the panel is closed
@@ -110,6 +112,8 @@ export class AnalysisPanel {
           this.dragService = new DragService(panelContainer, this.headerBar);
 
           container.id = 'repo-evaluator-panel';
+
+          document.addEventListener('keydown', this.onKeydown);
 
           // Handle wheel events to prevent page scrolling when interacting with the panel
           // while allowing scrolling within the content container
@@ -188,6 +192,7 @@ export class AnalysisPanel {
    * Remove the panel from the DOM
    */
   public remove(): void {
+    document.removeEventListener('keydown', this.onKeydown);
     if (this.themeRoot) {
       ThemeService.getInstance().unregister(this.themeRoot);
       this.themeRoot = null;
@@ -234,6 +239,8 @@ export class AnalysisPanel {
     description.textContent = resultData.description || 'No description provided';
     this.contentContainer.appendChild(description);
 
+    if (resultData.fork) this.contentContainer.appendChild(forkLine(resultData.fork));
+
     // When the analysis was run (results may come from the cache) and how precise it is
     const metaLines = [
       formatRelativeTime(resultData.analyzedAt),
@@ -256,15 +263,23 @@ export class AnalysisPanel {
       this.contentContainer.appendChild(meta);
     }
 
-    this.scoreDisplay.setScore(parseFloat(resultData.score));
+    if (resultData.notRated) {
+      this.scoreDisplay.setScore(Number.NaN, 'not rated');
+    } else {
+      this.scoreDisplay.setScore(parseFloat(resultData.score));
+    }
     this.scoreDisplay.setWeighting(resultData.weighting);
-    this.scoreDisplay.setInactivityNote(
-      describeInactivity(
-        resultData.inactivityFactor ?? 1,
-        resultData.metrics.daysSinceLastUpdate,
-        resultData.isArchived ?? false
-      )
-    );
+    if (resultData.notRated) {
+      this.scoreDisplay.setInactivityNote(resultData.notRated, 'ℹ️');
+    } else {
+      this.scoreDisplay.setInactivityNote(
+        describeInactivity(
+          resultData.inactivityFactor ?? 1,
+          resultData.metrics.daysSinceLastUpdate,
+          resultData.isArchived ?? false
+        )
+      );
+    }
     this.contentContainer.appendChild(this.scoreDisplay.getElement());
 
     this.healthIndicators.setData(resultData);
@@ -305,6 +320,16 @@ export class AnalysisPanel {
     }
   }
 
+  /** Close the panel (✕ button or Escape) and remember it as closed */
+  private close(): void {
+    StateManager.getInstance()
+      .setPanelVisibility(false)
+      .catch(error => {
+        errorLog('ui', 'Error closing the panel:', error);
+      });
+    this.closeCallback?.();
+  }
+
   /**
    * Create panel elements inside the shadow DOM
    */
@@ -328,16 +353,7 @@ export class AnalysisPanel {
       'w-6 h-6 text-lg leading-6 text-center cursor-pointer text-gray-600 bg-gray-100/80 rounded-full transition-all hover:bg-gray-200 hover:text-gray-800';
     closeBtn.setAttribute('aria-label', 'Close panel');
 
-    closeBtn.onclick = () => {
-      const stateManager = StateManager.getInstance();
-      stateManager.setPanelVisibility(false).catch(error => {
-        errorLog('ui', 'Error closing panel via X button:', error);
-      });
-
-      if (this.closeCallback) {
-        this.closeCallback();
-      }
-    };
+    closeBtn.onclick = () => this.close();
 
     this.headerBar.appendChild(closeBtn);
 
@@ -358,6 +374,26 @@ export class AnalysisPanel {
     this.healthIndicators = new HealthIndicators();
     this.detailedMetricsPanel = new DetailedMetricsPanel();
   }
+
+  /** Escape closes the visible panel (see closesPanel) */
+  private readonly onKeydown = (event: KeyboardEvent): void => {
+    const host = this.ui?.shadowHost;
+    if (!host || host.hasAttribute('data-rtr-hidden') || !closesPanel(event, host)) return;
+    event.preventDefault();
+    this.close();
+  };
+}
+
+/** "Fork of owner/repo · N commits ahead, M behind", linking to the original */
+function forkLine({ aheadBy, behindBy, parent }: ForkInfo): HTMLElement {
+  const line = element('div', 'text-sm text-gray-600 -mt-2 mb-4', 'Fork of ');
+  const link = element('a', 'text-blue-600 hover:underline', parent);
+  link.href = `https://github.com/${parent}`;
+  line.appendChild(link);
+  if (aheadBy !== null && behindBy !== null) {
+    line.append(` · ${formatCount(aheadBy)} commits ahead, ${formatCount(behindBy)} behind`);
+  }
+  return line;
 }
 
 /** Older cached analyses have no metricsExact: REST ones were always estimated */

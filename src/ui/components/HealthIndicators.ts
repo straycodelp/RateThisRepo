@@ -1,8 +1,10 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
-import { svgFromMarkup } from '@/ui/helpers/dom';
+import { element, svgFromMarkup } from '@/ui/helpers/dom';
 import { IconHelper } from '@/ui/helpers/IconHelper';
 import {
+  activityStatus,
   communityStatus,
+  documentationStatus,
   formatCount,
   type IndicatorStatus,
   maintenanceStatus,
@@ -40,7 +42,7 @@ export class HealthIndicators {
     busFactor:
       "The 'bus factor' measures project risk if key contributors leave. A higher number is better, meaning knowledge is well distributed among team members. A lower number indicates high dependency on few contributors.",
     documentation:
-      'README presence and length, plus a wiki (enabled on GitHub) or a project website.',
+      'A README and its length in words of prose, a documentation site, the description, and files for contributors.',
     forks:
       'Copies of the repository made by other users. Suggests reuse and adaptation of the code.',
     maintenance:
@@ -107,7 +109,7 @@ export class HealthIndicators {
       },
       {
         name: 'Activity',
-        status: data.isActive,
+        status: activityStatus(data),
         tooltip: HealthIndicators.TOOLTIPS.activity,
         value: data.activityMessage || this.getActivityMessage(data),
       },
@@ -117,7 +119,8 @@ export class HealthIndicators {
         tooltip: HealthIndicators.TOOLTIPS.busFactor,
         value:
           communityStatus(data) === null
-            ? 'Not measurable: GitHub did not return the contributors list'
+            ? (unmeasurableReason(data, 'Community') ??
+              'Not measurable: GitHub did not return the contributors list')
             : this.getCommunityMessage(data),
       },
       {
@@ -131,13 +134,22 @@ export class HealthIndicators {
       },
       {
         name: 'Documentation',
-        status: data.isWellDocumented,
+        status: documentationStatus(data),
         tooltip: HealthIndicators.TOOLTIPS.documentation,
         value: this.getDocumentationMessage(data),
       },
     ];
 
-    indicators.forEach(indicator => {
+    // A copy of another repository: only its own popularity is rated
+    const inherited =
+      data.notRated && data.fork ? `Not rated: inherited from ${data.fork.parent}` : null;
+    const shown = inherited
+      ? indicators.map(i =>
+          i.name === 'Popularity' ? i : { ...i, status: null, value: inherited }
+        )
+      : indicators;
+
+    shown.forEach(indicator => {
       const indicatorElement = document.createElement('div');
 
       indicatorElement.className = combineClasses(
@@ -173,7 +185,10 @@ export class HealthIndicators {
         iconSpan.replaceChildren(svgFromMarkup(STATUS_ICON_WEAK));
       }
 
+      iconSpan.firstElementChild?.setAttribute('aria-hidden', 'true');
       indicatorElement.appendChild(iconSpan);
+      // The icon and color carry the verdict visually; screen readers get it in words
+      indicatorElement.appendChild(element('span', 'sr-only', verdictText(indicator.status)));
 
       const valueContainer = document.createElement('div');
       valueContainer.className = 'ml-4 flex-1';
@@ -259,7 +274,10 @@ export class HealthIndicators {
     // The contributors list is limited to one page of 100
     const count = contributors >= MAX_LISTED_CONTRIBUTORS ? '100+' : formatCount(contributors);
 
-    return `${count} ${contributors === 1 ? 'contributor' : 'contributors'}, bus factor of ${busFactor}`;
+    const who = contributors === 1 ? 'contributor' : 'contributors';
+    // A rated fork is measured on its own commits (see withForkOwnData)
+    const own = data.fork && !data.notRated ? " to the fork's own commits" : '';
+    return `${count} ${who}${own}, bus factor of ${busFactor}`;
   }
 
   /**
@@ -268,16 +286,17 @@ export class HealthIndicators {
    * @returns Formatted documentation message
    */
   private getDocumentationMessage(data: AnalysisResult): string {
-    const readmeStatus = data.hasReadme
-      ? `Has README${data.readmeLength > 300 ? ' (comprehensive)' : ''}`
-      : 'No README';
-
-    const extras = [
-      data.hasWiki ? 'wiki enabled' : null,
-      data.hasWebsite ? 'website' : null,
+    const readme = !data.hasReadme
+      ? 'No README'
+      : data.readmeWords === undefined
+        ? 'Has README'
+        : `README of ${formatCount(data.readmeWords)} words`;
+    const parts = [
+      readme,
+      data.hasWebsite ? 'documentation site' : 'no documentation site',
+      data.contributorFiles?.contributing ? 'contributing guide' : null,
     ].filter(Boolean);
-
-    return `${readmeStatus}, ${extras.length > 0 ? extras.join(', ') : 'no wiki or website'}`;
+    return parts.join(', ');
   }
 
   /**
@@ -313,4 +332,16 @@ export class HealthIndicators {
     const forkLabel = forks === 1 ? 'fork' : 'forks';
     return `${formatCount(stars)} ${starLabel}, ${formatCount(forks)} ${forkLabel}`;
   }
+}
+
+/** Why a category could not be measured, as its description states it */
+function unmeasurableReason(data: AnalysisResult, name: string): null | string {
+  const description = data.categories.find(c => c.name === name)?.description ?? '';
+  return description.startsWith('Not measurable') ? description : null;
+}
+
+/** The verdict of an indicator in words */
+function verdictText(status: IndicatorStatus): string {
+  if (status === null) return 'Not measured';
+  return status ? 'Good' : 'Needs attention';
 }

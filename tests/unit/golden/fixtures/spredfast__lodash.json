@@ -1,0 +1,537 @@
+{
+  "kind": "old fork, untouched since 2013",
+  "recordedAt": "2026-12-05T17:07:01.021Z",
+  "repo": "spredfast/lodash",
+  "snapshot": {
+    "community": {
+      "codeOfConduct": false,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
+    "contributors": [
+      {
+        "contributions": 1144,
+        "id": 1,
+        "login": "contributor-1"
+      },
+      {
+        "contributions": 423,
+        "id": 2,
+        "login": "contributor-2"
+      },
+      {
+        "contributions": 24,
+        "id": 3,
+        "login": "contributor-3"
+      },
+      {
+        "contributions": 22,
+        "id": 4,
+        "login": "contributor-4"
+      },
+      {
+        "contributions": 22,
+        "id": 5,
+        "login": "contributor-5"
+      },
+      {
+        "contributions": 9,
+        "id": 6,
+        "login": "contributor-6"
+      },
+      {
+        "contributions": 7,
+        "id": 7,
+        "login": "contributor-7"
+      },
+      {
+        "contributions": 7,
+        "id": 8,
+        "login": "contributor-8"
+      },
+      {
+        "contributions": 7,
+        "id": 9,
+        "login": "contributor-9"
+      },
+      {
+        "contributions": 5,
+        "id": 10,
+        "login": "contributor-10"
+      },
+      {
+        "contributions": 5,
+        "id": 11,
+        "login": "contributor-11"
+      },
+      {
+        "contributions": 5,
+        "id": 12,
+        "login": "contributor-12"
+      },
+      {
+        "contributions": 4,
+        "id": 13,
+        "login": "contributor-13"
+      },
+      {
+        "contributions": 4,
+        "id": 14,
+        "login": "contributor-14"
+      },
+      {
+        "contributions": 4,
+        "id": 15,
+        "login": "contributor-15"
+      },
+      {
+        "contributions": 3,
+        "id": 16,
+        "login": "contributor-16"
+      },
+      {
+        "contributions": 3,
+        "id": 17,
+        "login": "contributor-17"
+      },
+      {
+        "contributions": 3,
+        "id": 18,
+        "login": "contributor-18"
+      },
+      {
+        "contributions": 3,
+        "id": 19,
+        "login": "contributor-19"
+      },
+      {
+        "contributions": 3,
+        "id": 20,
+        "login": "contributor-20"
+      },
+      {
+        "contributions": 2,
+        "id": 21,
+        "login": "contributor-21"
+      },
+      {
+        "contributions": 2,
+        "id": 22,
+        "login": "contributor-22"
+      },
+      {
+        "contributions": 2,
+        "id": 23,
+        "login": "contributor-23"
+      },
+      {
+        "contributions": 2,
+        "id": 24,
+        "login": "contributor-24"
+      },
+      {
+        "contributions": 2,
+        "id": 25,
+        "login": "contributor-25"
+      },
+      {
+        "contributions": 2,
+        "id": 26,
+        "login": "contributor-26"
+      },
+      {
+        "contributions": 2,
+        "id": 27,
+        "login": "contributor-27"
+      },
+      {
+        "contributions": 2,
+        "id": 28,
+        "login": "contributor-28"
+      },
+      {
+        "contributions": 2,
+        "id": 29,
+        "login": "contributor-29"
+      },
+      {
+        "contributions": 2,
+        "id": 30,
+        "login": "contributor-30"
+      },
+      {
+        "contributions": 2,
+        "id": 31,
+        "login": "contributor-31"
+      },
+      {
+        "contributions": 2,
+        "id": 32,
+        "login": "contributor-32"
+      },
+      {
+        "contributions": 2,
+        "id": 33,
+        "login": "contributor-33"
+      },
+      {
+        "contributions": 2,
+        "id": 34,
+        "login": "contributor-34"
+      },
+      {
+        "contributions": 2,
+        "id": 35,
+        "login": "contributor-35"
+      },
+      {
+        "contributions": 1,
+        "id": 36,
+        "login": "contributor-36"
+      },
+      {
+        "contributions": 1,
+        "id": 37,
+        "login": "contributor-37"
+      },
+      {
+        "contributions": 1,
+        "id": 38,
+        "login": "contributor-38"
+      },
+      {
+        "contributions": 1,
+        "id": 39,
+        "login": "contributor-39"
+      },
+      {
+        "contributions": 1,
+        "id": 40,
+        "login": "contributor-40"
+      },
+      {
+        "contributions": 1,
+        "id": 41,
+        "login": "contributor-41"
+      },
+      {
+        "contributions": 1,
+        "id": 42,
+        "login": "contributor-42"
+      },
+      {
+        "contributions": 1,
+        "id": 43,
+        "login": "contributor-43"
+      },
+      {
+        "contributions": 1,
+        "id": 44,
+        "login": "contributor-44"
+      },
+      {
+        "contributions": 1,
+        "id": 45,
+        "login": "contributor-45"
+      },
+      {
+        "contributions": 1,
+        "id": 46,
+        "login": "contributor-46"
+      },
+      {
+        "contributions": 1,
+        "id": 47,
+        "login": "contributor-47"
+      },
+      {
+        "contributions": 1,
+        "id": 48,
+        "login": "contributor-48"
+      },
+      {
+        "contributions": 1,
+        "id": 49,
+        "login": "contributor-49"
+      },
+      {
+        "contributions": 1,
+        "id": 50,
+        "login": "contributor-50"
+      },
+      {
+        "contributions": 1,
+        "id": 51,
+        "login": "contributor-51"
+      },
+      {
+        "contributions": 1,
+        "id": 52,
+        "login": "contributor-52"
+      },
+      {
+        "contributions": 1,
+        "id": 53,
+        "login": "contributor-53"
+      },
+      {
+        "contributions": 1,
+        "id": 54,
+        "login": "contributor-54"
+      },
+      {
+        "contributions": 1,
+        "id": 55,
+        "login": "contributor-55"
+      },
+      {
+        "contributions": 1,
+        "id": 56,
+        "login": "contributor-56"
+      },
+      {
+        "contributions": 1,
+        "id": 57,
+        "login": "contributor-57"
+      },
+      {
+        "contributions": 1,
+        "id": 58,
+        "login": "contributor-58"
+      },
+      {
+        "contributions": 1,
+        "id": 59,
+        "login": "contributor-59"
+      },
+      {
+        "contributions": 1,
+        "id": 60,
+        "login": "contributor-60"
+      },
+      {
+        "contributions": 1,
+        "id": 61,
+        "login": "contributor-61"
+      },
+      {
+        "contributions": 1,
+        "id": 62,
+        "login": "contributor-62"
+      },
+      {
+        "contributions": 1,
+        "id": 63,
+        "login": "contributor-63"
+      },
+      {
+        "contributions": 1,
+        "id": 64,
+        "login": "contributor-64"
+      },
+      {
+        "contributions": 1,
+        "id": 65,
+        "login": "contributor-65"
+      },
+      {
+        "contributions": 1,
+        "id": 66,
+        "login": "contributor-66"
+      },
+      {
+        "contributions": 1,
+        "id": 67,
+        "login": "contributor-67"
+      },
+      {
+        "contributions": 1,
+        "id": 68,
+        "login": "contributor-68"
+      }
+    ],
+    "issues": {
+      "closed": 0,
+      "exact": true,
+      "open": 0,
+      "resolutionRate": "N/A"
+    },
+    "languages": {
+      "JavaScript": 929958,
+      "PHP": 932,
+      "Shell": 800
+    },
+    "pullRequests": {
+      "closed": 0,
+      "exact": true,
+      "mergeRate": "N/A",
+      "open": 0
+    },
+    "readme": {
+      "size": 12873,
+      "words": 974
+    },
+    "recentCommits": 0,
+    "releases": {
+      "publishedDates": [],
+      "total": 0
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2013-02-20T21:49:38Z",
+      "defaultBranch": "master",
+      "description": "An alternative to Underscore.js, delivering consistency, customization, performance, and extra features.",
+      "fork": true,
+      "forks": 0,
+      "hasIssues": false,
+      "hasWebsite": true,
+      "hasWiki": true,
+      "homepage": "http://lodash.com/",
+      "lastCommitAt": "2013-02-19T16:08:31Z",
+      "licenseName": "Other",
+      "parent": {
+        "defaultBranch": "main",
+        "fullName": "lodash/lodash",
+        "homepage": "https://lodash.com/"
+      },
+      "pushedAt": "2013-02-21T23:20:26Z",
+      "stars": 0,
+      "watchers": 153
+    },
+    "source": "graphql",
+    "missingData": [],
+    "forkOf": {
+      "aheadBy": 1181,
+      "behindBy": 7043,
+      "contributors": [
+        {
+          "contributions": 1,
+          "id": 1,
+          "login": "contributor-1"
+        },
+        {
+          "contributions": 1,
+          "id": 2,
+          "login": "contributor-2"
+        },
+        {
+          "contributions": 1,
+          "id": 3,
+          "login": "contributor-3"
+        },
+        {
+          "contributions": 1,
+          "id": 4,
+          "login": "contributor-4"
+        },
+        {
+          "contributions": 1,
+          "id": 5,
+          "login": "contributor-5"
+        },
+        {
+          "contributions": 1,
+          "id": 6,
+          "login": "contributor-6"
+        },
+        {
+          "contributions": 1,
+          "id": 7,
+          "login": "contributor-7"
+        },
+        {
+          "contributions": 1,
+          "id": 8,
+          "login": "contributor-8"
+        },
+        {
+          "contributions": 1,
+          "id": 9,
+          "login": "contributor-9"
+        },
+        {
+          "contributions": 1,
+          "id": 10,
+          "login": "contributor-10"
+        },
+        {
+          "contributions": 1,
+          "id": 11,
+          "login": "contributor-11"
+        },
+        {
+          "contributions": 1,
+          "id": 12,
+          "login": "contributor-12"
+        },
+        {
+          "contributions": 1,
+          "id": 13,
+          "login": "contributor-13"
+        },
+        {
+          "contributions": 1,
+          "id": 14,
+          "login": "contributor-14"
+        },
+        {
+          "contributions": 1,
+          "id": 15,
+          "login": "contributor-15"
+        },
+        {
+          "contributions": 1,
+          "id": 16,
+          "login": "contributor-16"
+        },
+        {
+          "contributions": 1,
+          "id": 17,
+          "login": "contributor-17"
+        },
+        {
+          "contributions": 1,
+          "id": 18,
+          "login": "contributor-18"
+        },
+        {
+          "contributions": 1,
+          "id": 19,
+          "login": "contributor-19"
+        },
+        {
+          "contributions": 1,
+          "id": 20,
+          "login": "contributor-20"
+        },
+        {
+          "contributions": 1,
+          "id": 21,
+          "login": "contributor-21"
+        },
+        {
+          "contributions": 1,
+          "id": 22,
+          "login": "contributor-22"
+        },
+        {
+          "contributions": 1,
+          "id": 23,
+          "login": "contributor-23"
+        },
+        {
+          "contributions": 1,
+          "id": 24,
+          "login": "contributor-24"
+        },
+        {
+          "contributions": 1,
+          "id": 25,
+          "login": "contributor-25"
+        }
+      ],
+      "parent": "lodash/lodash"
+    }
+  }
+}

@@ -1,7 +1,14 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
 import { StorageService } from '@/services/StorageService';
-import { formatCount, type IndicatorStatus, popularityStatus } from '@/ui/helpers/indicator-status';
+import {
+  activityStatus,
+  documentationStatus,
+  formatCount,
+  type IndicatorStatus,
+  popularityStatus,
+} from '@/ui/helpers/indicator-status';
 import { applyPageTheme } from '@/ui/helpers/page-theme';
+import { scoreStatus, shownScore } from '@/ui/helpers/score-format';
 import { ACTIONS, STORAGE_KEYS } from '@/utils/constants';
 import { errorLog } from '@/utils/debug';
 import { parseRepoFromUrl } from '@/utils/github-url';
@@ -213,23 +220,21 @@ document.addEventListener('DOMContentLoaded', function () {
       ].filter(Boolean);
       analyzedAtElement.textContent = parts.join(' · ');
     }
-    const score = parseFloat(analysis.score);
-    const measurable = Number.isFinite(score);
+    const score = shownScore(analysis.score);
+    const measurable = score !== null;
     if (scoreValueElement) {
-      scoreValueElement.textContent = measurable ? `${analysis.score}/100` : 'not enough data';
+      scoreValueElement.textContent = measurable
+        ? `${score}/100`
+        : analysis.notRated
+          ? 'not rated'
+          : 'not enough data';
     }
 
     const progressBar = document.querySelector('.progress-bar') as HTMLElement | null;
     if (progressBar) {
       progressBar.style.width = measurable ? `${score}%` : '0%';
-
-      if (score >= 80) {
-        progressBar.className = 'progress-bar bg-success';
-      } else if (score >= 60) {
-        progressBar.className = 'progress-bar bg-warning';
-      } else {
-        progressBar.className = 'progress-bar bg-error';
-      }
+      const status = measurable ? scoreStatus(score, 100) : 'error';
+      progressBar.className = `progress-bar bg-${status}`;
     }
 
     const indicators = document.querySelector('.indicators');
@@ -245,12 +250,12 @@ document.addEventListener('DOMContentLoaded', function () {
       },
       {
         name: 'Activity',
-        status: analysis.isActive,
+        status: activityStatus(analysis),
         value: `Updated ${analysis.metrics.daysSinceLastUpdate} days ago`,
       },
       {
         name: 'Documentation',
-        status: analysis.isWellDocumented,
+        status: documentationStatus(analysis),
         value: analysis.hasReadme ? 'Has README' : 'No README',
       },
     ];

@@ -176,4 +176,9 @@ describe('applyWeights', () => {
     } as AnalysisResult;
     expect(applyWeights(partial, DEFAULT_WEIGHTS).score).toBe('20.00');
   });
+
+  it('keeps a repository that is not rated (a copy of another) without a total', () => {
+    const copy = { ...analysis, notRated: 'Copy of o/r', score: 'N/A' } as AnalysisResult;
+    expect(applyWeights(copy, DEFAULT_WEIGHTS).score).toBe('N/A');
+  });
 });

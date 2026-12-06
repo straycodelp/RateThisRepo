@@ -1,3 +1,4 @@
+import { type CommunityFiles, type ForkInfo } from './snapshot.interface';
 import { type SnapshotSource } from './snapshot.interface';
 
 export interface AnalysisResult {
@@ -5,7 +6,13 @@ export interface AnalysisResult {
   /** ISO date of the analysis; set when the result is served from the cache */
   analyzedAt?: string;
   categories: ScoreCategory[];
+  /** Contributor documentation; null or absent when unknown */
+  contributorFiles?: CommunityFiles | null;
+  /** True when some secondary data could not be retrieved (the result is cached briefly) */
+  dataIncomplete?: boolean;
   description: null | string;
+  /** Forks only: the original repository and how far this one has diverged */
+  fork?: ForkInfo;
   hasCommunity: boolean;
   hasReadme: boolean;
   hasWebsite: boolean;
@@ -35,7 +42,11 @@ export interface AnalysisResult {
    * Optional: analyses stored by older versions do not include it.
    */
   metricsSource?: SnapshotSource;
+  /** Why the repository gets no score (e.g. a copy without changes of its own) */
+  notRated?: string;
   readmeLength: number;
+  /** Words of prose in the README (optional: absent from older analyses) */
+  readmeWords?: number;
   recommendations: string[];
   repoName: string;
   score: string;
@@ -77,6 +88,8 @@ export interface RepositoryMetrics {
 export interface ScoreCategory {
   description: string;
   name: string;
+  /** What the score is made of (optional: absent from older cached results) */
+  parts?: ScorePart[];
   score: string;
   /** Share of the total score (percent) under the current weights */
   weight?: number;
@@ -97,6 +110,8 @@ export interface ScoreInputs {
   /** Archived (read-only) repositories get the full inactivity adjustment */
   archived?: boolean;
   busFactor: number;
+  /** Contributor documentation; null or absent when unknown */
+  contributorFiles?: CommunityFiles | null;
   contributorsCount: number;
   /** True when GitHub did not return the contributors list (unknown, not zero) */
   contributorsUnavailable?: boolean;
@@ -104,6 +119,8 @@ export interface ScoreInputs {
   daysSinceLastUpdate: number;
   description: null | string;
   forks: number;
+  /** Homepage that is not a page on GitHub (optional: older inputs use hasWebsite) */
+  hasDocumentationSite?: boolean;
   hasReadme: boolean;
   hasWebsite: boolean;
   hasWiki: boolean;
@@ -118,10 +135,22 @@ export interface ScoreInputs {
   /** Closed pull requests the merge rate is based on (optional, as issuesCount) */
   prsClosedCount?: number;
   readmeLength: number;
+  /** True when the README request failed (unknown, not absent) */
+  readmeUnavailable?: boolean;
+  /** Words of prose in the README (optional: older inputs only have its size) */
+  readmeWords?: number;
   recentCommits: number;
   /** True when GitHub did not return the commit list (unknown, not zero) */
   recentCommitsUnavailable?: boolean;
   stars: number;
+}
+
+/** One component of a category score, before scaling to 20 */
+export interface ScorePart {
+  /** What was measured, with its value ("Stars (1,234)") */
+  label: string;
+  max: number;
+  points: number;
 }
 
 /** Describes the category weights a score was computed with */

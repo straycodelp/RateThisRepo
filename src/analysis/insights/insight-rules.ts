@@ -34,8 +34,14 @@ export interface InsightInputs {
   /** Percentage string ("72.50") or 'N/A' */
   prMergeRate: string;
   readmeLength: number;
+  /** True when the README request failed (unknown, not absent) */
+  readmeUnavailable: boolean;
+  /** Words of prose in the README; null when only its size is known */
+  readmeWords: null | number;
   recentCommits: number;
   releaseCount: number;
+  /** True when the releases request failed (unknown, not zero) */
+  releasesUnavailable: boolean;
   stars: number;
   totalIssues: number;
 }

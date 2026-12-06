@@ -1,0 +1,73 @@
+{
+  "kind": "finished library, widely used",
+  "recordedAt": "2026-12-05T15:33:04.976Z",
+  "repo": "jonschlinkert/is-number",
+  "snapshot": {
+    "community": {
+      "codeOfConduct": false,
+      "contributing": false,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
+    "contributors": [
+      {
+        "contributions": 55,
+        "id": 1,
+        "login": "contributor-1"
+      },
+      {
+        "contributions": 1,
+        "id": 2,
+        "login": "contributor-2"
+      },
+      {
+        "contributions": 1,
+        "id": 3,
+        "login": "contributor-3"
+      }
+    ],
+    "issues": {
+      "closed": 12,
+      "exact": true,
+      "open": 9,
+      "resolutionRate": "57.14"
+    },
+    "languages": {
+      "JavaScript": 7411
+    },
+    "pullRequests": {
+      "closed": 15,
+      "exact": true,
+      "mergeRate": "26.67",
+      "open": 9
+    },
+    "readme": {
+      "size": 6514,
+      "words": 369
+    },
+    "recentCommits": 0,
+    "releases": {
+      "publishedDates": [],
+      "total": 0
+    },
+    "repo": {
+      "archived": false,
+      "createdAt": "2014-09-22T03:40:34Z",
+      "defaultBranch": "master",
+      "description": "JavaScript/Node.js utility. Returns `true` if the value is a number or string number. Useful for checking regex match results, user input, parsed strings, etc. ",
+      "fork": false,
+      "forks": 60,
+      "hasIssues": true,
+      "hasWebsite": true,
+      "hasWiki": false,
+      "homepage": "https://github.com/jonschlinkert",
+      "lastCommitAt": "2018-07-04T15:08:51Z",
+      "licenseName": "MIT License",
+      "pushedAt": "2022-09-15T14:46:56Z",
+      "stars": 291,
+      "watchers": 8
+    },
+    "source": "graphql",
+    "missingData": []
+  }
+}
