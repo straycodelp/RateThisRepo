@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countReadmeWords, isDocumentationSite } from '@/utils/readme-text';
+import { countReadmeWords, hasDeprecationNotice, isDocumentationSite } from '@/utils/readme-text';
 
 describe('countReadmeWords', () => {
   it('counts prose and leaves out badges, images, code, HTML and URLs', () => {
@@ -42,5 +42,34 @@ describe('isDocumentationSite', () => {
 
   it('accepts GitHub Pages sites', () => {
     expect(isDocumentationSite('https://owner.github.io/repo')).toBe(true);
+  });
+});
+
+describe('hasDeprecationNotice', () => {
+  it('finds a notice at the top of the README, after badges and HTML', () => {
+    const lines = (...l: string[]) => l.join('\n');
+    expect(
+      hasDeprecationNotice(lines('# Deprecated!', '', 'As of 2020, request is deprecated.'))
+    ).toBe(true);
+    expect(
+      hasDeprecationNotice(
+        lines(
+          '<p align="center"><img src="x.png"></p>',
+          '[![ci](b.svg)](c)',
+          '**This project is no longer maintained.**'
+        )
+      )
+    ).toBe(true);
+    expect(
+      hasDeprecationNotice(lines('# Tool', '', '> Unmaintained: use other-tool instead'))
+    ).toBe(true);
+  });
+
+  it('ignores deprecations mentioned further down, as of an API or option', () => {
+    const intro = 'A small library that parses dates in every format you can think of. '.repeat(8);
+    expect(
+      hasDeprecationNotice(['# Dates', intro, 'The `legacy` option is deprecated.'].join('\n'))
+    ).toBe(false);
+    expect(hasDeprecationNotice('')).toBe(false);
   });
 });

@@ -88,7 +88,11 @@ const STRENGTH_RULES: InsightEntry[] = [
   ],
 
   // Documentation
-  { message: '📜 Clear licensing information', when: i => i.hasLicense },
+  // The license is scored with maintenance: not a strength when that is not measurable
+  {
+    message: '📜 Clear licensing information',
+    when: i => i.hasLicense && [i.issueResolutionRate, i.prMergeRate].some(r => r !== 'N/A'),
+  },
   [
     {
       message: '📚 Comprehensive documentation with a detailed README and a documentation site',

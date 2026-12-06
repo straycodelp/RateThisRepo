@@ -97,7 +97,7 @@ export interface RepositoryData {
   open_issues_count: number;
   owner: Owner;
   /** Forks only: the original repository */
-  parent?: { default_branch: string; full_name: string };
+  parent?: { default_branch: string; full_name: string; homepage?: null | string };
   private: boolean;
   pushed_at: string;
   size: number;

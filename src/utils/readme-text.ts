@@ -14,13 +14,30 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/https?:\/\/\S+/g, ' '], // bare URLs
 ];
 
+/** Words of prose read for a deprecation notice: the README's opening */
+const NOTICE_WORDS = 40;
+
+const DEPRECATION =
+  /^(deprecated|unmaintained|abandoned|no longer (maintained|supported|developed))$/;
+
 /** Number of words of prose in a Markdown README (code, badges, HTML and URLs left out) */
 export function countReadmeWords(markdown: string): number {
-  const prose = PATTERNS.reduce(
-    (text, [pattern, replacement]) => text.replace(pattern, replacement),
-    markdown
+  return proseWords(markdown).length;
+}
+
+/**
+ * Whether the README opens by declaring the project deprecated or unmaintained
+ * (request/request: "# Deprecated!"). Only the opening is read: further down,
+ * "deprecated" usually refers to an API or an option.
+ */
+export function hasDeprecationNotice(markdown: string): boolean {
+  const opening = proseWords(markdown)
+    .slice(0, NOTICE_WORDS)
+    .map(word => word.toLowerCase());
+  return opening.some(
+    (word, i) =>
+      DEPRECATION.test(word) || DEPRECATION.test(`${word} ${opening[i + 1]} ${opening[i + 2]}`)
   );
-  return prose.match(/[\p{L}]{2,}/gu)?.length ?? 0;
 }
 
 /**
@@ -36,4 +53,13 @@ export function isDocumentationSite(homepage: null | string | undefined): boolea
   } catch {
     return false;
   }
+}
+
+/** Words of prose, in order */
+function proseWords(markdown: string): string[] {
+  const prose = PATTERNS.reduce(
+    (text, [pattern, replacement]) => text.replace(pattern, replacement),
+    markdown
+  );
+  return prose.match(/[\p{L}]{2,}/gu) ?? [];
 }

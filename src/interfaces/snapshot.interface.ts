@@ -13,6 +13,11 @@ export interface ForkInfo {
   aheadBy: null | number;
   /** Commits of the original that the fork does not have; null when unknown */
   behindBy: null | number;
+  /**
+   * Contributors to the fork's own commits (see ownContributors); null when unknown
+   * or when the fork has no commits of its own, undefined in older snapshots
+   */
+  contributors?: ContributorData[] | null;
   /** "owner/repo" of the original repository */
   parent: string;
 }
@@ -21,6 +26,8 @@ export interface ForkInfo {
 export interface ForkParent {
   defaultBranch: string;
   fullName: string;
+  /** The original's homepage (optional: absent from older snapshots) */
+  homepage?: null | string;
 }
 
 /** Secondary data that may be missing; values double as user-facing labels */
@@ -54,6 +61,12 @@ export interface RepositorySnapshot {
 
   /** null when GitHub refuses to list them (repository history too large) */
   contributors: ContributorData[] | null;
+  /**
+   * Set when scoring a fork with commits of its own (not recorded): its community is
+   * measured on the contributors to its own commits, or unknown when they cannot be
+   * told apart from the original's
+   */
+  forkContributors?: 'own' | 'unknown';
   /** Forks only: the original repository and how far this one has diverged */
   forkOf?: ForkInfo;
   issues: SnapshotIssues;
@@ -61,8 +74,11 @@ export interface RepositorySnapshot {
   /** Secondary data GitHub did not return (e.g. lists refused on huge repositories) */
   missingData?: MissingData[];
   pullRequests: SnapshotPullRequests;
-  /** Words of prose (optional: absent from older snapshots) */
-  readme: null | { size: number; words?: number };
+  /**
+   * Words of prose; deprecated: the README opens by declaring the project deprecated
+   * (both optional: absent from older snapshots)
+   */
+  readme: null | { deprecated?: boolean; size: number; words?: number };
   /** Commits on the default branch in the recent-activity window */
   recentCommits: number;
   releases: SnapshotReleases;

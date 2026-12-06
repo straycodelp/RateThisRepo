@@ -15,6 +15,10 @@ const FIREFOX_SETTINGS = {
       id: 'ratethisrepo@straycodelp',
       strict_min_version: '140.0',
     },
+    // data_collection_permissions is supported on Android only from Firefox 142
+    gecko_android: {
+      strict_min_version: '142.0',
+    },
   },
 };
 

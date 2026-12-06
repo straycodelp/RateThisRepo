@@ -47,7 +47,7 @@ describe('RecommendationsAnalyzer', () => {
     [
       'no documentation site for a growing team',
       { contributorsCount: 4, hasWebsite: false },
-      'No documentation site',
+      'No documentation site linked',
     ],
     ['missing license', { hasLicense: false }, 'No license'],
     ['stale for 6 months', { daysSinceLastUpdate: 181, openIssues: 0 }, 'more than 6 months'],

@@ -269,7 +269,7 @@ describe('GitHubAPI', () => {
     it('reads the README as text: size in bytes and words of prose', async () => {
       fetchMock.mockResolvedValue(new Response('# Title\n\nA library for città.', { status: 200 }));
       const readme = await new GitHubAPI('o', 'r').getReadme();
-      expect(readme).toEqual({ size: 30, words: 4 });
+      expect(readme).toEqual({ deprecated: false, size: 30, words: 4 });
       expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/o/r/readme');
       const headers = fetchMock.mock.calls[0]?.[1].headers as Headers;
       expect(headers.get('Accept')).toBe('application/vnd.github.raw+json');

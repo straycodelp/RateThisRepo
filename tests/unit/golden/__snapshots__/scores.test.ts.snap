@@ -19,7 +19,7 @@ exports[`golden scores of real repositories > chalk/ansi-regex 1`] = `
   },
   "kind": "small library, few issues",
   "recommendations": [
-    "⚠️ No documentation site - documentation is limited to the README",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
     "⚠️ Infrequent releases - more than 6 months between releases on average",
   ],
   "score": "66.21",
@@ -52,7 +52,7 @@ exports[`golden scores of real repositories > chalk/chalk 1`] = `
   },
   "kind": "popular library, small team",
   "recommendations": [
-    "⚠️ No documentation site - documentation is limited to the README",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
   ],
   "score": "80.92",
   "strengths": [
@@ -72,8 +72,8 @@ exports[`golden scores of real repositories > dnSpyEx/dnSpy 1`] = `
 {
   "categories": {
     "Activity": "20.00",
-    "Community": "16.66",
-    "Documentation": "20.00",
+    "Community": "15.31",
+    "Documentation": "17.00",
     "Maintenance": "15.15",
     "Popularity": "16.26",
   },
@@ -87,10 +87,10 @@ exports[`golden scores of real repositories > dnSpyEx/dnSpy 1`] = `
   },
   "kind": "active fork, maintained continuation",
   "recommendations": [
-    "ℹ️ Fork of dnSpy/dnSpy: 745 commits ahead, 0 behind - contributor figures include the history of dnSpy/dnSpy",
-    "⚠️ No documentation site - documentation is limited to the README",
+    "ℹ️ Fork of dnSpy/dnSpy: 745 commits ahead, 0 behind - community figures count the contributors to its own commits",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
   ],
-  "score": "88.07",
+  "score": "83.72",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -183,7 +183,7 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
   "recommendations": [
     "ℹ️ This project takes code contributions outside GitHub (pull requests are closed without merging) - its merge rate is left out of the maintenance score",
     "⚠️ No meaningful description - the project's purpose is not stated on GitHub",
-    "⚠️ No documentation site - documentation is limited to the README",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
   "score": "82.09",
@@ -194,7 +194,6 @@ exports[`golden scores of real repositories > gcc-mirror/gcc 1`] = `
     "🚌 Low bus factor risk - development is well-distributed among contributors",
     "📈 Exceptionally active development with very frequent commits",
     "⚡ Actively maintained with recent updates",
-    "📜 Clear licensing information",
     "📄 Project provides README documentation",
   ],
 }
@@ -204,7 +203,7 @@ exports[`golden scores of real repositories > git-for-windows/git 1`] = `
 {
   "categories": {
     "Activity": "18.71",
-    "Community": "20.00",
+    "Community": "19.35",
     "Documentation": "20.00",
     "Maintenance": "17.56",
     "Popularity": "15.92",
@@ -219,9 +218,9 @@ exports[`golden scores of real repositories > git-for-windows/git 1`] = `
   },
   "kind": "active fork, downstream distribution",
   "recommendations": [
-    "ℹ️ Fork of git/git: 99,601 commits ahead, 0 behind - contributor figures include the history of git/git",
+    "ℹ️ Fork of git/git: 99,601 commits ahead, 0 behind - community figures count the contributors to its own commits",
   ],
-  "score": "92.20",
+  "score": "91.54",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -257,7 +256,7 @@ exports[`golden scores of real repositories > github/gitignore 1`] = `
   },
   "kind": "content repository, many external pull requests",
   "recommendations": [
-    "⚠️ No documentation site - documentation is limited to the README",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
   "score": "91.80",
@@ -364,7 +363,8 @@ exports[`golden scores of real repositories > request/request 1`] = `
   },
   "kind": "deprecated, no commits for years",
   "recommendations": [
-    "⚠️ No documentation site - documentation is limited to the README",
+    "🗄️ The README declares this project deprecated or no longer maintained",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
     "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
     "⚠️ Open issues while no code has changed for over 3 months - reported problems may stay unfixed",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
@@ -386,30 +386,28 @@ exports[`golden scores of real repositories > spredfast/lodash 1`] = `
 {
   "categories": {
     "Activity": "0.00",
-    "Community": "11.19",
-    "Documentation": "20.00",
+    "Community": "N/A",
+    "Documentation": "18.00",
     "Maintenance": "N/A",
     "Popularity": "0.00",
   },
   "inactivityFactor": 0.5,
   "indicators": {
     "active": false,
-    "community": true,
+    "community": false,
     "documented": true,
     "maintained": false,
     "popular": false,
   },
   "kind": "old fork, untouched since 2013",
   "recommendations": [
-    "ℹ️ Fork of lodash/lodash: 1,181 commits ahead, 7,043 behind - contributor figures include the history of lodash/lodash",
+    "ℹ️ Fork of lodash/lodash: 1,181 commits ahead, 7,043 behind - its own contributors cannot be told apart from those of lodash/lodash, so the community is not measured",
     "⚠️ No code changes in more than 6 months - check whether the project is still maintained",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
-  "score": "19.50",
+  "score": "15.00",
   "strengths": [
-    "👥 Exceptional contributor base with a large number of developers",
-    "📜 Clear licensing information",
-    "📚 Comprehensive documentation with a detailed README and a documentation site",
+    "📄 Detailed README with comprehensive information",
   ],
 }
 `;
@@ -418,8 +416,8 @@ exports[`golden scores of real repositories > stackblitz-labs/bolt.diy 1`] = `
 {
   "categories": {
     "Activity": "20.00",
-    "Community": "19.96",
-    "Documentation": "20.00",
+    "Community": "19.75",
+    "Documentation": "19.00",
     "Maintenance": "15.14",
     "Popularity": "17.22",
   },
@@ -433,9 +431,9 @@ exports[`golden scores of real repositories > stackblitz-labs/bolt.diy 1`] = `
   },
   "kind": "active fork, community edition",
   "recommendations": [
-    "ℹ️ Fork of stackblitz/bolt.new: 1,939 commits ahead, 2 behind - contributor figures include the history of stackblitz/bolt.new",
+    "ℹ️ Fork of stackblitz/bolt.new: 1,939 commits ahead, 2 behind - community figures count the contributors to its own commits",
   ],
-  "score": "92.32",
+  "score": "91.11",
   "strengths": [
     "⭐ Extremely popular repository with widespread adoption",
     "🍴 Strong fork count indicating high reuse and adaptation",
@@ -471,7 +469,7 @@ exports[`golden scores of real repositories > torvalds/linux 1`] = `
   "kind": "huge history, contributors not listable",
   "recommendations": [
     "ℹ️ GitHub does not list contributors for repositories this large - community metrics assume a very large contributor base",
-    "⚠️ No documentation site - documentation is limited to the README",
+    "⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find",
     "ℹ️ No GitHub releases - versions may be published only as tags or on a package registry",
   ],
   "score": "95.00",
@@ -482,7 +480,6 @@ exports[`golden scores of real repositories > torvalds/linux 1`] = `
     "🚌 Low bus factor risk - development is well-distributed among contributors",
     "📈 Exceptionally active development with very frequent commits",
     "⚡ Actively maintained with recent updates",
-    "📜 Clear licensing information",
     "📄 Detailed README with comprehensive information",
   ],
 }

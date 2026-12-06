@@ -1,9 +1,14 @@
 {
   "kind": "active fork, downstream distribution",
-  "recordedAt": "2026-12-05T15:33:52.672Z",
+  "recordedAt": "2026-12-05T17:07:04.201Z",
   "repo": "git-for-windows/git",
   "snapshot": {
-    "community": null,
+    "community": {
+      "codeOfConduct": true,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 59197,
@@ -662,7 +667,8 @@
       "licenseName": "Other",
       "parent": {
         "defaultBranch": "master",
-        "fullName": "git/git"
+        "fullName": "git/git",
+        "homepage": ""
       },
       "pushedAt": "2026-12-04T12:09:39Z",
       "stars": 9550,
@@ -673,6 +679,373 @@
     "forkOf": {
       "aheadBy": 99601,
       "behindBy": 0,
+      "contributors": [
+        {
+          "contributions": 56607,
+          "id": 1,
+          "login": "contributor-1"
+        },
+        {
+          "contributions": 10391,
+          "id": 2,
+          "login": "contributor-2"
+        },
+        {
+          "contributions": 5465,
+          "id": 3,
+          "login": "contributor-3"
+        },
+        {
+          "contributions": 2976,
+          "id": 4,
+          "login": "contributor-4"
+        },
+        {
+          "contributions": 2704,
+          "id": 5,
+          "login": "contributor-5"
+        },
+        {
+          "contributions": 2245,
+          "id": 6,
+          "login": "contributor-6"
+        },
+        {
+          "contributions": 1708,
+          "id": 7,
+          "login": "contributor-7"
+        },
+        {
+          "contributions": 1122,
+          "id": 8,
+          "login": "contributor-8"
+        },
+        {
+          "contributions": 953,
+          "id": 9,
+          "login": "contributor-9"
+        },
+        {
+          "contributions": 807,
+          "id": 10,
+          "login": "contributor-10"
+        },
+        {
+          "contributions": 793,
+          "id": 11,
+          "login": "contributor-11"
+        },
+        {
+          "contributions": 619,
+          "id": 12,
+          "login": "contributor-12"
+        },
+        {
+          "contributions": 615,
+          "id": 13,
+          "login": "contributor-13"
+        },
+        {
+          "contributions": 583,
+          "id": 14,
+          "login": "contributor-14"
+        },
+        {
+          "contributions": 528,
+          "id": 15,
+          "login": "contributor-15"
+        },
+        {
+          "contributions": 505,
+          "id": 16,
+          "login": "contributor-16"
+        },
+        {
+          "contributions": 482,
+          "id": 17,
+          "login": "contributor-17"
+        },
+        {
+          "contributions": 427,
+          "id": 18,
+          "login": "contributor-18"
+        },
+        {
+          "contributions": 385,
+          "id": 19,
+          "login": "contributor-19"
+        },
+        {
+          "contributions": 379,
+          "id": 20,
+          "login": "contributor-20"
+        },
+        {
+          "contributions": 347,
+          "id": 21,
+          "login": "contributor-21"
+        },
+        {
+          "contributions": 300,
+          "id": 22,
+          "login": "contributor-22"
+        },
+        {
+          "contributions": 291,
+          "id": 23,
+          "login": "contributor-23"
+        },
+        {
+          "contributions": 282,
+          "id": 24,
+          "login": "contributor-24"
+        },
+        {
+          "contributions": 280,
+          "id": 25,
+          "login": "contributor-25"
+        },
+        {
+          "contributions": 280,
+          "id": 26,
+          "login": "contributor-26"
+        },
+        {
+          "contributions": 224,
+          "id": 27,
+          "login": "contributor-27"
+        },
+        {
+          "contributions": 198,
+          "id": 28,
+          "login": "contributor-28"
+        },
+        {
+          "contributions": 188,
+          "id": 29,
+          "login": "contributor-29"
+        },
+        {
+          "contributions": 187,
+          "id": 30,
+          "login": "contributor-30"
+        },
+        {
+          "contributions": 180,
+          "id": 31,
+          "login": "contributor-31"
+        },
+        {
+          "contributions": 178,
+          "id": 32,
+          "login": "contributor-32"
+        },
+        {
+          "contributions": 172,
+          "id": 33,
+          "login": "contributor-33"
+        },
+        {
+          "contributions": 168,
+          "id": 34,
+          "login": "contributor-34"
+        },
+        {
+          "contributions": 167,
+          "id": 35,
+          "login": "contributor-35"
+        },
+        {
+          "contributions": 167,
+          "id": 36,
+          "login": "contributor-36"
+        },
+        {
+          "contributions": 162,
+          "id": 37,
+          "login": "contributor-37"
+        },
+        {
+          "contributions": 153,
+          "id": 38,
+          "login": "contributor-38"
+        },
+        {
+          "contributions": 152,
+          "id": 39,
+          "login": "contributor-39"
+        },
+        {
+          "contributions": 149,
+          "id": 40,
+          "login": "contributor-40"
+        },
+        {
+          "contributions": 145,
+          "id": 41,
+          "login": "contributor-41"
+        },
+        {
+          "contributions": 138,
+          "id": 42,
+          "login": "contributor-42"
+        },
+        {
+          "contributions": 136,
+          "id": 43,
+          "login": "contributor-43"
+        },
+        {
+          "contributions": 131,
+          "id": 44,
+          "login": "contributor-44"
+        },
+        {
+          "contributions": 129,
+          "id": 45,
+          "login": "contributor-45"
+        },
+        {
+          "contributions": 94,
+          "id": 46,
+          "login": "contributor-46"
+        },
+        {
+          "contributions": 87,
+          "id": 47,
+          "login": "contributor-47"
+        },
+        {
+          "contributions": 68,
+          "id": 48,
+          "login": "contributor-48"
+        },
+        {
+          "contributions": 60,
+          "id": 49,
+          "login": "contributor-49"
+        },
+        {
+          "contributions": 60,
+          "id": 50,
+          "login": "contributor-50"
+        },
+        {
+          "contributions": 40,
+          "id": 51,
+          "login": "contributor-51"
+        },
+        {
+          "contributions": 25,
+          "id": 52,
+          "login": "contributor-52"
+        },
+        {
+          "contributions": 20,
+          "id": 53,
+          "login": "contributor-53"
+        },
+        {
+          "contributions": 18,
+          "id": 54,
+          "login": "contributor-54"
+        },
+        {
+          "contributions": 17,
+          "id": 55,
+          "login": "contributor-55"
+        },
+        {
+          "contributions": 14,
+          "id": 56,
+          "login": "contributor-56"
+        },
+        {
+          "contributions": 12,
+          "id": 57,
+          "login": "contributor-57"
+        },
+        {
+          "contributions": 12,
+          "id": 58,
+          "login": "contributor-58"
+        },
+        {
+          "contributions": 9,
+          "id": 59,
+          "login": "contributor-59"
+        },
+        {
+          "contributions": 9,
+          "id": 60,
+          "login": "contributor-60"
+        },
+        {
+          "contributions": 6,
+          "id": 61,
+          "login": "contributor-61"
+        },
+        {
+          "contributions": 6,
+          "id": 62,
+          "login": "contributor-62"
+        },
+        {
+          "contributions": 5,
+          "id": 63,
+          "login": "contributor-63"
+        },
+        {
+          "contributions": 4,
+          "id": 64,
+          "login": "contributor-64"
+        },
+        {
+          "contributions": 4,
+          "id": 65,
+          "login": "contributor-65"
+        },
+        {
+          "contributions": 3,
+          "id": 66,
+          "login": "contributor-66"
+        },
+        {
+          "contributions": 3,
+          "id": 67,
+          "login": "contributor-67"
+        },
+        {
+          "contributions": 2,
+          "id": 68,
+          "login": "contributor-68"
+        },
+        {
+          "contributions": 2,
+          "id": 69,
+          "login": "contributor-69"
+        },
+        {
+          "contributions": 2,
+          "id": 70,
+          "login": "contributor-70"
+        },
+        {
+          "contributions": 2,
+          "id": 71,
+          "login": "contributor-71"
+        },
+        {
+          "contributions": 1,
+          "id": 72,
+          "login": "contributor-72"
+        },
+        {
+          "contributions": 1,
+          "id": 73,
+          "login": "contributor-73"
+        }
+      ],
       "parent": "git/git"
     }
   }

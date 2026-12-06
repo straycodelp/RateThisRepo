@@ -38,7 +38,7 @@ export interface RestRawData {
   /** Latest commit on the default branch (null when unknown or empty) */
   latestCommitDate?: null | string;
   pullRequests: PullRequestData[];
-  readme: null | { size: number; words: number };
+  readme: null | { deprecated: boolean; size: number; words: number };
   /** Commits in the recent window, counted exactly through the Link header */
   recentCommitCount: number;
   releases: ReleaseData[];
@@ -83,7 +83,11 @@ export function snapshotFromRest(raw: RestRawData): RepositorySnapshot {
       lastCommitAt: raw.latestCommitDate ?? null,
       licenseName: repoData.license?.name ?? null,
       parent: repoData.parent
-        ? { defaultBranch: repoData.parent.default_branch, fullName: repoData.parent.full_name }
+        ? {
+            defaultBranch: repoData.parent.default_branch,
+            fullName: repoData.parent.full_name,
+            homepage: repoData.parent.homepage ?? null,
+          }
         : undefined,
       // pushed_at reflects code changes; updated_at also changes on stars/metadata edits
       pushedAt: repoData.pushed_at || repoData.updated_at,

@@ -309,7 +309,7 @@ export class InsightsPanel {
     }
 
     if (!data.hasWebsite) {
-      insights.push('🌐 No documentation site: documentation lives on GitHub only');
+      insights.push('🌐 No documentation site linked from the repository');
     }
 
     const communityMeasured = Number.isFinite(

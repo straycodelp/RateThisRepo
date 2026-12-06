@@ -75,7 +75,7 @@ describe('StrengthsAnalyzer', () => {
       { avgReleaseFrequency: '90', releaseCount: 6 },
       'new versions at least every 3 months',
     ],
-    ['license', { hasLicense: true }, 'Clear licensing'],
+    ['license', { hasLicense: true, issueResolutionRate: '50.00' }, 'Clear licensing'],
     [
       'comprehensive docs',
       { hasReadme: true, hasWebsite: true, readmeLength: 1001 },
@@ -92,6 +92,15 @@ describe('StrengthsAnalyzer', () => {
     const strengths = identify(overrides);
     expect(strengths).toHaveLength(1);
     expect(strengths[0]).toContain(expected);
+  });
+
+  it('does not list the license when maintenance, which scores it, is not measurable', () => {
+    const strengths = identify({
+      hasLicense: true,
+      issueResolutionRate: 'N/A',
+      prMergeRate: 'N/A',
+    });
+    expect(strengths.join()).not.toContain('licensing');
   });
 
   it('uses only the highest tier of a group', () => {
@@ -111,7 +120,13 @@ describe('StrengthsAnalyzer', () => {
   });
 
   it('keeps strengths in display order', () => {
-    const strengths = identify({ forks: 200, hasLicense: true, recentCommits: 40, stars: 2000 });
+    const strengths = identify({
+      forks: 200,
+      hasLicense: true,
+      issueResolutionRate: '50.00',
+      recentCommits: 40,
+      stars: 2000,
+    });
     expect(strengths.map(s => Array.from(s)[0])).toEqual(['⭐', '🍴', '📈', '📜']);
   });
 });

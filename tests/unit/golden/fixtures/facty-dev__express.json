@@ -1,9 +1,14 @@
 {
   "kind": "fresh fork without own activity",
-  "recordedAt": "2026-12-05T15:33:47.449Z",
+  "recordedAt": "2026-12-05T17:06:59.650Z",
   "repo": "facty-dev/express",
   "snapshot": {
-    "community": null,
+    "community": {
+      "codeOfConduct": false,
+      "contributing": false,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
     "contributors": [
       {
         "contributions": 3881,
@@ -545,7 +550,8 @@
       "licenseName": "MIT License",
       "parent": {
         "defaultBranch": "master",
-        "fullName": "expressjs/express"
+        "fullName": "expressjs/express",
+        "homepage": "https://expressjs.com"
       },
       "pushedAt": "2026-11-30T06:27:06Z",
       "stars": 0,
@@ -556,6 +562,7 @@
     "forkOf": {
       "aheadBy": 0,
       "behindBy": 0,
+      "contributors": null,
       "parent": "expressjs/express"
     }
   }

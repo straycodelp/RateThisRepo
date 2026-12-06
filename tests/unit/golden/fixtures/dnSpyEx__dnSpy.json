@@ -1,9 +1,14 @@
 {
   "kind": "active fork, maintained continuation",
-  "recordedAt": "2026-12-05T15:33:50.391Z",
+  "recordedAt": "2026-12-05T17:07:02.553Z",
   "repo": "dnSpyEx/dnSpy",
   "snapshot": {
-    "community": null,
+    "community": {
+      "codeOfConduct": false,
+      "contributing": false,
+      "issueTemplate": false,
+      "pullRequestTemplate": true
+    },
     "contributors": [
       {
         "contributions": 3874,
@@ -340,10 +345,11 @@
       "licenseName": "GNU General Public License v3.0",
       "parent": {
         "defaultBranch": "master",
-        "fullName": "dnSpy/dnSpy"
+        "fullName": "dnSpy/dnSpy",
+        "homepage": ""
       },
       "pushedAt": "2026-12-04T17:39:29Z",
-      "stars": 11608,
+      "stars": 11609,
       "watchers": 151
     },
     "source": "graphql",
@@ -351,6 +357,153 @@
     "forkOf": {
       "aheadBy": 745,
       "behindBy": 0,
+      "contributors": [
+        {
+          "contributions": 625,
+          "id": 1,
+          "login": "contributor-1"
+        },
+        {
+          "contributions": 64,
+          "id": 2,
+          "login": "dependabot[bot]"
+        },
+        {
+          "contributions": 20,
+          "id": 3,
+          "login": "contributor-3"
+        },
+        {
+          "contributions": 5,
+          "id": 4,
+          "login": "contributor-4"
+        },
+        {
+          "contributions": 2,
+          "id": 5,
+          "login": "contributor-5"
+        },
+        {
+          "contributions": 2,
+          "id": 6,
+          "login": "contributor-6"
+        },
+        {
+          "contributions": 2,
+          "id": 7,
+          "login": "contributor-7"
+        },
+        {
+          "contributions": 2,
+          "id": 8,
+          "login": "contributor-8"
+        },
+        {
+          "contributions": 2,
+          "id": 9,
+          "login": "contributor-9"
+        },
+        {
+          "contributions": 2,
+          "id": 10,
+          "login": "contributor-10"
+        },
+        {
+          "contributions": 1,
+          "id": 11,
+          "login": "contributor-11"
+        },
+        {
+          "contributions": 1,
+          "id": 12,
+          "login": "contributor-12"
+        },
+        {
+          "contributions": 1,
+          "id": 13,
+          "login": "contributor-13"
+        },
+        {
+          "contributions": 1,
+          "id": 14,
+          "login": "contributor-14"
+        },
+        {
+          "contributions": 1,
+          "id": 15,
+          "login": "contributor-15"
+        },
+        {
+          "contributions": 1,
+          "id": 16,
+          "login": "contributor-16"
+        },
+        {
+          "contributions": 1,
+          "id": 17,
+          "login": "contributor-17"
+        },
+        {
+          "contributions": 1,
+          "id": 18,
+          "login": "contributor-18"
+        },
+        {
+          "contributions": 1,
+          "id": 19,
+          "login": "contributor-19"
+        },
+        {
+          "contributions": 1,
+          "id": 20,
+          "login": "contributor-20"
+        },
+        {
+          "contributions": 1,
+          "id": 21,
+          "login": "contributor-21"
+        },
+        {
+          "contributions": 1,
+          "id": 22,
+          "login": "contributor-22"
+        },
+        {
+          "contributions": 1,
+          "id": 23,
+          "login": "contributor-23"
+        },
+        {
+          "contributions": 1,
+          "id": 24,
+          "login": "contributor-24"
+        },
+        {
+          "contributions": 1,
+          "id": 25,
+          "login": "contributor-25"
+        },
+        {
+          "contributions": 1,
+          "id": 26,
+          "login": "contributor-26"
+        },
+        {
+          "contributions": 1,
+          "id": 27,
+          "login": "contributor-27"
+        },
+        {
+          "contributions": 1,
+          "id": 28,
+          "login": "contributor-28"
+        },
+        {
+          "contributions": 1,
+          "id": 29,
+          "login": "contributor-29"
+        }
+      ],
       "parent": "dnSpy/dnSpy"
     }
   }

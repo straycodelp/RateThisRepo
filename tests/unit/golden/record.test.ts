@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { type ContributorData } from '@/interfaces/repository.interface';
 import { type RepositorySnapshot } from '@/interfaces/snapshot.interface';
 import { RepositoryAnalyzer } from '@/utils/repository-analyzer';
 
@@ -18,15 +19,19 @@ import repos from './repos.json';
 
 const FIXTURES = join(__dirname, 'fixtures');
 
+const anonymous = (list: ContributorData[] | null | undefined): ContributorData[] | null =>
+  list?.map((c, i) => ({
+    contributions: c.contributions,
+    id: i + 1,
+    login: c.login.endsWith('[bot]') ? c.login : `contributor-${i + 1}`,
+  })) ?? null;
+
 export function anonymize(snapshot: RepositorySnapshot): RepositorySnapshot {
+  const { forkOf } = snapshot;
   return {
     ...snapshot,
-    contributors:
-      snapshot.contributors?.map((c, i) => ({
-        contributions: c.contributions,
-        id: i + 1,
-        login: c.login.endsWith('[bot]') ? c.login : `contributor-${i + 1}`,
-      })) ?? null,
+    contributors: anonymous(snapshot.contributors),
+    ...(forkOf ? { forkOf: { ...forkOf, contributors: anonymous(forkOf.contributors) } } : {}),
   };
 }
 

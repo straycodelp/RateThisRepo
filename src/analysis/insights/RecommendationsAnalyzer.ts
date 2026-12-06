@@ -19,7 +19,8 @@ const RECOMMENDATION_RULES: InsightEntry[] = [
     },
   ],
   {
-    message: '⚠️ No documentation site - documentation is limited to the README',
+    message:
+      '⚠️ No documentation site linked from the repository - beyond the README, documentation may be hard to find',
     when: i => !i.hasWebsite && i.contributorsCount > 3,
   },
 

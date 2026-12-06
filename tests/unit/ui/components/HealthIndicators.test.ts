@@ -68,6 +68,22 @@ describe('HealthIndicators', () => {
     ).toBe('true');
   });
 
+  it('gives the reason a category could not be measured', () => {
+    const data = analysis('15.00', true, {
+      categories: [{ description: 'Not measurable: the reason', name: 'Community', score: 'N/A' }],
+    });
+    expect(value(row(data, 'Community'))).toBe('Not measurable: the reason');
+  });
+
+  it("counts a rated fork's contributors to its own commits", () => {
+    const fork = analysis('15.00', true, {
+      fork: { aheadBy: 10, behindBy: 0, parent: 'up/stream' },
+    });
+    expect(value(row(fork, 'Community'))).toBe(
+      "5 contributors to the fork's own commits, bus factor of 2"
+    );
+  });
+
   it('shows a measured maintenance result as success or failure', () => {
     expect(row(analysis('15.00', true), 'Maintenance').className).toContain('border-green-400');
     expect(row(analysis('5.00', false), 'Maintenance').className).toContain('border-red-500');

@@ -1,5 +1,5 @@
 import { RecommendationsAnalyzer, StrengthsAnalyzer } from '@/analysis/insights';
-import { type AnalysisResult } from '@/interfaces/analysis.interface';
+import { type AnalysisResult, type ScoreCategory } from '@/interfaces/analysis.interface';
 import {
   type ForkInfo,
   type MissingData,
@@ -20,6 +20,7 @@ import {
   isWellMaintained,
   withExternalContributionWorkflow,
 } from './analysis-builders';
+import { withForkOwnData } from './fork-own-data';
 import { ScoreCalculator, type ScoreResult } from './score-calculator';
 
 const UNLISTABLE_CONTRIBUTORS_NOTICE =
@@ -30,6 +31,8 @@ const OUTSIDE_GITHUB_NOTICE =
 
 const ARCHIVED_NOTICE =
   '🗄️ This repository is archived - it is read-only and no longer actively maintained';
+
+const DEPRECATED_NOTICE = '🗄️ The README declares this project deprecated or no longer maintained';
 /**
  * Score a repository snapshot: metrics, category scores, indicators and insights.
  * Pure: the same snapshot and date always give the same result.
@@ -42,7 +45,7 @@ export function analyzeSnapshot(
   repoName: string,
   now: Date
 ): AnalysisResult {
-  const s = withExternalContributionWorkflow(snapshot);
+  const s = withForkOwnData(withExternalContributionWorkflow(snapshot));
   const metrics = deriveMetrics(s, now);
   const scoreInputs = buildScoreInputs(s, metrics);
   const score = new ScoreCalculator(scoreInputs).calculate();
@@ -92,8 +95,8 @@ function buildInsights(
   const recommendations = RecommendationsAnalyzer.generate(inputs);
 
   const notices = [
-    ...(s.repo.archived ? [ARCHIVED_NOTICE] : []),
-    ...(s.repo.fork ? [s.forkOf ? forkNotice(s.forkOf) : FORK_NOTICE] : []),
+    ...(s.repo.archived ? [ARCHIVED_NOTICE] : s.readme?.deprecated ? [DEPRECATED_NOTICE] : []),
+    ...(s.repo.fork ? [s.forkOf ? forkNotice(s.forkOf, s.forkContributors) : FORK_NOTICE] : []),
     ...(s.contributors === null ? [UNLISTABLE_CONTRIBUTORS_NOTICE] : []),
     ...(s.contributionsOutsideGitHub ? [OUTSIDE_GITHUB_NOTICE] : []),
     ...(s.missingData?.length ? [missingDataNotice(s.missingData)] : []),
@@ -114,12 +117,20 @@ function buildResult(
 
   return {
     activityMessage: buildActivityMessage(m.daysSinceLastPush, s.recentCommits, commitsUnavailable),
-    categories: buildScoreCategories(score.details, score.parts),
+    categories: withOwnCommunity(buildScoreCategories(score.details, score.parts), s),
     contributorFiles: s.community ?? null,
     // Some secondary data could not be retrieved: cached only briefly
     dataIncomplete: (s.missingData?.length ?? 0) > 0,
     description: s.repo.description,
-    fork: s.forkOf,
+    ...(s.forkOf
+      ? {
+          fork: {
+            aheadBy: s.forkOf.aheadBy,
+            behindBy: s.forkOf.behindBy,
+            parent: s.forkOf.parent,
+          },
+        }
+      : {}),
     hasCommunity: m.contributorsCount > 3 && m.busFactor > 1,
     hasReadme: m.hasReadme,
     hasWebsite: hasDocumentationSite(s),
@@ -176,15 +187,37 @@ const WELL_DOCUMENTED_MIN_SCORE = 14;
 const FORK_NOTICE =
   "ℹ️ This repository is a fork - contributor figures may include the original project's history";
 
-/** A fork with commits of its own: scored, but its contributor list includes the original's history */
-function forkNotice({ aheadBy, behindBy, parent }: ForkInfo): string {
+/** A fork with commits of its own: how far it has diverged, and how its community is measured */
+function forkNotice(
+  { aheadBy, behindBy, parent }: ForkInfo,
+  contributors: RepositorySnapshot['forkContributors']
+): string {
   const divergence =
     aheadBy === null || behindBy === null
       ? ''
       : `: ${formatCount(aheadBy)} commits ahead, ${formatCount(behindBy)} behind`;
-  return `ℹ️ Fork of ${parent}${divergence} - contributor figures include the history of ${parent}`;
+  const community = {
+    own: 'community figures count the contributors to its own commits',
+    unknown: `its own contributors cannot be told apart from those of ${parent}, so the community is not measured`,
+  };
+  const detail = contributors
+    ? community[contributors]
+    : `contributor figures include the history of ${parent}`;
+  return `ℹ️ Fork of ${parent}${divergence} - ${detail}`;
 }
 
 function missingDataNotice(missing: MissingData[]): string {
   return `ℹ️ Some data could not be retrieved from GitHub (${missing.join(', ')}) - related metrics may be underestimated`;
+}
+
+/** A fork's Community description says whose contributors were counted, or why none were */
+function withOwnCommunity(categories: ScoreCategory[], s: RepositorySnapshot): ScoreCategory[] {
+  const description =
+    s.forkContributors === 'own'
+      ? "Based on the contributors to the fork's own commits, forks, and bus factor"
+      : s.forkContributors === 'unknown' && s.forkOf
+        ? `Not measurable: the fork's own contributors cannot be told apart from those of ${s.forkOf.parent}`
+        : null;
+  if (description === null) return categories;
+  return categories.map(c => (c.name === 'Community' ? { ...c, description } : c));
 }

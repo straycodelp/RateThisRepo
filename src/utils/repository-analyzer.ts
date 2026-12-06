@@ -1,7 +1,14 @@
 import { type AnalysisResult } from '@/interfaces/analysis.interface';
-import { type MissingData, type RepositorySnapshot } from '@/interfaces/snapshot.interface';
+import { type ContributorData } from '@/interfaces/repository.interface';
+import {
+  type ForkParent,
+  type MissingData,
+  type RepositorySnapshot,
+} from '@/interfaces/snapshot.interface';
 
 import { analyzeSnapshot } from './analyze-snapshot';
+import { ownContributors } from './fork-contributors';
+import { fetchForkDetails, type ForkDetails } from './fork-graphql';
 import { GitHubAPI, GitHubApiError } from './github-api';
 import {
   fetchGraphqlRepository,
@@ -86,6 +93,28 @@ export class RepositoryAnalyzer {
     }
   }
 
+  /** The fork's divergence and contributor files through GraphQL; null to compare through REST */
+  private async fetchForkDetails(
+    branch: string,
+    parent: ForkParent,
+    token: string
+  ): Promise<ForkDetails | null> {
+    try {
+      return await fetchForkDetails(
+        { branch, name: this.repoName, owner: this.username, parent },
+        token,
+        this.fetchFn
+      );
+    } catch (error) {
+      const recoverable =
+        error instanceof GraphqlResponseError ||
+        (error instanceof GitHubApiError && error.status >= 500);
+      if (!recoverable) throw error;
+      debugLog('analysis', 'Fork details unavailable through GraphQL, using REST:', error);
+      return null;
+    }
+  }
+
   private async fetchGraphqlSnapshot(token: string, now: Date): Promise<RepositorySnapshot> {
     const since = recentWindowStart(now);
     const missing: MissingData[] = [];
@@ -104,6 +133,22 @@ export class RepositoryAnalyzer {
       }),
       missingData: missing,
     };
+  }
+
+  /** Contributors to the fork's own commits; null when the original's list is unavailable */
+  private async fetchOwnContributors(
+    fork: ContributorData[],
+    parentFullName: string,
+    missing: MissingData[]
+  ): Promise<ContributorData[] | null> {
+    const [owner = '', name = ''] = parentFullName.split('/');
+    const parentList = await optional(
+      new GitHubAPI(owner, name, this.token).getContributors(),
+      null,
+      'contributors',
+      missing
+    );
+    return parentList ? ownContributors(fork, parentList) : null;
   }
 
   private async fetchRepositorySnapshot(now: Date): Promise<RepositorySnapshot> {
@@ -183,24 +228,40 @@ export class RepositoryAnalyzer {
 
   /**
    * Forks: compare with the original, so that a copy without changes of its own
-   * is not scored with the original's history. Unknown when the comparison fails.
+   * is not scored with the original's history. With a token, one GraphQL request
+   * also returns the fork's files for contributors. For a fork with commits of its
+   * own, the original's contributors are fetched to tell its own contributors apart.
+   * Unknown when a request fails.
    */
   private async withForkComparison(s: RepositorySnapshot): Promise<RepositorySnapshot> {
     const { defaultBranch, fork, parent } = s.repo;
     if (!fork || !parent || !defaultBranch) return s;
 
+    const details = this.token
+      ? await this.fetchForkDetails(defaultBranch, parent, this.token)
+      : null;
     const missing: MissingData[] = [];
-    const comparison = await optional(
-      this.api.compareWith(parent.fullName, parent.defaultBranch, defaultBranch),
-      null,
-      'fork comparison',
-      missing
-    );
+    const comparison =
+      details ??
+      (await optional(
+        this.api.compareWith(parent.fullName, parent.defaultBranch, defaultBranch),
+        null,
+        'fork comparison',
+        missing
+      ));
+    const hasOwnCommits = (comparison?.aheadBy ?? 0) > 0;
+    const contributors =
+      hasOwnCommits && s.contributors
+        ? await this.fetchOwnContributors(s.contributors, parent.fullName, missing)
+        : null;
+
     return {
       ...s,
+      community: details?.community ?? s.community,
       forkOf: {
         aheadBy: comparison?.aheadBy ?? null,
         behindBy: comparison?.behindBy ?? null,
+        contributors,
         parent: parent.fullName,
       },
       missingData: [...(s.missingData ?? []), ...missing],

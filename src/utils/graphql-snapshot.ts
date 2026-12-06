@@ -40,7 +40,7 @@ export const REPOSITORY_QUERY = `query RepositoryAnalysis($owner: String!, $name
       name
       target { ... on Commit { committedDate history(since: $since) { totalCount } } }
     }
-    parent { nameWithOwner defaultBranchRef { name } }
+    parent { nameWithOwner homepageUrl defaultBranchRef { name } }
   }
 }`;
 
@@ -50,7 +50,7 @@ export interface GraphqlExtras {
   community?: CommunityFiles | null;
   /** null when GitHub refuses to list them */
   contributors: ContributorData[] | null;
-  readme: null | { size: number; words?: number };
+  readme: null | { deprecated?: boolean; size: number; words?: number };
 }
 
 /** Shape of `data.repository` returned by REPOSITORY_QUERY */
@@ -78,7 +78,12 @@ export interface GraphqlRepository {
   openIssues: Count;
   openPRs: Count;
   /** Forks only (optional: absent from responses recorded before it was queried) */
-  parent?: null | { defaultBranchRef: null | { name: string }; nameWithOwner: string };
+  parent?: null | {
+    defaultBranchRef: null | { name: string };
+    /** Optional: absent from responses recorded before it was queried */
+    homepageUrl?: null | string;
+    nameWithOwner: string;
+  };
   /** null for repositories that were never pushed to */
   pushedAt: null | string;
   releases: Count & { nodes: Array<{ isDraft: boolean; publishedAt: null | string }> };
@@ -198,6 +203,7 @@ export function snapshotFromGraphql(
         ? {
             defaultBranch: repo.parent.defaultBranchRef.name,
             fullName: repo.parent.nameWithOwner,
+            homepage: repo.parent.homepageUrl ?? null,
           }
         : undefined,
       // Never pushed (empty repository): fall back to the creation date

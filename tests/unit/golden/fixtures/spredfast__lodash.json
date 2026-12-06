@@ -1,9 +1,14 @@
 {
   "kind": "old fork, untouched since 2013",
-  "recordedAt": "2026-12-05T15:33:48.644Z",
+  "recordedAt": "2026-12-05T17:07:01.021Z",
   "repo": "spredfast/lodash",
   "snapshot": {
-    "community": null,
+    "community": {
+      "codeOfConduct": false,
+      "contributing": true,
+      "issueTemplate": false,
+      "pullRequestTemplate": false
+    },
     "contributors": [
       {
         "contributions": 1144,
@@ -387,7 +392,8 @@
       "licenseName": "Other",
       "parent": {
         "defaultBranch": "main",
-        "fullName": "lodash/lodash"
+        "fullName": "lodash/lodash",
+        "homepage": "https://lodash.com/"
       },
       "pushedAt": "2013-02-21T23:20:26Z",
       "stars": 0,
@@ -398,6 +404,133 @@
     "forkOf": {
       "aheadBy": 1181,
       "behindBy": 7043,
+      "contributors": [
+        {
+          "contributions": 1,
+          "id": 1,
+          "login": "contributor-1"
+        },
+        {
+          "contributions": 1,
+          "id": 2,
+          "login": "contributor-2"
+        },
+        {
+          "contributions": 1,
+          "id": 3,
+          "login": "contributor-3"
+        },
+        {
+          "contributions": 1,
+          "id": 4,
+          "login": "contributor-4"
+        },
+        {
+          "contributions": 1,
+          "id": 5,
+          "login": "contributor-5"
+        },
+        {
+          "contributions": 1,
+          "id": 6,
+          "login": "contributor-6"
+        },
+        {
+          "contributions": 1,
+          "id": 7,
+          "login": "contributor-7"
+        },
+        {
+          "contributions": 1,
+          "id": 8,
+          "login": "contributor-8"
+        },
+        {
+          "contributions": 1,
+          "id": 9,
+          "login": "contributor-9"
+        },
+        {
+          "contributions": 1,
+          "id": 10,
+          "login": "contributor-10"
+        },
+        {
+          "contributions": 1,
+          "id": 11,
+          "login": "contributor-11"
+        },
+        {
+          "contributions": 1,
+          "id": 12,
+          "login": "contributor-12"
+        },
+        {
+          "contributions": 1,
+          "id": 13,
+          "login": "contributor-13"
+        },
+        {
+          "contributions": 1,
+          "id": 14,
+          "login": "contributor-14"
+        },
+        {
+          "contributions": 1,
+          "id": 15,
+          "login": "contributor-15"
+        },
+        {
+          "contributions": 1,
+          "id": 16,
+          "login": "contributor-16"
+        },
+        {
+          "contributions": 1,
+          "id": 17,
+          "login": "contributor-17"
+        },
+        {
+          "contributions": 1,
+          "id": 18,
+          "login": "contributor-18"
+        },
+        {
+          "contributions": 1,
+          "id": 19,
+          "login": "contributor-19"
+        },
+        {
+          "contributions": 1,
+          "id": 20,
+          "login": "contributor-20"
+        },
+        {
+          "contributions": 1,
+          "id": 21,
+          "login": "contributor-21"
+        },
+        {
+          "contributions": 1,
+          "id": 22,
+          "login": "contributor-22"
+        },
+        {
+          "contributions": 1,
+          "id": 23,
+          "login": "contributor-23"
+        },
+        {
+          "contributions": 1,
+          "id": 24,
+          "login": "contributor-24"
+        },
+        {
+          "contributions": 1,
+          "id": 25,
+          "login": "contributor-25"
+        }
+      ],
       "parent": "lodash/lodash"
     }
   }

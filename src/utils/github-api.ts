@@ -10,7 +10,7 @@ import {
 import { type CommunityFiles } from '@/interfaces/snapshot.interface';
 
 import { countFromPagedResponse } from './github-pagination';
-import { countReadmeWords } from './readme-text';
+import { countReadmeWords, hasDeprecationNotice } from './readme-text';
 
 export const GITHUB_API_BASE = 'https://api.github.com';
 
@@ -181,14 +181,22 @@ export class GitHubAPI {
    * Fetch the README as text (one request, as for its metadata)
    * @returns Its size in bytes and words of prose, or null when there is no README
    */
-  public async getReadme(): Promise<null | { size: number; words: number }> {
+  public async getReadme(): Promise<null | {
+    deprecated: boolean;
+    size: number;
+    words: number;
+  }> {
     try {
       const response = await this.request(
         `${this.repoUrl()}/readme`,
         'application/vnd.github.raw+json'
       );
       const text = await response.text();
-      return { size: new TextEncoder().encode(text).length, words: countReadmeWords(text) };
+      return {
+        deprecated: hasDeprecationNotice(text),
+        size: new TextEncoder().encode(text).length,
+        words: countReadmeWords(text),
+      };
     } catch (error) {
       if (error instanceof GitHubApiError && error.status === 404) {
         return null;

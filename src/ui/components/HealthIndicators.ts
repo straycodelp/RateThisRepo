@@ -119,7 +119,8 @@ export class HealthIndicators {
         tooltip: HealthIndicators.TOOLTIPS.busFactor,
         value:
           communityStatus(data) === null
-            ? 'Not measurable: GitHub did not return the contributors list'
+            ? (unmeasurableReason(data, 'Community') ??
+              'Not measurable: GitHub did not return the contributors list')
             : this.getCommunityMessage(data),
       },
       {
@@ -273,7 +274,10 @@ export class HealthIndicators {
     // The contributors list is limited to one page of 100
     const count = contributors >= MAX_LISTED_CONTRIBUTORS ? '100+' : formatCount(contributors);
 
-    return `${count} ${contributors === 1 ? 'contributor' : 'contributors'}, bus factor of ${busFactor}`;
+    const who = contributors === 1 ? 'contributor' : 'contributors';
+    // A rated fork is measured on its own commits (see withForkOwnData)
+    const own = data.fork && !data.notRated ? " to the fork's own commits" : '';
+    return `${count} ${who}${own}, bus factor of ${busFactor}`;
   }
 
   /**
@@ -328,6 +332,12 @@ export class HealthIndicators {
     const forkLabel = forks === 1 ? 'fork' : 'forks';
     return `${formatCount(stars)} ${starLabel}, ${formatCount(forks)} ${forkLabel}`;
   }
+}
+
+/** Why a category could not be measured, as its description states it */
+function unmeasurableReason(data: AnalysisResult, name: string): null | string {
+  const description = data.categories.find(c => c.name === name)?.description ?? '';
+  return description.startsWith('Not measurable') ? description : null;
 }
 
 /** The verdict of an indicator in words */

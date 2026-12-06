@@ -19,7 +19,13 @@ All notable changes to RateThisRepo.
   contributing guide, code of conduct and issue or pull request templates add points.
 - Forks are compared with the original repository. A copy without commits of its own is not
   rated (only its own stars are shown) and the panel links to the original; forks with commits
-  of their own show how far they have diverged.
+  of their own show how far they have diverged and are scored on their own data: the
+  contributors to their own commits, their own files for contributors, and a documentation
+  site only if it is not the original's.
+- A README that opens by declaring the project deprecated or unmaintained is reported first.
+- The license is no longer listed as a strength when maintenance, which scores it, cannot be
+  measured; a missing documentation site no longer claims the documentation is limited to the
+  README.
 - Projects that review code outside GitHub (pull requests closed without merging, at least 50)
   have no merge rate even when they use GitHub issues, as golang/go.
 - Bots are left out of the contributor count and the bus factor.

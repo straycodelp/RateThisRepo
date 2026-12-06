@@ -80,7 +80,7 @@ export function buildInsightInputs(s: RepositorySnapshot, m: DerivedMetrics): In
     busFactor: m.busFactor,
     closedPRs: s.pullRequests.closed,
     contributorsCount: m.contributorsCount,
-    contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
+    contributorsUnavailable: contributorsUnknown(s),
     daysSinceCreation: m.daysSinceCreation,
     daysSinceLastUpdate: m.daysSinceLastPush,
     description: s.repo.description,
@@ -159,7 +159,7 @@ export function buildScoreInputs(s: RepositorySnapshot, m: DerivedMetrics): Scor
     busFactor: m.busFactor,
     contributorFiles: s.community ?? null,
     contributorsCount: m.contributorsCount,
-    contributorsUnavailable: s.missingData?.includes('contributors') ?? false,
+    contributorsUnavailable: contributorsUnknown(s),
     daysSinceLastUpdate: m.daysSinceLastPush,
     description: s.repo.description,
     forks: s.repo.forks,
@@ -208,6 +208,11 @@ export function isWellMaintained(resolutionRate: string, mergeRate: string): boo
 const OUTSIDE_GITHUB_MAX_MERGE_RATE = 5;
 /** Enough closed pull requests to tell such a workflow from a few rejected ones */
 const OUTSIDE_GITHUB_MIN_CLOSED_PRS = 50;
+
+/** Contributors GitHub did not return, or a fork's own contributors that cannot be told apart */
+export function contributorsUnknown(s: RepositorySnapshot): boolean {
+  return (s.missingData?.includes('contributors') ?? false) || s.forkContributors === 'unknown';
+}
 
 /** Derive the metrics that are not directly part of the snapshot */
 export function deriveMetrics(s: RepositorySnapshot, now: Date): DerivedMetrics {
